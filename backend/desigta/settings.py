@@ -8,6 +8,12 @@ GAME_ROOT = BASE_DIR.parent                            # folder that holds index
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me-desi-gta-6-arafs-tech")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "*" if DEBUG else "localhost,127.0.0.1").split(",") if h]
+# Secret admin URL: env DJANGO_ADMIN_PATH, else backend/admin_path.txt (kept out of git), else "admin".
+_admin_file = BASE_DIR / "admin_path.txt"
+ADMIN_PATH = (os.environ.get("DJANGO_ADMIN_PATH")
+              or (_admin_file.read_text(encoding="utf-8").strip() if _admin_file.exists() else "")
+              or "admin").strip("/")
+LOGIN_REDIRECT_URL = "/"   # after admin login, land in the game (admin mode)
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 
 INSTALLED_APPS = [

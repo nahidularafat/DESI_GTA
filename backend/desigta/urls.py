@@ -11,7 +11,7 @@ admin.site.index_title = "বিলবোর্ড অ্যাড, ভয়ে
 
 urlpatterns = [
     path("", views.game_index, name="game"),
-    path("admin/", admin.site.urls),
+    path(f"{settings.ADMIN_PATH}/", admin.site.urls),
     path("api/content/", views.content, name="content"),
     path("api/ads/", views.ad_create, name="ad-create"),
     path("api/ads/<int:pk>/", views.ad_detail, name="ad-detail"),

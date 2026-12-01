@@ -23,7 +23,7 @@ def staff_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not is_admin(request):
-            return JsonResponse({"error": "অ্যাডমিন লগইন দরকার (/admin)"}, status=403)
+            return JsonResponse({"error": "অ্যাডমিন লগইন দরকার"}, status=403)
         return view(request, *args, **kwargs)
     return wrapper
 
@@ -83,6 +83,7 @@ def content(request):
     return JsonResponse({
         "can_edit": admin,
         "user": request.user.get_username() if admin else "",
+        "admin_url": f"/{settings.ADMIN_PATH}/" if admin else "",  # never revealed to players
         "contact": cfg.contact,
         "config": config_json(cfg),
         "ads": [ad_json(a) for a in ads],

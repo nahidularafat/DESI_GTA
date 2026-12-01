@@ -14,11 +14,13 @@ echo [2/3] Django check kora hocche...
 
 set LANIP=THIS-PC-IP
 for /f "delims=" %%i in ('.venv\Scripts\python.exe lan_ip.py') do set LANIP=%%i
+set ADMINPATH=admin
+if exist admin_path.txt set /p ADMINPATH=<admin_path.txt
 echo [3/3] Server chalu hocche...
 echo.
 echo  =====================================================
 echo    GAME  :  http://127.0.0.1:8000/
-echo    ADMIN :  http://127.0.0.1:8000/admin/
+echo    ADMIN :  http://127.0.0.1:8000/%ADMINPATH%/   (gopon, karo sathe share korben na)
 echo    PHONE :  http://%LANIP%:8000/   (eki WiFi te)
 echo    Bondho korte ei window bondho korun ba Ctrl+C chapun
 echo  =====================================================

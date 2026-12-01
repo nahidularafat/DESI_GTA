@@ -3398,6 +3398,7 @@
                         this.mode = 'server';
                         this.canEdit = !!j.can_edit;
                         this.user = j.user || '';
+                        this.adminUrl = j.admin_url || '';
                         this.data = this.normalize(j);
                         return;
                     }
@@ -3945,9 +3946,7 @@
         document.body.classList.toggle('is-admin', admin);
         const bar = document.getElementById('admin-bar');
         if (admin) {
-            bar.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-black">👑 অ্যাডমিন মোড${RemoteContent.user ? ' — ' + esc(RemoteContent.user) : ''}</span> <a href="admin/" target="_blank" rel="noopener" class="text-cyan-300 underline ml-1">অ্যাডমিন প্যানেল</a>`;
-        } else if (RemoteContent.mode === 'server') {
-            bar.innerHTML = `<a href="admin/login/?next=${encodeURIComponent(location.pathname)}" class="text-white/60 hover:text-white underline">🔐 অ্যাডমিন লগইন</a>`;
+            bar.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-black">👑 অ্যাডমিন মোড${RemoteContent.user ? ' — ' + esc(RemoteContent.user) : ''}</span> ${RemoteContent.adminUrl ? `<a href="${esc(RemoteContent.adminUrl)}" target="_blank" rel="noopener" class="text-cyan-300 underline ml-1">অ্যাডমিন প্যানেল</a>` : ''}`;
         } else {
             bar.innerHTML = '';
         }

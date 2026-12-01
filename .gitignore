@@ -18,3 +18,6 @@ desktop.ini
 
 # Visitor counter admin key (secret)
 .abacus_admin_key.json
+
+# Secret admin URL path (local only)
+backend/admin_path.txt
