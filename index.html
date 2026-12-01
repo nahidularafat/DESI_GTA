@@ -142,6 +142,11 @@
         #araf-credit .wa-link { pointer-events: auto; color: #4ade80; text-decoration: underline; }
         .wa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #16a34a; color: #fff; font-weight: 700; border-radius: 14px; border: 2px solid #86efac; box-shadow: 0 0 16px rgba(34,197,94,.45); transition: background .15s; }
         .wa-btn:hover { background: #15803d; }
+        .yt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #dc2626; color: #fff; font-weight: 700;
+                  border-radius: 14px; border: 2px solid #fca5a5; box-shadow: 0 0 14px rgba(239,68,68,.45); transition: background .15s; }
+        .yt-btn:hover { background: #b91c1c; }
+        .yt-btn .yt-logo { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 21px; border-radius: 6px;
+                           background: #fff; color: #dc2626; font-size: 12px; line-height: 1; padding-left: 2px; }
         @keyframes waPulse { 0%, 100% { box-shadow: 0 0 12px rgba(34,197,94,.45); } 50% { box-shadow: 0 0 26px rgba(74,222,128,.95); } }
         .wa-pulse { animation: waPulse 1.6s infinite; }
 
@@ -217,13 +222,16 @@
         html.mobile-landscape #start-screen { padding: 6px !important; }
         html.mobile-landscape #start-card { max-width: 560px !important; padding: 10px 16px !important; }
         html.mobile-landscape #start-card h1 { font-size: 28px !important; }
-        html.mobile-landscape #start-desc, html.mobile-landscape #start-controls { display: none !important; }
+        html.mobile-landscape #start-desc, html.mobile-landscape #start-controls, html.mobile-landscape #start-tagline, html.mobile-landscape #diff-desc { display: none !important; }
+        html.mobile-landscape #start-wa-contact { padding-top: 3px !important; padding-bottom: 3px !important; }
         html.mobile-landscape #start-tagline { font-size: 11px !important; margin-top: 4px !important; margin-bottom: 6px !important; }
         html.mobile-landscape #start-card .diff-btn { padding-top: 4px !important; padding-bottom: 4px !important; }
         html.mobile-landscape #start-wa-contact { padding: 4px 10px !important; margin-top: 6px !important; }
         html.mobile-landscape #start-wa-contact span { font-size: 11px !important; }
         html.mobile-landscape #start-wa-contact > span + span { font-size: 15px !important; }
         html.mobile-landscape #start-wa-contact > span + span > span { font-size: 11px !important; }
+        html.mobile-landscape #start-yt-subscribe { padding: 3px 10px !important; margin-top: 5px !important; }
+        html.mobile-landscape #start-yt-subscribe span { font-size: 11px !important; }
         html.mobile-landscape #btn-play { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 15px !important; }
     </style>
 </head>
@@ -520,6 +528,10 @@
             <a id="start-wa-contact" class="wa-btn wa-pulse w-full flex-col mt-3 px-3 py-2.5" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">
                 <span class="text-sm sm:text-base">💬 বিলবোর্ডে আপনার অ্যাড দিন — যোগাযোগ করুন</span>
                 <span class="text-lg sm:text-2xl font-extrabold text-yellow-200 tracking-wide leading-tight">WhatsApp: ০১৯৭৪৩৩৭৪২৪ <span class="text-white text-sm sm:text-lg font-bold">— Araf's Tech</span></span>
+            </a>
+            <a id="start-yt-subscribe" class="yt-btn w-full mt-2 px-3 py-2" href="https://www.youtube.com/@nahidul_arafat?sub_confirmation=1" target="_blank" rel="noopener">
+                <span class="yt-logo">▶</span>
+                <span class="text-sm sm:text-base">YouTube চ্যানেল <b>@nahidul_arafat</b> — সাবস্ক্রাইব করুন</span>
             </a>
             <div id="admin-bar" class="hidden mt-1.5 text-[11px] font-bold"></div>
             <p id="start-tagline" class="text-xs sm:text-sm font-bold text-amber-300 mt-2">
