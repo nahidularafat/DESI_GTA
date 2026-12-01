@@ -6,8 +6,8 @@ from .models import Ad, DiscoSong, SiteConfig, VoiceTrack
 
 @admin.register(Ad)
 class AdAdmin(admin.ModelAdmin):
-    list_display = ("preview", "title", "fit", "enabled", "order", "created")
-    list_editable = ("enabled", "order", "fit")
+    list_display = ("preview", "title", "billboards", "fit", "enabled", "order", "created")
+    list_editable = ("billboards", "enabled", "order", "fit")
     list_display_links = ("preview", "title")
     search_fields = ("title",)
 

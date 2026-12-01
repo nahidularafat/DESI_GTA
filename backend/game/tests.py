@@ -124,3 +124,13 @@ class ContentApiTests(TestCase):
         song = Client().get("/api/content/").json()["song"]
         self.assertEqual(song, {"name": "আজ শনিবার", "url": b["url"]})
         self.assertNotEqual(a["url"], b["url"])
+
+    def test_billboard_assignment(self):
+        ad = self.admin.post("/api/ads/", {"image": SimpleUploadedFile("a.png", PNG, "image/png"), "billboards": "5, 1,5"}, HTTP_X_CSRFTOKEN=self.csrf).json()
+        self.assertEqual(ad["billboards"], [1, 5])
+        res = self.admin.post(f"/api/ads/{ad['id']}/", {"billboards": "12,3"}, HTTP_X_CSRFTOKEN=self.csrf)
+        self.assertEqual(res.json()["billboards"], [3, 12])
+        bad = self.admin.post(f"/api/ads/{ad['id']}/", {"billboards": "abc"}, HTTP_X_CSRFTOKEN=self.csrf)
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(Client().get("/api/content/").json()["ads"][0]["billboards"], [3, 12])
+        self.assertEqual(self.admin.post(f"/api/ads/{ad['id']}/", {"billboards": ""}, HTTP_X_CSRFTOKEN=self.csrf).json()["billboards"], [])

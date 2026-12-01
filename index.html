@@ -3356,7 +3356,7 @@
         const dt = Math.min(clock.getDelta(), 0.05);
         const elapsed = clock.elapsedTime;
         if (gameStarted && !isPaused && !isGameOver) updateGame(dt, elapsed);
-        else if (!gameStarted) {
+        else if (!gameStarted && !AdSystem.viewing) {
             camera.position.set(Math.cos(elapsed * 0.2) * 55, 22, Math.sin(elapsed * 0.2) * 55);
             camera.lookAt(0, 6, -20);
         }
@@ -3534,10 +3534,16 @@
         return t;
     }
 
+    function parseBoardNumbers(v) {
+        const arr = Array.isArray(v) ? v : String(v || '').split(',');
+        return [...new Set(arr.map(n => parseInt(n, 10)).filter(n => n > 0))].sort((a, b) => a - b);
+    }
+
     const AdSystem = {
         boards: [], entries: [], rot: 0, interval: 8, lastSwap: 0, contact: '',
         builtinOff: [], placeholder: null, previewTex: null, previewTimer: null,
         featured: [], featuredGroup: null,
+        nextNo: 3, byNo: new Map(), showNumbers: false, numberTex: new Map(), viewing: null,
 
         material() {
             if (!this.placeholder) {
@@ -3548,16 +3554,37 @@
             }
             return new THREE.MeshBasicMaterial({ map: this.placeholder });
         },
-        createBoard(group, x, y, z, rotY, w, h, neon, list = this.boards) {
+        // Every billboard has a number (1 = start hoarding, 2 = central screen, then 3, 4, ...).
+        // Ads can be pinned to numbers; admins see the number painted next to each board.
+        createBoard(group, x, y, z, rotY, w, h, neon, list = this.boards, no = null) {
             const holder = new THREE.Group();
             holder.position.set(x, y, z); holder.rotation.y = rotY;
             const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, h + 0.7, 0.3), new THREE.MeshBasicMaterial({ color: neon || '#ff006e' }));
             frame.position.z = -0.18; holder.add(frame);
             const board = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.material());
             holder.add(board); group.add(holder);
-            board.userData.adSlot = list.length;
+            const num = no != null ? no : this.nextNo++;
+            board.userData = { no: num, w, h, frame, baseColor: frame.material.color.getHex() };
+            if (!this.byNo.has(num)) this.byNo.set(num, []);
+            this.byNo.get(num).push(board);
+            if (this.showNumbers) holder.add(this.numberLabel(num, w, h));
             list.push(board);
             return holder;
+        },
+        numberLabel(num, w, h) {
+            if (!this.numberTex.has(num)) {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ffd60a'; ctx.fillRect(0, 0, 256, 128);
+                ctx.lineWidth = 10; ctx.strokeStyle = '#111'; ctx.strokeRect(5, 5, 246, 118);
+                ctx.fillStyle = '#111'; ctx.font = 'bold 92px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('#' + num, 128, 70);
+                this.numberTex.set(num, new THREE.CanvasTexture(c));
+            }
+            const size = Math.max(1.6, Math.min(3.2, w * 0.16));
+            const label = new THREE.Mesh(new THREE.PlaneGeometry(size * 2, size), new THREE.MeshBasicMaterial({ map: this.numberTex.get(num) }));
+            label.position.set(-w / 2 + size, h / 2 + 0.35 + size / 2 + 0.25, 0.06);
+            return label;
         },
         // Giant 4-sided rotating screen above the central garden fountain: always shows the admin's own ads.
         createFeaturedScreen(group) {
@@ -3568,7 +3595,7 @@
             const core = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshLambertMaterial({ color: 0x0b0418 }));
             spin.add(core);
             [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(a => {
-                const face = this.createBoard(spin, Math.sin(a) * half, 0, Math.cos(a) * half, a, w - 1, h - 0.8, '#ffd60a', this.featured);
+                const face = this.createBoard(spin, Math.sin(a) * half, 0, Math.cos(a) * half, a, w - 1, h - 0.8, '#ffd60a', this.featured, 2);
                 face.position.set(Math.sin(a) * (w / 2 + 0.35), 0, Math.cos(a) * (w / 2 + 0.35));
             });
             const capMat = new THREE.MeshBasicMaterial({ color: 0xff006e });
@@ -3592,8 +3619,8 @@
                 const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, y, 0.45), steel);
                 leg.position.set(x + Math.cos(rotY) * d, y / 2, z - Math.sin(rotY) * d); group.add(leg);
             });
-            this.createBoard(group, x, y, z, rotY, w, h, '#ffd60a', this.featured);
-            const back = this.createBoard(group, x - Math.sin(rotY) * 0.45, y, z - Math.cos(rotY) * 0.45, rotY + Math.PI, w, h, '#ffd60a', this.featured);
+            this.createBoard(group, x, y, z, rotY, w, h, '#ffd60a', this.featured, 1);
+            const back = this.createBoard(group, x - Math.sin(rotY) * 0.45, y, z - Math.cos(rotY) * 0.45, rotY + Math.PI, w, h, '#ffd60a', this.featured, 1);
             return back;
         },
         createRooftopBoard(group, x, roofY, z, neon) {
@@ -3602,8 +3629,9 @@
                 const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 4.5, 6), poleMat);
                 pole.position.set(x + dx, roofY + 2.25, z); group.add(pole);
             });
-            this.createBoard(group, x, roofY + 7.2, z + 0.25, 0, 20, 5, neon);
-            this.createBoard(group, x, roofY + 7.2, z - 0.25, Math.PI, 20, 5, neon);
+            const no = this.nextNo++;   // both faces of a rooftop board share one number
+            this.createBoard(group, x, roofY + 7.2, z + 0.25, 0, 20, 5, neon, this.boards, no);
+            this.createBoard(group, x, roofY + 7.2, z - 0.25, Math.PI, 20, 5, neon, this.boards, no);
         },
         activeTextures() { return this.entries.filter(e => e.enabled && e.tex).map(e => e.tex); },
         // Admin preview: every billboard shows one ad for a short time (only on the admin's own screen).
@@ -3617,17 +3645,29 @@
             const setMap = (m, tex) => { if (tex && m.material.map !== tex) { m.material.map = tex; m.material.needsUpdate = true; } };
             if (this.previewTex) { this.boards.concat(this.featured).forEach(m => setMap(m, this.previewTex)); return; }
             const active = this.entries.filter(e => e.enabled && e.tex);
-            const own = active.filter(e => e.source === 'server').map(e => e.tex);
-            // The admin's own ads appear 3x as often as the built-in Araf's Tech ads
-            const weighted = own.concat(own, own, active.filter(e => e.source !== 'server').map(e => e.tex));
+            // Ads pinned to billboard numbers show only there (several pinned ads take turns)
+            const pinned = new Map();
+            active.forEach(e => (e.billboards || []).forEach(n => { if (!pinned.has(n)) pinned.set(n, []); pinned.get(n).push(e.tex); }));
+            const free = active.filter(e => !(e.billboards && e.billboards.length));
+            const own = free.filter(e => e.source === 'server').map(e => e.tex);
+            // Unpinned admin ads appear 3x as often as the built-in Araf's Tech ads
+            const weighted = own.concat(own, own, free.filter(e => e.source !== 'server').map(e => e.tex));
             const list = weighted.length ? weighted : (this.placeholder ? [this.placeholder] : []);
             if (!list.length) return;
-            this.boards.forEach((m, i) => setMap(m, list[(i * 7 + this.rot) % list.length]));
             const feat = own.length ? own : list;
-            this.featured.forEach(m => setMap(m, feat[this.rot % feat.length]));
+            this.boards.concat(this.featured).forEach((m, i) => {
+                const mine = pinned.get(m.userData.no);
+                if (mine) setMap(m, mine[this.rot % mine.length]);
+                else if (this.featured.includes(m)) setMap(m, feat[this.rot % feat.length]);
+                else setMap(m, list[(i * 7 + this.rot) % list.length]);
+            });
         },
         update(elapsed) {
-            if (this.featuredGroup) this.featuredGroup.rotation.y = elapsed * 0.12;
+            if (this.featuredGroup && !this.viewing) this.featuredGroup.rotation.y = elapsed * 0.12;
+            if (this.viewing) {
+                const on = Math.floor(elapsed * 4) % 2 === 0;
+                (this.byNo.get(this.viewing.no) || []).forEach(m => m.userData.frame.material.color.setHex(on ? 0xffffff : 0xff006e));
+            }
             if (elapsed - this.lastSwap > this.interval) { this.lastSwap = elapsed; this.rot++; this.apply(); }
         },
         builtinEntry(def) {
@@ -3639,12 +3679,12 @@
                 const ctx = e.canvas.getContext('2d'); ctx.clearRect(0, 0, AD_W, AD_H); e.def.draw(ctx); e.tex.needsUpdate = true;
             });
         },
-        async imageEntry({ key, label, src, fit, enabled, id }) {
+        async imageEntry({ key, label, src, fit, enabled, id, billboards }) {
             try {
                 const img = await loadImageEl(src);
                 const canvas = drawImageAd(img, fit);
                 if (!canvas) { console.warn('Ad image blocked (open the game through a server to use folder images):', src); return null; }
-                return { key, label, source: 'server', enabled, fit, id, src, img, canvas, tex: canvasToTexture(canvas) };
+                return { key, label, source: 'server', enabled, fit, id, src, img, canvas, tex: canvasToTexture(canvas), billboards: parseBoardNumbers(billboards) };
             } catch (e) { console.warn('Ad image failed:', src || label, e); return null; }
         },
         async init() {
@@ -3654,7 +3694,7 @@
             this.contact = d.contact;
             const ads = await Promise.all(d.ads.map((a, i) => this.imageEntry({
                 key: 'r:' + (a.id != null ? a.id : a.image), id: a.id, label: a.title || `অ্যাড ${i + 1}`,
-                src: a.image, fit: a.fit || 'contain', enabled: a.enabled !== false
+                src: a.image, fit: a.fit || 'contain', enabled: a.enabled !== false, billboards: a.billboards
             })));
             this.entries = ads.filter(Boolean).concat(BUILTIN_ADS.map(def => this.builtinEntry(def)));
             this.apply();
@@ -3712,6 +3752,59 @@
             this.entries = this.entries.filter(e => e !== entry);
             entry.tex.dispose();
             this.apply();
+        },
+        async setBillboards(entry, text) {
+            if (!RemoteContent.isAdmin()) return false;
+            try {
+                const a = await RemoteContent.send('POST', `api/ads/${entry.id}/`, { billboards: text });
+                entry.billboards = parseBoardNumbers(a.billboards);
+            } catch (e) { showToast(`⚠️ সেভ হয়নি: ${e.message}`, 'text-rose-400'); return false; }
+            this.apply();
+            return true;
+        },
+        totalBoards() { return this.nextNo - 1; },
+        // Admin: fly the camera to billboard N and blink its frame until "back to game".
+        viewBoard(no) {
+            const list = this.byNo.get(no);
+            if (!list || !list.length) { showToast(`⚠️ #${no} নম্বরের কোনো বিলবোর্ড নেই (১–${toBn(this.totalBoards())})`, 'text-rose-400'); return; }
+            if (this.viewing) this.endView();
+            const m = list[0];
+            let inDiscoBoard = false;
+            for (let o = m; o; o = o.parent) if (o === discoGroup) inDiscoBoard = true;
+            const startScreen = document.getElementById('start-screen');
+            this.viewing = { no, prevPaused: isPaused, hidStart: false, groups: null };
+            if (gameStarted) {
+                if (inDiscoBoard && !inDisco) enterDiscoClub();
+                else if (!inDiscoBoard && inDisco) exitDiscoClub();
+            } else {
+                this.viewing.groups = { disco: discoGroup.visible, city: cityGroup.visible };
+                discoGroup.visible = inDiscoBoard; cityGroup.visible = !inDiscoBoard;
+                if (startScreen && !startScreen.classList.contains('hidden')) { startScreen.classList.add('hidden'); this.viewing.hidStart = true; }
+            }
+            isPaused = true;
+            const p = new THREE.Vector3(); m.getWorldPosition(p);
+            const n = new THREE.Vector3(0, 0, 1).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion()));
+            const dist = Math.max(9, m.userData.w * 1.2);
+            camera.position.copy(p).addScaledVector(n, dist);
+            camera.position.y = Math.max(2, p.y + Math.min(3, dist * 0.1));
+            camera.lookAt(p);
+            const showing = this.entries.find(e => e.tex === m.material.map);
+            const pinnedHere = this.entries.filter(e => (e.billboards || []).includes(no)).map(e => e.label);
+            const bar = document.getElementById('board-view-bar');
+            bar.querySelector('[data-role=title]').textContent = `📍 বিলবোর্ড #${no}`;
+            bar.querySelector('[data-role=info]').textContent = (showing ? `এখন দেখাচ্ছে: ${showing.label}` : '') +
+                (pinnedHere.length ? ` • এখানে বসানো: ${pinnedHere.join(', ')}` : ' • এখানে কোনো অ্যাড বসানো নেই (সব অ্যাড ঘুরে আসে)');
+            bar.classList.remove('hidden');
+        },
+        endView() {
+            const v = this.viewing;
+            if (!v) return;
+            (this.byNo.get(v.no) || []).forEach(m => m.userData.frame.material.color.setHex(m.userData.baseColor));
+            if (v.groups) { discoGroup.visible = v.groups.disco; cityGroup.visible = v.groups.city; }
+            if (v.hidStart) document.getElementById('start-screen').classList.remove('hidden');
+            isPaused = v.prevPaused;
+            this.viewing = null;
+            document.getElementById('board-view-bar').classList.add('hidden');
         },
         async setContact(v) {
             if (!RemoteContent.isAdmin()) return false;
@@ -4020,6 +4113,27 @@
         },
         render() {
             const grid = document.getElementById('ads-grid');
+            let tools = document.getElementById('ads-board-tools');
+            if (!tools) {
+                tools = document.createElement('div');
+                tools.id = 'ads-board-tools';
+                tools.className = 'mb-3 p-2.5 rounded-xl bg-yellow-500/10 border border-yellow-400/40 text-[11px] flex flex-wrap items-center gap-2';
+                tools.innerHTML = `
+                    <span class="font-bold text-yellow-200">📍 গেমে মোট <b data-role="total"></b>টি বিলবোর্ড আছে, প্রতিটার পাশে হলুদ নম্বর লেখা।</span>
+                    <span class="text-white/80">#১ = খেলা শুরুর পাশের হোর্ডিং, #২ = মাঝখানের বড় স্ক্রিন।</span>
+                    <span class="flex items-center gap-1.5 ml-auto">নম্বর: <input type="text" inputmode="numeric" data-role="no" class="w-16" placeholder="যেমন 7">
+                    <button type="button" data-role="go" class="studio-btn" style="background:rgba(14,165,233,.45)">📍 দেখুন</button></span>`;
+                grid.parentElement.insertBefore(tools, grid);
+                const go = () => {
+                    const n = parseInt(tools.querySelector('[data-role=no]').value, 10);
+                    if (!(n > 0)) return;
+                    closeStudioModal('ads-modal');
+                    AdSystem.viewBoard(n);
+                };
+                tools.querySelector('[data-role=go]').addEventListener('click', go);
+                tools.querySelector('[data-role=no]').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+            }
+            tools.querySelector('[data-role=total]').textContent = toBn(AdSystem.totalBoards());
             grid.innerHTML = '';
             const chip = { builtin: '<span class="chip chip-builtin">Araf\'s Tech</span>', server: '<span class="chip chip-server">অ্যাডমিনের অ্যাড</span>' };
             AdSystem.entries.forEach(entry => {
@@ -4040,6 +4154,26 @@
                     <button type="button" data-act="preview" class="studio-btn" style="background:rgba(14,165,233,.35)">👁 সব বিলবোর্ডে দেখুন</button>
                     ${entry.source === 'server' ? '<button type="button" data-act="del" class="studio-btn" style="background:rgba(220,38,38,.35)">🗑 মুছুন</button>' : ''}`;
                 card.appendChild(row);
+                if (entry.source === 'server') {
+                    const pin = document.createElement('div');
+                    pin.className = 'mt-2 pt-2 border-t border-white/10 text-[11px]';
+                    const chips = (entry.billboards || []).map(n => `<button type="button" data-view="${n}" class="studio-btn !px-1.5 !py-0.5" style="background:rgba(14,165,233,.35)">📍#${n}</button>`).join(' ');
+                    pin.innerHTML = `
+                        <div class="font-bold text-yellow-200 mb-1">📍 কোন বিলবোর্ডে দেখাবে?</div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" data-act="boards" class="flex-1 min-w-0" placeholder="যেমন 1, 5, 12 (ফাঁকা = সব জায়গায় ঘুরবে)" value="${(entry.billboards || []).join(', ')}">
+                            <button type="button" data-act="save-boards" class="studio-btn">সেভ</button>
+                        </div>
+                        <div class="mt-1 flex flex-wrap gap-1 items-center">${chips || '<span class="text-white/60">এখন কোনো নির্দিষ্ট বিলবোর্ডে বসানো নেই — সব জায়গায় ঘুরে আসে</span>'}</div>`;
+                    card.appendChild(pin);
+                    pin.querySelector('[data-act=save-boards]').addEventListener('click', async () => {
+                        if (await AdSystem.setBillboards(entry, pin.querySelector('[data-act=boards]').value)) {
+                            showToast(entry.billboards.length ? `📍 "${entry.label}" এখন বিলবোর্ড ${entry.billboards.map(n => '#' + n).join(', ')}-এ` : `📍 "${entry.label}" সব বিলবোর্ডে ঘুরবে`, 'text-yellow-300');
+                            this.render();
+                        }
+                    });
+                    pin.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { closeStudioModal('ads-modal'); AdSystem.viewBoard(+b.dataset.view); }));
+                }
                 const toggle = row.querySelector('[data-act=toggle]');
                 toggle.addEventListener('change', async () => {
                     const ok = await AdSystem.setEnabled(entry, toggle.checked);
@@ -4143,6 +4277,19 @@
     function setupArafExtras() {
         applyAdminUI();
         if (!RemoteContent.isAdmin()) { removeAdminTools(); return; }
+        const viewBar = document.createElement('div');
+        viewBar.id = 'board-view-bar';
+        viewBar.className = 'hidden fixed left-1/2 -translate-x-1/2 bottom-24 z-[56] glass-hud rounded-2xl px-4 py-2.5 border-2 border-yellow-400 text-center max-w-[92vw]';
+        viewBar.innerHTML = `<div data-role="title" class="text-lg font-bold text-yellow-300"></div>
+            <div data-role="info" class="text-[11px] sm:text-xs text-white/90 mt-0.5"></div>
+            <div class="flex gap-2 justify-center mt-2">
+                <button type="button" data-role="ads" class="studio-btn">📢 অ্যাড ম্যানেজার</button>
+                <button type="button" data-role="back" class="studio-btn" style="background:#db2777;border-color:#f9a8d4">▶ খেলায় ফিরুন</button>
+            </div>`;
+        document.body.appendChild(viewBar);
+        viewBar.querySelector('[data-role=back]').addEventListener('click', () => AdSystem.endView());
+        viewBar.querySelector('[data-role=ads]').addEventListener('click', () => { AdSystem.endView(); AdManagerUI.open(); });
+        window.addEventListener('keydown', e => { if (e.code === 'Escape' && AdSystem.viewing) AdSystem.endView(); });
         document.getElementById('btn-ads').addEventListener('click', () => AdManagerUI.open());
         document.getElementById('start-btn-ads').addEventListener('click', () => AdManagerUI.open());
         document.getElementById('btn-voices').addEventListener('click', () => VoiceStudioUI.open());
@@ -4266,6 +4413,7 @@
             }
             LoadingScreen.set(18, 'কনটেন্ট খোঁজা হচ্ছে (সার্ভার / assets)...');
             await RemoteContent.load();
+            AdSystem.showNumbers = RemoteContent.isAdmin();
             LoadingScreen.set(32, 'বাপের রাস্তা আর বিল্ডিং বানানো হচ্ছে...');
             await nextFrame();
             if (typeof THREE === 'undefined') throw new Error('three');

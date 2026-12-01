@@ -45,7 +45,8 @@ def norm_text(text):
 
 
 def ad_json(ad):
-    return {"id": ad.id, "title": ad.title, "image": ad.image.url, "fit": ad.fit, "enabled": ad.enabled}
+    return {"id": ad.id, "title": ad.title, "image": ad.image.url, "fit": ad.fit, "enabled": ad.enabled,
+            "billboards": ad.billboard_numbers()}
 
 
 def voice_json(v):
@@ -103,6 +104,7 @@ def ad_create(request):
         title=(request.POST.get("title") or image.name)[:120],
         image=image,
         fit=fit if fit in ("contain", "cover") else "contain",
+        billboards=request.POST.get("billboards", ""),
     )
     try:
         ad.full_clean()
@@ -129,6 +131,12 @@ def ad_detail(request, pk):
         ad.fit = request.POST["fit"]
     if request.POST.get("title"):
         ad.title = request.POST["title"][:120]
+    if "billboards" in request.POST:
+        ad.billboards = request.POST["billboards"][:200]
+    try:
+        ad.full_clean()
+    except ValidationError as e:
+        return JsonResponse({"error": e.message_dict}, status=400)
     ad.save()
     return JsonResponse(ad_json(ad))
 
