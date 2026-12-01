@@ -1,0 +1,17 @@
+# Python / Django (local only)
+backend/.venv/
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+__pycache__/
+*.pyc
+
+# Original files (copies live in assets/)
+desi_gta_6 (3).html
+Gemini_Generated_Image_*.jpg
+Ajj Shonibar, GTA 6*.mp3
+
+# Editor / OS
+.vscode/
+Thumbs.db
+desktop.ini
