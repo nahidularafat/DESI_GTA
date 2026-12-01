@@ -41,11 +41,11 @@ class ContentApiTests(TestCase):
         c = Client()
         data = c.get("/api/content/").json()
         self.assertFalse(data["can_edit"])
-        res = c.post("/api/ads/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")})
+        res = c.post("/api/boards/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")})
         self.assertEqual(res.status_code, 403)
 
     def test_staff_ad_lifecycle(self):
-        res = self.admin.post("/api/ads/", {"title": "Robot repair", "image": SimpleUploadedFile("a.png", PNG, "image/png")}, HTTP_X_CSRFTOKEN=self.csrf)
+        res = self.admin.post("/api/boards/", {"title": "Robot repair", "image": SimpleUploadedFile("a.png", PNG, "image/png")}, HTTP_X_CSRFTOKEN=self.csrf)
         self.assertEqual(res.status_code, 201, res.content)
         ad = res.json()
         data = self.admin.get("/api/content/").json()
@@ -54,16 +54,16 @@ class ContentApiTests(TestCase):
         img = self.admin.get(ad["image"])
         self.assertEqual(img.status_code, 200)
         img.close()
-        res = self.admin.delete(f"/api/ads/{ad['id']}/", HTTP_X_CSRFTOKEN=self.csrf)
+        res = self.admin.delete(f"/api/boards/{ad['id']}/", HTTP_X_CSRFTOKEN=self.csrf)
         self.assertEqual(res.status_code, 204)
         self.assertEqual(self.admin.get("/api/content/").json()["ads"], [])
 
     def test_bad_ad_file_rejected(self):
-        res = self.admin.post("/api/ads/", {"image": SimpleUploadedFile("x.exe", b"MZ", "application/octet-stream")}, HTTP_X_CSRFTOKEN=self.csrf)
+        res = self.admin.post("/api/boards/", {"image": SimpleUploadedFile("x.exe", b"MZ", "application/octet-stream")}, HTTP_X_CSRFTOKEN=self.csrf)
         self.assertEqual(res.status_code, 400)
 
     def test_csrf_required(self):
-        res = self.admin.post("/api/ads/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")})
+        res = self.admin.post("/api/boards/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")})
         self.assertEqual(res.status_code, 403)
 
     def test_voice_upsert_replaces_and_effect(self):
@@ -94,7 +94,7 @@ class ContentApiTests(TestCase):
             ("/api/config/", {"contact": "x"}),
             ("/api/song/", {"audio": SimpleUploadedFile("s.mp3", b"x", "audio/mpeg")}),
             ("/api/voices/", {"text": "hello", "effect": "robot"}),
-            ("/api/ads/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")}),
+            ("/api/boards/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")}),
         ]:
             self.assertEqual(c.post(url, data).status_code, 403, url)
 
@@ -106,8 +106,8 @@ class ContentApiTests(TestCase):
         self.assertEqual(cfg["config"], {"contact": "01700000000", "ad_interval": 12, "builtin_ads_off": ["araf-funny"]})
 
     def test_disabled_ads_hidden_from_players_but_not_admin(self):
-        ad = self.admin.post("/api/ads/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")}, HTTP_X_CSRFTOKEN=self.csrf).json()
-        res = self.admin.post(f"/api/ads/{ad['id']}/", {"enabled": "0", "fit": "cover"}, HTTP_X_CSRFTOKEN=self.csrf).json()
+        ad = self.admin.post("/api/boards/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")}, HTTP_X_CSRFTOKEN=self.csrf).json()
+        res = self.admin.post(f"/api/boards/{ad['id']}/", {"enabled": "0", "fit": "cover"}, HTTP_X_CSRFTOKEN=self.csrf).json()
         self.assertEqual((res["enabled"], res["fit"]), (False, "cover"))
         self.assertEqual(Client().get("/api/content/").json()["ads"], [])
         self.assertEqual(len(self.admin.get("/api/content/").json()["ads"]), 1)
@@ -126,11 +126,11 @@ class ContentApiTests(TestCase):
         self.assertNotEqual(a["url"], b["url"])
 
     def test_billboard_assignment(self):
-        ad = self.admin.post("/api/ads/", {"image": SimpleUploadedFile("a.png", PNG, "image/png"), "billboards": "5, 1,5"}, HTTP_X_CSRFTOKEN=self.csrf).json()
+        ad = self.admin.post("/api/boards/", {"image": SimpleUploadedFile("a.png", PNG, "image/png"), "billboards": "5, 1,5"}, HTTP_X_CSRFTOKEN=self.csrf).json()
         self.assertEqual(ad["billboards"], [1, 5])
-        res = self.admin.post(f"/api/ads/{ad['id']}/", {"billboards": "12,3"}, HTTP_X_CSRFTOKEN=self.csrf)
+        res = self.admin.post(f"/api/boards/{ad['id']}/", {"billboards": "12,3"}, HTTP_X_CSRFTOKEN=self.csrf)
         self.assertEqual(res.json()["billboards"], [3, 12])
-        bad = self.admin.post(f"/api/ads/{ad['id']}/", {"billboards": "abc"}, HTTP_X_CSRFTOKEN=self.csrf)
+        bad = self.admin.post(f"/api/boards/{ad['id']}/", {"billboards": "abc"}, HTTP_X_CSRFTOKEN=self.csrf)
         self.assertEqual(bad.status_code, 400)
         self.assertEqual(Client().get("/api/content/").json()["ads"][0]["billboards"], [3, 12])
-        self.assertEqual(self.admin.post(f"/api/ads/{ad['id']}/", {"billboards": ""}, HTTP_X_CSRFTOKEN=self.csrf).json()["billboards"], [])
+        self.assertEqual(self.admin.post(f"/api/boards/{ad['id']}/", {"billboards": ""}, HTTP_X_CSRFTOKEN=self.csrf).json()["billboards"], [])

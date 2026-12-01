@@ -156,10 +156,10 @@
         .chip-local { background: rgba(16,185,129,.3); color: #6ee7b7; }
         .chip-server { background: rgba(56,189,248,.3); color: #7dd3fc; }
         .chip-builtin { background: rgba(217,70,239,.3); color: #f0abfc; }
-        .ad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-        .ad-card { border-radius: 14px; padding: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
-        .ad-card.off { opacity: .45; }
-        .ad-card canvas { width: 100%; height: auto; aspect-ratio: 4 / 1; border-radius: 8px; display: block; background: #000; }
+        .bb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+        .bb-card { border-radius: 14px; padding: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+        .bb-card.off { opacity: .45; }
+        .bb-card canvas { width: 100%; height: auto; aspect-ratio: 4 / 1; border-radius: 8px; display: block; background: #000; }
         .voice-row { padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
         .voice-row.custom { border-color: rgba(16,185,129,.55); background: rgba(16,185,129,.08); }
     </style>
@@ -241,7 +241,7 @@
                 <button id="btn-shop" title="ইন-গেম শপ (B)" class="glass-hud hover:bg-amber-500/30 border-amber-400/50 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-amber-300 transition">
                     🛒 <span class="hidden sm:inline">শপ</span>
                 </button>
-                <button id="btn-ads" data-admin-only title="বিলবোর্ড অ্যাড ম্যানেজার (নিজের ছবি দিয়ে অ্যাড)" class="glass-hud hover:bg-yellow-500/30 border-yellow-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-yellow-200 transition">
+                <button id="btn-bb" data-admin-only title="বিলবোর্ড অ্যাড ম্যানেজার (নিজের ছবি দিয়ে অ্যাড)" class="glass-hud hover:bg-yellow-500/30 border-yellow-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-yellow-200 transition">
                     📢 <span class="hidden md:inline">অ্যাড</span>
                 </button>
                 <button id="btn-voices" data-admin-only title="ভয়েস স্টুডিও (প্রতিটি ডায়ালগ নিজের গলায় + ইফেক্ট)" class="glass-hud hover:bg-sky-500/30 border-sky-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-sky-200 transition">
@@ -461,7 +461,7 @@
 
             <!-- Araf's Tech: Billboard Ads + Voice Studio (admin only) -->
             <div data-admin-only class="grid grid-cols-2 gap-2 mb-3">
-                <button type="button" id="start-btn-ads" class="py-2.5 px-2 rounded-2xl bg-yellow-500/20 hover:bg-yellow-500/35 border-2 border-yellow-400/60 text-xs sm:text-sm font-bold text-yellow-200 transition cursor-pointer">📢 বিলবোর্ড অ্যাড</button>
+                <button type="button" id="start-btn-bb" class="py-2.5 px-2 rounded-2xl bg-yellow-500/20 hover:bg-yellow-500/35 border-2 border-yellow-400/60 text-xs sm:text-sm font-bold text-yellow-200 transition cursor-pointer">📢 বিলবোর্ড অ্যাড</button>
                 <button type="button" id="start-btn-voices" class="py-2.5 px-2 rounded-2xl bg-sky-500/20 hover:bg-sky-500/35 border-2 border-sky-400/60 text-xs sm:text-sm font-bold text-sky-200 transition cursor-pointer">🎙️ ভয়েস স্টুডিও</button>
             </div>
 
@@ -559,29 +559,29 @@
     </div>
 
     <!-- ==================== BILLBOARD AD MANAGER ==================== -->
-    <input type="file" id="ad-file-input" accept="image/*" multiple class="hidden">
-    <div id="ads-modal" class="studio-modal">
+    <input type="file" id="bb-file-input" accept="image/*" multiple class="hidden">
+    <div id="bb-modal" class="studio-modal">
         <div class="studio-card glass-hud border-yellow-400/60">
             <div class="flex items-start justify-between gap-3 mb-3">
                 <div>
                     <h2 class="text-lg sm:text-xl font-bold text-yellow-300">📢 বিলবোর্ড অ্যাড ম্যানেজার</h2>
                     <p class="text-[11px] sm:text-xs text-purple-100/85">আপনার অ্যাড সবসময় চলে <b class="text-yellow-300">খেলা শুরুর জায়গার সামনে রাস্তার ডান পাশের বড় হোর্ডিংয়ে</b> আর <b class="text-yellow-300">শহরের মাঝখানের বড় ঘূর্ণায়মান স্ক্রিনে</b> (বাগানের ফোয়ারার উপর), আর বাকি বিল্ডিং, ছাদ ও ডিস্কোর বিলবোর্ডেও ঘুরে ঘুরে আসে। সেরা সাইজ: <b class="text-amber-300">১৬০০×৪০০</b> (৪:১)।</p>
-                    <p id="ads-mode-note" class="text-[10px] text-cyan-300 font-bold mt-0.5"></p>
+                    <p id="bb-mode-note" class="text-[10px] text-cyan-300 font-bold mt-0.5"></p>
                 </div>
-                <button type="button" data-close-modal="ads-modal" class="w-8 h-8 shrink-0 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">✕</button>
+                <button type="button" data-close-modal="bb-modal" class="w-8 h-8 shrink-0 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">✕</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-3">
-                <label for="ad-file-input" class="studio-btn" style="background:#ca8a04;border-color:#fde047;">🖼️ ছবি আপলোড করে অ্যাড দিন (একাধিক)</label>
+                <label for="bb-file-input" class="studio-btn" style="background:#ca8a04;border-color:#fde047;">🖼️ ছবি আপলোড করে অ্যাড দিন (একাধিক)</label>
                 <label class="text-[11px] font-bold text-white/85 flex items-center gap-1.5">⏱️ বদলাবে প্রতি
-                    <select id="ad-interval"><option value="5">৫ সে.</option><option value="8">৮ সে.</option><option value="12">১২ সে.</option><option value="20">২০ সে.</option><option value="45">৪৫ সে.</option></select>
+                    <select id="bb-interval"><option value="5">৫ সে.</option><option value="8">৮ সে.</option><option value="12">১২ সে.</option><option value="20">২০ সে.</option><option value="45">৪৫ সে.</option></select>
                 </label>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-3 text-[11px]">
                 <span class="font-bold text-fuchsia-200">📞 Araf's Tech যোগাযোগ (বিলবোর্ডে লেখা থাকবে):</span>
-                <input type="text" id="ad-contact" maxlength="60" placeholder="যেমন: 01XXXXXXXXX / facebook.com/arafstech" class="flex-1 min-w-[180px]">
-                <button type="button" id="ad-contact-save" class="studio-btn">সেভ</button>
+                <input type="text" id="bb-contact" maxlength="60" placeholder="যেমন: 01XXXXXXXXX / facebook.com/arafstech" class="flex-1 min-w-[180px]">
+                <button type="button" id="bb-contact-save" class="studio-btn">সেভ</button>
             </div>
-            <div class="studio-body"><div id="ads-grid" class="ad-grid"></div></div>
+            <div class="studio-body"><div id="bb-grid" class="bb-cards"></div></div>
         </div>
     </div>
 
@@ -3706,7 +3706,7 @@
                 if (!file.type.startsWith('image/')) continue;
                 const name = file.name.replace(/\.[^/.]+$/, '');
                 try {
-                    const a = await RemoteContent.send('POST', 'api/ads/', { image: file, title: name, fit: 'contain' });
+                    const a = await RemoteContent.send('POST', 'api/boards/', { image: file, title: name, fit: 'contain' });
                     const e = await this.imageEntry({ key: 'r:' + a.id, id: a.id, label: a.title, src: a.image, fit: a.fit, enabled: true });
                     if (e) { this.entries.unshift(e); added++; }
                 } catch (err) { showToast(`⚠️ "${name}" আপলোড হয়নি: ${err.message}`, 'text-rose-400'); }
@@ -3725,7 +3725,7 @@
                     await RemoteContent.send('POST', 'api/config/', { builtin_ads_off: off.join(',') });
                     this.builtinOff = off;
                 } else {
-                    await RemoteContent.send('POST', `api/ads/${entry.id}/`, { enabled: on ? '1' : '0' });
+                    await RemoteContent.send('POST', `api/boards/${entry.id}/`, { enabled: on ? '1' : '0' });
                 }
             } catch (e) {
                 entry.enabled = prev;
@@ -3737,7 +3737,7 @@
         },
         async setFit(entry, fit) {
             if (!RemoteContent.isAdmin()) return;
-            try { await RemoteContent.send('POST', `api/ads/${entry.id}/`, { fit }); }
+            try { await RemoteContent.send('POST', `api/boards/${entry.id}/`, { fit }); }
             catch (e) { showToast(`⚠️ সেভ হয়নি: ${e.message}`, 'text-rose-400'); return; }
             entry.fit = fit;
             const c = drawImageAd(entry.img, fit);
@@ -3747,7 +3747,7 @@
         },
         async remove(entry) {
             if (!RemoteContent.isAdmin() || entry.source !== 'server') return;
-            try { await RemoteContent.send('DELETE', `api/ads/${entry.id}/`); }
+            try { await RemoteContent.send('DELETE', `api/boards/${entry.id}/`); }
             catch (e) { showToast(`⚠️ মুছা যায়নি: ${e.message}`, 'text-rose-400'); return; }
             this.entries = this.entries.filter(e => e !== entry);
             entry.tex.dispose();
@@ -3756,7 +3756,7 @@
         async setBillboards(entry, text) {
             if (!RemoteContent.isAdmin()) return false;
             try {
-                const a = await RemoteContent.send('POST', `api/ads/${entry.id}/`, { billboards: text });
+                const a = await RemoteContent.send('POST', `api/boards/${entry.id}/`, { billboards: text });
                 entry.billboards = parseBoardNumbers(a.billboards);
             } catch (e) { showToast(`⚠️ সেভ হয়নি: ${e.message}`, 'text-rose-400'); return false; }
             this.apply();
@@ -4103,20 +4103,20 @@
     const AdManagerUI = {
         open() {
             if (!RemoteContent.isAdmin()) return;
-            document.getElementById('ads-mode-note').textContent = ADMIN_NOTE;
-            document.getElementById('ad-contact').value = AdSystem.contact;
-            const sel = document.getElementById('ad-interval');
+            document.getElementById('bb-mode-note').textContent = ADMIN_NOTE;
+            document.getElementById('bb-contact').value = AdSystem.contact;
+            const sel = document.getElementById('bb-interval');
             if (![...sel.options].some(o => o.value === String(AdSystem.interval))) sel.add(new Option(`${toBn(AdSystem.interval)} সে.`, String(AdSystem.interval)));
             sel.value = String(AdSystem.interval);
             this.render();
-            openStudioModal('ads-modal');
+            openStudioModal('bb-modal');
         },
         render() {
-            const grid = document.getElementById('ads-grid');
-            let tools = document.getElementById('ads-board-tools');
+            const grid = document.getElementById('bb-grid');
+            let tools = document.getElementById('bb-board-tools');
             if (!tools) {
                 tools = document.createElement('div');
-                tools.id = 'ads-board-tools';
+                tools.id = 'bb-board-tools';
                 tools.className = 'mb-3 p-2.5 rounded-xl bg-yellow-500/10 border border-yellow-400/40 text-[11px] flex flex-wrap items-center gap-2';
                 tools.innerHTML = `
                     <span class="font-bold text-yellow-200">📍 গেমে মোট <b data-role="total"></b>টি বিলবোর্ড আছে, প্রতিটার পাশে হলুদ নম্বর লেখা।</span>
@@ -4127,7 +4127,7 @@
                 const go = () => {
                     const n = parseInt(tools.querySelector('[data-role=no]').value, 10);
                     if (!(n > 0)) return;
-                    closeStudioModal('ads-modal');
+                    closeStudioModal('bb-modal');
                     AdSystem.viewBoard(n);
                 };
                 tools.querySelector('[data-role=go]').addEventListener('click', go);
@@ -4138,7 +4138,7 @@
             const chip = { builtin: '<span class="chip chip-builtin">Araf\'s Tech</span>', server: '<span class="chip chip-server">অ্যাডমিনের অ্যাড</span>' };
             AdSystem.entries.forEach(entry => {
                 const card = document.createElement('div');
-                card.className = 'ad-card' + (entry.enabled ? '' : ' off');
+                card.className = 'bb-card' + (entry.enabled ? '' : ' off');
                 const thumb = document.createElement('canvas'); thumb.width = 400; thumb.height = 100;
                 thumb.getContext('2d').drawImage(entry.canvas, 0, 0, 400, 100);
                 card.appendChild(thumb);
@@ -4172,7 +4172,7 @@
                             this.render();
                         }
                     });
-                    pin.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { closeStudioModal('ads-modal'); AdSystem.viewBoard(+b.dataset.view); }));
+                    pin.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { closeStudioModal('bb-modal'); AdSystem.viewBoard(+b.dataset.view); }));
                 }
                 const toggle = row.querySelector('[data-act=toggle]');
                 toggle.addEventListener('change', async () => {
@@ -4182,7 +4182,7 @@
                 });
                 row.querySelector('[data-act=preview]').addEventListener('click', () => {
                     AdSystem.preview(entry, 20);
-                    closeStudioModal('ads-modal');
+                    closeStudioModal('bb-modal');
                     showToast('👁 ২০ সেকেন্ড সব বিলবোর্ডে এই অ্যাড দেখাচ্ছে (শুধু আপনার স্ক্রিনে)', 'text-sky-300');
                 });
                 const fitSel = row.querySelector('[data-act=fit]');
@@ -4270,7 +4270,7 @@
 
     // Visitors never get the admin tools: remove them from the page entirely (not just hidden).
     function removeAdminTools() {
-        document.querySelectorAll('[data-admin-only], #ads-modal, #voice-modal, #ad-file-input, #voice-file-input, #mp3-upload')
+        document.querySelectorAll('[data-admin-only], #bb-modal, #voice-modal, #bb-file-input, #voice-file-input, #mp3-upload')
             .forEach(el => el.remove());
     }
 
@@ -4290,21 +4290,21 @@
         viewBar.querySelector('[data-role=back]').addEventListener('click', () => AdSystem.endView());
         viewBar.querySelector('[data-role=ads]').addEventListener('click', () => { AdSystem.endView(); AdManagerUI.open(); });
         window.addEventListener('keydown', e => { if (e.code === 'Escape' && AdSystem.viewing) AdSystem.endView(); });
-        document.getElementById('btn-ads').addEventListener('click', () => AdManagerUI.open());
-        document.getElementById('start-btn-ads').addEventListener('click', () => AdManagerUI.open());
+        document.getElementById('btn-bb').addEventListener('click', () => AdManagerUI.open());
+        document.getElementById('start-btn-bb').addEventListener('click', () => AdManagerUI.open());
         document.getElementById('btn-voices').addEventListener('click', () => VoiceStudioUI.open());
         document.getElementById('start-btn-voices').addEventListener('click', () => VoiceStudioUI.open());
         document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeStudioModal(b.dataset.closeModal)));
         document.querySelectorAll('.studio-modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeStudioModal(m.id); }));
 
-        document.getElementById('ad-file-input').addEventListener('change', async e => {
+        document.getElementById('bb-file-input').addEventListener('change', async e => {
             const files = Array.from(e.target.files || []);
             e.target.value = '';
             if (files.length) await AdSystem.addFiles(files);
         });
-        document.getElementById('ad-interval').addEventListener('change', e => AdSystem.setIntervalSec(+e.target.value));
-        document.getElementById('ad-contact-save').addEventListener('click', async () => {
-            if (await AdSystem.setContact(document.getElementById('ad-contact').value)) {
+        document.getElementById('bb-interval').addEventListener('change', e => AdSystem.setIntervalSec(+e.target.value));
+        document.getElementById('bb-contact-save').addEventListener('click', async () => {
+            if (await AdSystem.setContact(document.getElementById('bb-contact').value)) {
                 AdManagerUI.render();
                 showToast('📞 যোগাযোগ নম্বর সবার বিলবোর্ডে আপডেট হয়েছে!', 'text-emerald-400');
             }

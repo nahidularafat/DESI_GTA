@@ -1,5 +1,14 @@
 from django.core.validators import FileExtensionValidator, RegexValidator
+import os
+import uuid
+
 from django.db import models
+
+def billboard_image_path(instance, filename):
+    """Neutral folder + random name: ad blockers hide anything under /ads/ or with ad-like file names."""
+    ext = os.path.splitext(filename)[1].lower() or ".jpg"
+    return f"bb/{uuid.uuid4().hex[:16]}{ext}"
+
 
 IMAGE_EXT = ["jpg", "jpeg", "png", "webp", "gif"]
 AUDIO_EXT = ["mp3", "wav", "ogg", "m4a", "webm", "aac", "opus", "mp4"]
@@ -22,7 +31,7 @@ class Ad(models.Model):
     FIT_CHOICES = [("contain", "পুরো ছবি (ব্লার ব্যাকগ্রাউন্ড)"), ("cover", "ফিল (কেটে বসানো)")]
 
     title = models.CharField("অ্যাডের নাম", max_length=120)
-    image = models.FileField("ছবি (সেরা: 1600×400)", upload_to="ads/", validators=[FileExtensionValidator(IMAGE_EXT)])
+    image = models.FileField("ছবি (সেরা: 1600×400)", upload_to=billboard_image_path, validators=[FileExtensionValidator(IMAGE_EXT)])
     fit = models.CharField("ছবি বসানোর ধরন", max_length=10, choices=FIT_CHOICES, default="contain")
     billboards = models.CharField(
         "কোন বিলবোর্ডে দেখাবে (নম্বর)", max_length=200, blank=True,
