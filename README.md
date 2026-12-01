@@ -1,6 +1,8 @@
 # DESI GTA 6 — Araf's Tech
 
-এই গেম বানিয়েছেন **Araf's Tech** (Robotics • IoT • Web Development)।
+- **নির্মাতা (Author):** Araf's Tech (Robotics • IoT • Web Development)
+- **সহ-নির্মাতা (Co-author):** Barqix
+- **পার্টনার (Partner):** Ondrobit
 
 ## খেলবেন কীভাবে
 
