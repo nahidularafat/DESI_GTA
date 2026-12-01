@@ -120,6 +120,7 @@
         #loading-screen .ls-visitors { font-size: 13px; font-weight: 700; color: #bbf7d0; margin-top: 3px; }
         #loading-screen .ls-visitors b { color: #4ade80; font-size: 15px; }
         [data-visitor-wrap][hidden] { display: none !important; }
+        body:not(.is-admin) [data-admin-only] { display: none !important; }
         #loading-screen .ls-go {
             display: none; margin: 8px auto 0; padding: 10px 26px; border: 0; border-radius: 16px; cursor: pointer;
             font: 700 17px 'Hind Siliguri', sans-serif; color: #fff;
@@ -228,7 +229,7 @@
                 <button id="btn-story-log" title="স্টোরি ও মিশন লিস্ট দেখুন" class="glass-hud hover:bg-pink-600/40 border-pink-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-pink-200 transition">
                     📖 <span class="hidden sm:inline">স্টোরি</span>
                 </button>
-                <label for="mp3-upload" id="btn-upload-mp3" title="গান সেভ করুন (একবারই লাগবে)" class="glass-hud hover:bg-emerald-600/40 border-emerald-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-emerald-200 transition cursor-pointer flex items-center gap-1">
+                <label for="mp3-upload" id="btn-upload-mp3" data-admin-only title="গান সেভ করুন (একবারই লাগবে)" class="glass-hud hover:bg-emerald-600/40 border-emerald-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-emerald-200 transition cursor-pointer flex items-center gap-1">
                     🎵 <span class="hidden md:inline">গান সেভ</span>
                 </label>
                 <button id="btn-weather" title="সময় ও আবহাওয়া পরিবর্তন" class="glass-hud hover:bg-white/20 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl transition">
@@ -240,10 +241,10 @@
                 <button id="btn-shop" title="ইন-গেম শপ (B)" class="glass-hud hover:bg-amber-500/30 border-amber-400/50 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-amber-300 transition">
                     🛒 <span class="hidden sm:inline">শপ</span>
                 </button>
-                <button id="btn-ads" title="বিলবোর্ড অ্যাড ম্যানেজার (নিজের ছবি দিয়ে অ্যাড)" class="glass-hud hover:bg-yellow-500/30 border-yellow-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-yellow-200 transition">
+                <button id="btn-ads" data-admin-only title="বিলবোর্ড অ্যাড ম্যানেজার (নিজের ছবি দিয়ে অ্যাড)" class="glass-hud hover:bg-yellow-500/30 border-yellow-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-yellow-200 transition">
                     📢 <span class="hidden md:inline">অ্যাড</span>
                 </button>
-                <button id="btn-voices" title="ভয়েস স্টুডিও (প্রতিটি ডায়ালগ নিজের গলায় + ইফেক্ট)" class="glass-hud hover:bg-sky-500/30 border-sky-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-sky-200 transition">
+                <button id="btn-voices" data-admin-only title="ভয়েস স্টুডিও (প্রতিটি ডায়ালগ নিজের গলায় + ইফেক্ট)" class="glass-hud hover:bg-sky-500/30 border-sky-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-sky-200 transition">
                     🎙️ <span class="hidden md:inline">ভয়েস</span>
                 </button>
                 <button id="btn-touch-toggle" title="মোবাইল টাচ কন্ট্রোল চালু/বন্ধ" class="glass-hud hover:bg-cyan-500/30 border-cyan-400/50 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-cyan-200 transition">
@@ -338,12 +339,12 @@
                                 <span class="text-[10px] text-fuchsia-300 font-bold leading-none">DJ শনি</span>
                                 <span id="dj-source-badge" class="text-[9px] px-1.5 py-0.5 rounded-full bg-purple-500/30 border border-purple-400/50 text-purple-200 font-bold leading-none">Built-in Disco Synth</span>
                             </div>
-                            <div id="dj-song-title" class="text-xs sm:text-sm font-bold text-amber-300 truncate mt-0.5">🎵 বিল্ট-ইন রিমিক্স (একবার MP3 সেভ করুন)</div>
+                            <div id="dj-song-title" class="text-xs sm:text-sm font-bold text-amber-300 truncate mt-0.5">🎵 বিল্ট-ইন ডিস্কো রিমিক্স</div>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button id="dj-play-pause" class="hidden px-2.5 py-1 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-bold text-white transition">⏸️</button>
-                        <label for="mp3-upload" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white cursor-pointer transition">🎵 গান সেভ</label>
+                        <label for="mp3-upload" data-admin-only class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white cursor-pointer transition">🎵 গান সেভ</label>
                     </div>
                 </div>
                 <div id="dj-controls-row" class="hidden mt-2 flex items-center gap-2">
@@ -432,6 +433,7 @@
             <div data-visitor-wrap hidden class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] sm:text-xs font-bold text-emerald-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 👀 মোট ভিজিটর: <span data-visitor-count class="text-emerald-300 text-sm"></span> জন
             </div>
+            <div id="admin-bar" class="hidden mt-1.5 text-[11px] font-bold"></div>
             <p class="text-xs sm:text-sm font-bold text-amber-300 mt-2">
                 "পেনড্রাইভ হেইস্ট, নায়িকা ময়ূরী উদ্ধার, পুলিশের ক্লাসিক এন্ট্রি ও এক সিরিয়ালে সবার ডান্স!"
             </p>
@@ -452,13 +454,13 @@
             </div>
 
             <!-- Prominent Custom MP3 Selector on Start Screen -->
-            <label for="mp3-upload" class="flex items-center justify-center gap-2 w-full py-2.5 px-3 mb-2 rounded-2xl bg-emerald-600/30 hover:bg-emerald-500/45 border-2 border-emerald-400/70 text-xs sm:text-sm font-bold text-emerald-200 cursor-pointer transition">
+            <label for="mp3-upload" data-admin-only class="flex items-center justify-center gap-2 w-full py-2.5 px-3 mb-2 rounded-2xl bg-emerald-600/30 hover:bg-emerald-500/45 border-2 border-emerald-400/70 text-xs sm:text-sm font-bold text-emerald-200 cursor-pointer transition">
                 <span>🎵 গান সেভ করুন (একবারই লাগবে)</span>
             </label>
-            <div id="start-mp3-status" class="text-[11px] text-amber-300 font-bold mb-3">💿 সোর্স: Built-in Disco Synth (অথবা assets/ajj_shonibar.mp3)</div>
+            <div id="start-mp3-status" data-admin-only class="text-[11px] text-amber-300 font-bold mb-3">💿 সোর্স: Built-in Disco Synth (অথবা assets/ajj_shonibar.mp3)</div>
 
-            <!-- Araf's Tech: Billboard Ads + Voice Studio -->
-            <div class="grid grid-cols-2 gap-2 mb-3">
+            <!-- Araf's Tech: Billboard Ads + Voice Studio (admin only) -->
+            <div data-admin-only class="grid grid-cols-2 gap-2 mb-3">
                 <button type="button" id="start-btn-ads" class="py-2.5 px-2 rounded-2xl bg-yellow-500/20 hover:bg-yellow-500/35 border-2 border-yellow-400/60 text-xs sm:text-sm font-bold text-yellow-200 transition cursor-pointer">📢 বিলবোর্ড অ্যাড</button>
                 <button type="button" id="start-btn-voices" class="py-2.5 px-2 rounded-2xl bg-sky-500/20 hover:bg-sky-500/35 border-2 border-sky-400/60 text-xs sm:text-sm font-bold text-sky-200 transition cursor-pointer">🎙️ ভয়েস স্টুডিও</button>
             </div>
@@ -573,7 +575,6 @@
                 <label class="text-[11px] font-bold text-white/85 flex items-center gap-1.5">⏱️ বদলাবে প্রতি
                     <select id="ad-interval"><option value="5">৫ সে.</option><option value="8">৮ সে.</option><option value="12">১২ সে.</option><option value="20">২০ সে.</option><option value="45">৪৫ সে.</option></select>
                 </label>
-                <label id="ad-publish-wrap" class="hidden text-[11px] font-bold text-sky-200 items-center gap-1.5"><input type="checkbox" id="ad-publish" checked> 🌐 সার্ভারে পাবলিশ (সব প্লেয়ার দেখবে)</label>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-3 text-[11px]">
                 <span class="font-bold text-fuchsia-200">📞 Araf's Tech যোগাযোগ (বিলবোর্ডে লেখা থাকবে):</span>
@@ -591,15 +592,14 @@
             <div class="flex items-start justify-between gap-3 mb-2">
                 <div>
                     <h2 class="text-lg sm:text-xl font-bold text-sky-300">🎙️ ভয়েস স্টুডিও — প্রতিটি ডায়ালগ বদলান</h2>
-                    <p class="text-[11px] sm:text-xs text-purple-100/85">যেকোনো লাইনে নিজের গলা রেকর্ড করুন বা অডিও ফাইল দিন, তারপর ইফেক্ট বেছে নিন (ভিলেন, রোবট, পুলিশ মাইক...)। কাস্টম ভয়েস না থাকলে কম্পিউটারের বাংলা ভয়েস ওই ইফেক্টে বলবে।</p>
+                    <p class="text-[11px] sm:text-xs text-purple-100/85">যেকোনো লাইনে নিজের গলা রেকর্ড করুন বা অডিও ফাইল দিন, তারপর ইফেক্ট বেছে নিন (ভিলেন, রোবট, পুলিশ মাইক...)। রেকর্ড করা ভয়েস না থাকলে কম্পিউটারের বাংলা ভয়েস ওই ইফেক্টে বলবে। সব পরিবর্তন সব প্লেয়ারের জন্য।</p>
                     <p id="voice-mode-note" class="text-[10px] text-cyan-300 font-bold mt-0.5"></p>
                 </div>
                 <button type="button" data-close-modal="voice-modal" class="w-8 h-8 shrink-0 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">✕</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-2">
                 <input type="text" id="voice-search" placeholder="🔍 খুঁজুন: যেমন আইন / চালে চালে / ডিপজল" class="flex-1 min-w-[180px]">
-                <select id="voice-filter"><option value="all">সব লাইন</option><option value="custom">শুধু কাস্টম</option><option value="tts">এখনো কাস্টম হয়নি</option></select>
-                <label id="voice-publish-wrap" class="hidden text-[11px] font-bold text-sky-200 items-center gap-1.5"><input type="checkbox" id="voice-publish" checked> 🌐 সার্ভারে পাবলিশ</label>
+                <select id="voice-filter"><option value="all">সব লাইন</option><option value="custom">শুধু রেকর্ড করা</option><option value="tts">এখনো রেকর্ড হয়নি</option></select>
             </div>
             <div id="voice-count" class="text-[11px] font-bold text-amber-300 mb-2"></div>
             <div class="studio-body"><div id="voice-list" class="space-y-2"></div></div>
@@ -882,39 +882,6 @@
     let crashBurstTimer = null;
     let shonibarTimer = null;
 
-    const AUDIO_DB_NAME = 'DesiGTA6AudioDB';
-    const AUDIO_STORE = 'songs';
-    function openAudioDB() {
-        return new Promise((resolve, reject) => {
-            if (!window.indexedDB) return reject(new Error('No IndexedDB'));
-            const req = indexedDB.open(AUDIO_DB_NAME, 1);
-            req.onupgradeneeded = e => {
-                const db = e.target.result;
-                if (!db.objectStoreNames.contains(AUDIO_STORE)) db.createObjectStore(AUDIO_STORE);
-            };
-            req.onsuccess = e => resolve(e.target.result);
-            req.onerror = e => reject(e.target.error);
-        });
-    }
-    async function saveAudioToDB(blob, name) {
-        try {
-            const db = await openAudioDB();
-            const tx = db.transaction(AUDIO_STORE, 'readwrite');
-            tx.objectStore(AUDIO_STORE).put({ blob, name }, 'ajj_shonibar');
-        } catch (e) {}
-    }
-    async function loadAudioFromDB() {
-        try {
-            const db = await openAudioDB();
-            return await new Promise(resolve => {
-                const tx = db.transaction(AUDIO_STORE, 'readonly');
-                const req = tx.objectStore(AUDIO_STORE).get('ajj_shonibar');
-                req.onsuccess = () => resolve(req.result || null);
-                req.onerror = () => resolve(null);
-            });
-        } catch (e) { return null; }
-    }
-
     function updateDJPlayerUI() {
         const titleEl = document.getElementById('dj-song-title');
         const badgeEl = document.getElementById('dj-source-badge');
@@ -925,7 +892,6 @@
         const badgeLabels = {
             static: 'ফোল্ডারের গান (assets)',
             server: 'সার্ভারের গান (Django)',
-            indexeddb: 'Saved MP3 (Permanent)',
             synth: 'Built-in Disco Synth'
         };
         if (badgeEl) {
@@ -945,7 +911,7 @@
                 startStatus.className = 'text-[11px] text-emerald-300 font-bold mb-3';
             }
         } else {
-            titleEl.textContent = '🎵 বিল্ট-ইন রিমিক্স (একবার MP3 সেভ করুন)';
+            titleEl.textContent = '🎵 বিল্ট-ইন ডিস্কো রিমিক্স';
             playBtn.classList.add('hidden');
             ctrlRow.classList.add('hidden');
             if (startStatus) {
@@ -1001,13 +967,19 @@
         updateDJPlayerUI();
     }
 
-    function loadCustomMP3File(file) {
+    async function loadCustomMP3File(file) {
         if (!file) return;
+        if (!RemoteContent.isAdmin()) { showToast('🔒 শুধু অ্যাডমিন গান বদলাতে পারবে', 'text-rose-400'); return; }
         const cleanName = file.name.replace(/\.[^/.]+$/, '');
-        const blobUrl = URL.createObjectURL(file);
-        attachAudioSource(blobUrl, cleanName, 'indexeddb', true, file);
-        saveAudioToDB(file, cleanName);
-        showToast(`✅ স্থায়ীভাবে সেভ হয়েছে: ${cleanName}!`, 'text-emerald-400');
+        showToast('⏫ গান আপলোড হচ্ছে...', 'text-amber-300');
+        try {
+            const song = await RemoteContent.send('POST', 'api/song/', { audio: file, name: cleanName });
+            attachAudioSource(song.url, song.name, 'server', false);
+            showToast(`✅ সবার জন্য নতুন গান: ${song.name}!`, 'text-emerald-400');
+        } catch (e) {
+            showToast(`⚠️ গান আপলোড হয়নি: ${e.message}`, 'text-rose-400');
+            return;
+        }
 
         if (!SoundFX.muted) {
             if (inDisco) {
@@ -1048,12 +1020,6 @@
         }
         if (await probeAudio(STATIC_SONG_URL)) {
             attachAudioSource(STATIC_SONG_URL, 'আজ শনিবার — Ajj Shonibar', 'static', false);
-            return;
-        }
-        const saved = await loadAudioFromDB();
-        if (saved && saved.blob) {
-            const blobUrl = URL.createObjectURL(saved.blob);
-            attachAudioSource(blobUrl, saved.name || 'Ajj Shonibar', 'indexeddb', true, saved.blob);
             return;
         }
         audioSourceType = 'synth';
@@ -3404,51 +3370,20 @@
     //  4. Loading screen (folder poster shown first)
     // =====================================================================================
 
-    const ContentDB = {
-        name: 'DesiGTA6ContentDB', db: null,
-        open() {
-            if (this.db) return Promise.resolve(this.db);
-            return new Promise((resolve, reject) => {
-                if (!window.indexedDB) return reject(new Error('No IndexedDB'));
-                const req = indexedDB.open(this.name, 1);
-                req.onupgradeneeded = e => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains('ads')) db.createObjectStore('ads', { keyPath: 'id', autoIncrement: true });
-                    if (!db.objectStoreNames.contains('voices')) db.createObjectStore('voices', { keyPath: 'text' });
-                    if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
-                };
-                req.onsuccess = e => { this.db = e.target.result; resolve(this.db); };
-                req.onerror = e => reject(e.target.error);
-            });
-        },
-        async run(store, mode, fn) {
-            const db = await this.open();
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction(store, mode);
-                const req = fn(tx.objectStore(store));
-                tx.oncomplete = () => resolve(req ? req.result : undefined);
-                tx.onerror = () => reject(tx.error);
-                tx.onabort = () => reject(tx.error);
-            });
-        },
-        getAll(store) { return this.run(store, 'readonly', st => st.getAll()).catch(() => []); },
-        get(store, key) { return this.run(store, 'readonly', st => st.get(key)).catch(() => undefined); },
-        put(store, value, key) { return this.run(store, 'readwrite', st => (key === undefined ? st.put(value) : st.put(value, key))); },
-        del(store, key) { return this.run(store, 'readwrite', st => st.delete(key)); },
-        async setting(key, fallback) { const v = await this.get('settings', key); return v === undefined ? fallback : v; },
-        saveSetting(key, value) { return this.put('settings', value, key).catch(() => {}); }
-    };
-
-    // Content from the Django backend (/api/content/) or from assets/content.js (static hosting)
+    // Content comes from the Django backend (/api/content/) or from assets/content.js (static hosting).
+    // Only a logged-in Django admin can change it; players never store their own ads, songs or voices.
     const RemoteContent = {
-        mode: 'local', canEdit: false,
-        data: { ads: [], voices: [], song: null, contact: '' },
+        mode: 'local', canEdit: false, user: '',
+        data: { ads: [], voices: [], song: null, contact: '', adInterval: 8, builtinOff: [] },
         normalize(j) {
+            const cfg = j.config || {};
             return {
                 ads: Array.isArray(j.ads) ? j.ads.filter(a => a && a.image) : [],
-                voices: Array.isArray(j.voices) ? j.voices.filter(v => v && v.text && v.audio) : [],
+                voices: Array.isArray(j.voices) ? j.voices.filter(v => v && v.text) : [],
                 song: j.song || null,
-                contact: j.contact || ''
+                contact: cfg.contact || j.contact || '',
+                adInterval: +(cfg.ad_interval || j.adInterval || 8) || 8,
+                builtinOff: Array.isArray(cfg.builtin_ads_off) ? cfg.builtin_ads_off : (Array.isArray(j.builtinAdsOff) ? j.builtinAdsOff : [])
             };
         },
         async load() {
@@ -3462,6 +3397,7 @@
                         const j = await res.json();
                         this.mode = 'server';
                         this.canEdit = !!j.can_edit;
+                        this.user = j.user || '';
                         this.data = this.normalize(j);
                         return;
                     }
@@ -3469,18 +3405,26 @@
             }
             if (window.GAME_CONTENT) { this.mode = 'static'; this.data = this.normalize(window.GAME_CONTENT); }
         },
+        isAdmin() { return this.mode === 'server' && this.canEdit; },
         csrf() { const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); return m ? decodeURIComponent(m[1]) : ''; },
-        async send(method, url, body) {
+        // fields: plain object (Blob/File values become file uploads)
+        async send(method, url, fields) {
+            let body = null;
+            if (fields) {
+                body = new FormData();
+                Object.entries(fields).forEach(([k, v]) => {
+                    if (v instanceof Blob) body.append(k, v, v.name || 'upload');
+                    else if (v !== undefined && v !== null) body.append(k, String(v));
+                });
+            }
             const res = await fetch(url, { method, body, credentials: 'same-origin', headers: { 'X-CSRFToken': this.csrf() } });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!res.ok) {
+                let msg = `HTTP ${res.status}`;
+                try { const j = await res.json(); if (j.error) msg = typeof j.error === 'string' ? j.error : JSON.stringify(j.error); } catch (e) {}
+                if (res.status === 403) msg = 'অ্যাডমিন লগইন শেষ হয়ে গেছে — আবার লগইন করুন';
+                throw new Error(msg);
+            }
             return res.status === 204 ? null : res.json();
-        },
-        modeNote() {
-            if (this.mode === 'server') return this.canEdit
-                ? '🌐 Django সার্ভার যুক্ত — আপনি অ্যাডমিন, তাই পাবলিশ করলে সব প্লেয়ার দেখবে/শুনবে।'
-                : '🌐 Django সার্ভার যুক্ত — সার্ভারের কনটেন্ট সবাই পায়। নিজের আপলোড শুধু এই ব্রাউজারে থাকবে (পাবলিশ করতে /admin এ লগইন করুন)।';
-            if (this.mode === 'static') return '📁 assets/content.js থেকে কনটেন্ট লোড হয়েছে। নিজের আপলোড এই ব্রাউজারে স্থায়ীভাবে সেভ থাকে।';
-            return '💾 আপলোড করা সব কিছু এই ব্রাউজারে স্থায়ীভাবে সেভ থাকে (সবার জন্য দিতে চাইলে Django ব্যাকএন্ড চালান)।';
         }
     };
 
@@ -3589,7 +3533,7 @@
 
     const AdSystem = {
         boards: [], entries: [], rot: 0, interval: 8, lastSwap: 0, contact: '',
-        builtinOff: [], remoteOff: [], placeholder: null,
+        builtinOff: [], placeholder: null,
 
         material() {
             if (!this.placeholder) {
@@ -3635,103 +3579,100 @@
         },
         builtinEntry(def) {
             const c = newAdCanvas(); def.draw(c.getContext('2d'));
-            return { key: 'b:' + def.key, label: def.label, source: 'builtin', enabled: !this.builtinOff.includes(def.key), def, canvas: c, tex: canvasToTexture(c) };
+            return { key: 'b:' + def.key, builtinKey: def.key, label: def.label, source: 'builtin', enabled: !this.builtinOff.includes(def.key), def, canvas: c, tex: canvasToTexture(c) };
         },
         redrawBuiltins() {
             this.entries.filter(e => e.source === 'builtin').forEach(e => {
                 const ctx = e.canvas.getContext('2d'); ctx.clearRect(0, 0, AD_W, AD_H); e.def.draw(ctx); e.tex.needsUpdate = true;
             });
         },
-        async imageEntry({ key, label, source, src, fit, enabled, id, blob }) {
+        async imageEntry({ key, label, src, fit, enabled, id }) {
             try {
-                const url = blob ? URL.createObjectURL(blob) : src;
-                const img = await loadImageEl(url);
-                if (blob) URL.revokeObjectURL(url);
+                const img = await loadImageEl(src);
                 const canvas = drawImageAd(img, fit);
                 if (!canvas) { console.warn('Ad image blocked (open the game through a server to use folder images):', src); return null; }
-                return { key, label, source, enabled, fit, id, blob, src, img, canvas, tex: canvasToTexture(canvas) };
+                return { key, label, source: 'server', enabled, fit, id, src, img, canvas, tex: canvasToTexture(canvas) };
             } catch (e) { console.warn('Ad image failed:', src || label, e); return null; }
         },
         async init() {
-            this.interval = +(await ContentDB.setting('adInterval', 8)) || 8;
-            this.builtinOff = await ContentDB.setting('builtinAdsOff', []);
-            this.remoteOff = await ContentDB.setting('remoteAdsOff', []);
-            this.contact = await ContentDB.setting('arafContact', RemoteContent.data.contact || '');
-            const local = (await ContentDB.getAll('ads')).sort((a, b) => (a.created || 0) - (b.created || 0));
-            const localEntries = await Promise.all(local.map(r => this.imageEntry({ key: 'l:' + r.id, id: r.id, label: r.name, source: 'local', blob: r.blob, fit: r.fit || 'contain', enabled: r.enabled !== false })));
-            const remoteEntries = await Promise.all(RemoteContent.data.ads.map((a, i) => {
-                const rid = a.id != null ? String(a.id) : a.image;
-                return this.imageEntry({ key: 'r:' + rid, id: a.id, label: a.title || `অ্যাড ${i + 1}`, source: 'server', src: a.image, fit: a.fit || 'contain', enabled: !this.remoteOff.includes(rid) });
-            }));
-            this.entries = [...localEntries, ...remoteEntries].filter(Boolean).concat(BUILTIN_ADS.map(d => this.builtinEntry(d)));
+            const d = RemoteContent.data;
+            this.interval = d.adInterval;
+            this.builtinOff = d.builtinOff.slice();
+            this.contact = d.contact;
+            const ads = await Promise.all(d.ads.map((a, i) => this.imageEntry({
+                key: 'r:' + (a.id != null ? a.id : a.image), id: a.id, label: a.title || `অ্যাড ${i + 1}`,
+                src: a.image, fit: a.fit || 'contain', enabled: a.enabled !== false
+            })));
+            this.entries = ads.filter(Boolean).concat(BUILTIN_ADS.map(def => this.builtinEntry(def)));
             this.apply();
         },
         async addFiles(files) {
-            const publish = RemoteContent.canEdit && document.getElementById('ad-publish').checked;
+            if (!RemoteContent.isAdmin()) return;
             let added = 0;
             for (const file of files) {
                 if (!file.type.startsWith('image/')) continue;
                 const name = file.name.replace(/\.[^/.]+$/, '');
-                if (publish) {
-                    try {
-                        const fd = new FormData(); fd.append('image', file); fd.append('title', name); fd.append('fit', 'contain');
-                        const a = await RemoteContent.send('POST', 'api/ads/', fd);
-                        const e = await this.imageEntry({ key: 'r:' + a.id, id: a.id, label: a.title, source: 'server', src: a.image, fit: a.fit, enabled: true });
-                        if (e) { this.entries.unshift(e); added++; }
-                        continue;
-                    } catch (err) { showToast('⚠️ সার্ভারে পাবলিশ হয়নি — এই ব্রাউজারে সেভ করছি', 'text-amber-300'); }
-                }
-                const rec = { blob: file, name, fit: 'contain', enabled: true, created: Date.now() };
-                try { rec.id = await ContentDB.put('ads', rec); } catch (e) { rec.id = 'tmp' + Date.now() + Math.random(); }
-                const e = await this.imageEntry({ key: 'l:' + rec.id, id: rec.id, label: name, source: 'local', blob: file, fit: 'contain', enabled: true });
-                if (e) { this.entries.unshift(e); added++; }
+                try {
+                    const a = await RemoteContent.send('POST', 'api/ads/', { image: file, title: name, fit: 'contain' });
+                    const e = await this.imageEntry({ key: 'r:' + a.id, id: a.id, label: a.title, src: a.image, fit: a.fit, enabled: true });
+                    if (e) { this.entries.unshift(e); added++; }
+                } catch (err) { showToast(`⚠️ "${name}" আপলোড হয়নি: ${err.message}`, 'text-rose-400'); }
             }
             this.rot = 0; this.apply();
-            if (added) showToast(`📢 ${toBn(added)}টি নতুন অ্যাড বিলবোর্ডে লাগানো হয়েছে!`, 'text-yellow-300');
+            if (added) showToast(`📢 ${toBn(added)}টি নতুন অ্যাড সবার বিলবোর্ডে লাগানো হয়েছে!`, 'text-yellow-300');
             AdManagerUI.render();
         },
         async setEnabled(entry, on) {
+            if (!RemoteContent.isAdmin()) return false;
+            const prev = entry.enabled;
             entry.enabled = on;
-            if (entry.source === 'builtin') {
-                this.builtinOff = BUILTIN_ADS.map(d => d.key).filter(k => this.entries.some(e => e.key === 'b:' + k && !e.enabled));
-                ContentDB.saveSetting('builtinAdsOff', this.builtinOff);
-            } else if (entry.source === 'server') {
-                this.remoteOff = this.entries.filter(e => e.source === 'server' && !e.enabled).map(e => e.key.slice(2));
-                ContentDB.saveSetting('remoteAdsOff', this.remoteOff);
-            } else {
-                const rec = await ContentDB.get('ads', entry.id);
-                if (rec) { rec.enabled = on; ContentDB.put('ads', rec).catch(() => {}); }
+            try {
+                if (entry.source === 'builtin') {
+                    const off = this.entries.filter(e => e.source === 'builtin' && !e.enabled).map(e => e.builtinKey);
+                    await RemoteContent.send('POST', 'api/config/', { builtin_ads_off: off.join(',') });
+                    this.builtinOff = off;
+                } else {
+                    await RemoteContent.send('POST', `api/ads/${entry.id}/`, { enabled: on ? '1' : '0' });
+                }
+            } catch (e) {
+                entry.enabled = prev;
+                showToast(`⚠️ সেভ হয়নি: ${e.message}`, 'text-rose-400');
+                return false;
             }
             this.apply();
+            return true;
         },
         async setFit(entry, fit) {
+            if (!RemoteContent.isAdmin()) return;
+            try { await RemoteContent.send('POST', `api/ads/${entry.id}/`, { fit }); }
+            catch (e) { showToast(`⚠️ সেভ হয়নি: ${e.message}`, 'text-rose-400'); return; }
             entry.fit = fit;
             const c = drawImageAd(entry.img, fit);
             if (!c) return;
             entry.canvas.getContext('2d').drawImage(c, 0, 0);
             entry.tex.needsUpdate = true;
-            if (entry.source === 'local') {
-                const rec = await ContentDB.get('ads', entry.id);
-                if (rec) { rec.fit = fit; ContentDB.put('ads', rec).catch(() => {}); }
-            }
         },
         async remove(entry) {
-            if (entry.source === 'server') {
-                if (!RemoteContent.canEdit) return;
-                try { await RemoteContent.send('DELETE', `api/ads/${entry.id}/`); } catch (e) { showToast('⚠️ সার্ভার থেকে মুছা যায়নি', 'text-rose-400'); return; }
-            } else if (entry.source === 'local') {
-                await ContentDB.del('ads', entry.id).catch(() => {});
-            } else return;
+            if (!RemoteContent.isAdmin() || entry.source !== 'server') return;
+            try { await RemoteContent.send('DELETE', `api/ads/${entry.id}/`); }
+            catch (e) { showToast(`⚠️ মুছা যায়নি: ${e.message}`, 'text-rose-400'); return; }
             this.entries = this.entries.filter(e => e !== entry);
             entry.tex.dispose();
             this.apply();
         },
-        setContact(v) {
+        async setContact(v) {
+            if (!RemoteContent.isAdmin()) return false;
+            try { await RemoteContent.send('POST', 'api/config/', { contact: v.trim() }); }
+            catch (e) { showToast(`⚠️ সেভ হয়নি: ${e.message}`, 'text-rose-400'); return false; }
             this.contact = v.trim();
-            ContentDB.saveSetting('arafContact', this.contact);
             this.redrawBuiltins();
+            return true;
         },
-        setIntervalSec(v) { this.interval = v; ContentDB.saveSetting('adInterval', v); }
+        async setIntervalSec(v) {
+            if (!RemoteContent.isAdmin()) return;
+            try { await RemoteContent.send('POST', 'api/config/', { ad_interval: v }); this.interval = v; }
+            catch (e) { showToast(`⚠️ সেভ হয়নি: ${e.message}`, 'text-rose-400'); }
+        }
     };
 
     // ==================== VOICE STUDIO ENGINE ====================
@@ -3802,9 +3743,7 @@
 
     const VoiceBank = {
         lines: new Map(),   // text -> { speaker, text, cat }
-        local: new Map(),   // text -> { blob, name }
-        remote: new Map(),  // text -> { url, effect, id }
-        effects: {},        // text -> effect key (user choice, also used for TTS)
+        remote: new Map(),  // text -> { url (or null = computer voice), effect, id }
         buffers: new Map(), ctx: null, current: null, token: 0, volume: 1,
 
         register(speaker, text, cat = 'story') {
@@ -3821,23 +3760,51 @@
         },
         async init() {
             this.collect();
-            this.effects = await ContentDB.setting('voiceEffects', {});
-            (await ContentDB.getAll('voices')).forEach(v => { if (v && v.blob) this.local.set(vkey(v.text), { blob: v.blob, name: v.name, rawKey: v.text }); });
             RemoteContent.data.voices.forEach(v => {
-                this.remote.set(vkey(v.text), { url: v.audio, effect: v.effect || 'none', id: v.id });
+                this.remote.set(vkey(v.text), { url: v.audio || null, effect: v.effect || 'none', id: v.id });
                 this.register(v.speaker || 'চরিত্র', v.text, 'server');
             });
         },
-        hasCustom(text) { text = vkey(text); return this.local.has(text) || this.remote.has(text); },
-        effectFor(text) {
-            text = vkey(text);
-            if (this.effects[text]) return this.effects[text];
-            const r = this.remote.get(text);
-            return (r && r.effect) || 'none';
+        hasCustom(text) { const r = this.remote.get(vkey(text)); return !!(r && r.url); },
+        hasEntry(text) { return this.remote.has(vkey(text)); },
+        effectFor(text) { const r = this.remote.get(vkey(text)); return (r && r.effect) || 'none'; },
+        applyServerTrack(v) {
+            const text = vkey(v.text);
+            const old = this.remote.get(text);
+            if (old && old.url && old.url !== v.audio) this.buffers.delete('R:' + old.url);
+            this.remote.set(text, { url: v.audio || null, effect: v.effect || 'none', id: v.id });
         },
-        setEffect(text, fx) {
-            this.effects[vkey(text)] = fx;
-            ContentDB.saveSetting('voiceEffects', this.effects);
+        async setEffect(text, fx) {
+            if (!RemoteContent.isAdmin()) return false;
+            text = vkey(text);
+            const line = this.lines.get(text);
+            try {
+                const v = await RemoteContent.send('POST', 'api/voices/', { text, speaker: line ? line.speaker : '', effect: fx });
+                this.applyServerTrack(v);
+                return true;
+            } catch (e) { showToast(`⚠️ ইফেক্ট সেভ হয়নি: ${e.message}`, 'text-rose-400'); return false; }
+        },
+        async saveVoice(text, blob, name) {
+            if (!RemoteContent.isAdmin()) return false;
+            text = vkey(text);
+            const line = this.lines.get(text);
+            const file = blob instanceof File ? blob : new File([blob], name || 'voice.webm', { type: blob.type || 'audio/webm' });
+            try {
+                const v = await RemoteContent.send('POST', 'api/voices/', { text, speaker: line ? line.speaker : '', effect: this.effectFor(text), audio: file });
+                this.applyServerTrack(v);
+                return true;
+            } catch (e) { showToast(`⚠️ ভয়েস সেভ হয়নি: ${e.message}`, 'text-rose-400'); return false; }
+        },
+        async removeCustom(text) {
+            if (!RemoteContent.isAdmin()) return;
+            text = vkey(text);
+            const rem = this.remote.get(text);
+            if (!rem || rem.id == null) return;
+            try {
+                await RemoteContent.send('DELETE', `api/voices/${rem.id}/`);
+                if (rem.url) this.buffers.delete('R:' + rem.url);
+                this.remote.delete(text);
+            } catch (e) { showToast(`⚠️ মুছা যায়নি: ${e.message}`, 'text-rose-400'); }
         },
         ensureCtx() {
             if (!this.ctx) {
@@ -3854,12 +3821,12 @@
                 if (p && p.catch) p.catch(reject);
             });
         },
-        async getBuffer(key, source) {
+        async getBuffer(url) {
+            const key = 'R:' + url;
             if (this.buffers.has(key)) return this.buffers.get(key);
             const ctx = this.ensureCtx();
             if (!ctx) throw new Error('no audio');
-            const ab = source instanceof Blob ? await source.arrayBuffer() : await (await fetch(source)).arrayBuffer();
-            const buf = await this.decode(ctx, ab);
+            const buf = await this.decode(ctx, await (await fetch(url)).arrayBuffer());
             this.buffers.set(key, buf);
             return buf;
         },
@@ -3879,10 +3846,9 @@
             src.playbackRate.value = (VOICE_EFFECTS[fx] || VOICE_EFFECTS.none).rate;
             const out = ctx.createGain(); out.gain.value = this.volume; out.connect(ctx.destination);
             const extras = connectVoiceEffect(ctx, fx, src, out);
-            const cur = { src, extras };
             src.onended = () => setTimeout(() => extras.forEach(o => { try { o.stop(); } catch (e) {} }), 3000);
             src.start();
-            this.current = cur;
+            this.current = { src, extras };
         },
         // Fallback for folder voices when the game is opened as a file (no fetch): pitch-only effect.
         playElement(url, fx) {
@@ -3914,62 +3880,20 @@
             const raw = text;
             text = vkey(text);
             const fx = this.effectFor(text);
-            const loc = this.local.get(text), rem = this.remote.get(text);
-            if (loc || rem) {
+            const rem = this.remote.get(text);
+            if (rem && rem.url) {
                 try {
-                    const buf = loc ? await this.getBuffer('L:' + text, loc.blob) : await this.getBuffer('R:' + rem.url, rem.url);
+                    const buf = await this.getBuffer(rem.url);
                     if (token !== this.token) return;
                     this.playBuffer(buf, fx);
                     return;
                 } catch (e) {
                     if (token !== this.token) return;
-                    if (!loc && rem) { this.playElement(rem.url, fx); return; }
+                    this.playElement(rem.url, fx);
+                    return;
                 }
             }
             if (allowTTS || force) this.tts(raw, fx);
-        },
-        async saveLocal(text, blob, name) {
-            text = vkey(text);
-            this.local.set(text, { blob, name });
-            this.buffers.delete('L:' + text);
-            try { await ContentDB.put('voices', { text, blob, name, updated: Date.now() }); } catch (e) {}
-            const line = this.lines.get(text);
-            if (RemoteContent.canEdit && document.getElementById('voice-publish').checked) {
-                try {
-                    const fd = new FormData();
-                    fd.append('text', text); fd.append('speaker', line ? line.speaker : '');
-                    fd.append('effect', this.effectFor(text)); fd.append('audio', blob, name || 'voice.webm');
-                    const v = await RemoteContent.send('POST', 'api/voices/', fd);
-                    this.remote.set(text, { url: v.audio, effect: v.effect, id: v.id });
-                    this.buffers.delete('R:' + v.audio);
-                    showToast('🌐 ভয়েস সার্ভারে পাবলিশ হয়েছে!', 'text-sky-300');
-                } catch (e) { showToast('⚠️ সার্ভারে পাবলিশ হয়নি (লোকাল সেভ আছে)', 'text-amber-300'); }
-            }
-        },
-        async removeCustom(text) {
-            text = vkey(text);
-            if (this.local.has(text)) {
-                const rawKey = this.local.get(text).rawKey;
-                this.local.delete(text); this.buffers.delete('L:' + text);
-                await ContentDB.del('voices', text).catch(() => {});
-                if (rawKey && rawKey !== text) await ContentDB.del('voices', rawKey).catch(() => {});
-                return;
-            }
-            const rem = this.remote.get(text);
-            if (rem && RemoteContent.canEdit && rem.id != null) {
-                try { await RemoteContent.send('DELETE', `api/voices/${rem.id}/`); this.remote.delete(text); }
-                catch (e) { showToast('⚠️ সার্ভার থেকে মুছা যায়নি', 'text-rose-400'); }
-            }
-        },
-        async publishEffect(text) {
-            text = vkey(text);
-            const rem = this.remote.get(text);
-            if (!rem || !RemoteContent.canEdit || rem.id == null || !document.getElementById('voice-publish').checked) return;
-            try {
-                const fd = new FormData(); fd.append('effect', this.effectFor(text));
-                await RemoteContent.send('POST', `api/voices/${rem.id}/effect/`, fd);
-                rem.effect = this.effectFor(text);
-            } catch (e) {}
         }
     };
 
@@ -4002,6 +3926,7 @@
     // ==================== STUDIO MODALS (shared pause handling) ====================
     let studioPrevPaused = null;
     function openStudioModal(id) {
+        if (!RemoteContent.isAdmin()) return;
         if (studioPrevPaused === null) { studioPrevPaused = isPaused; if (gameStarted) isPaused = true; }
         document.querySelectorAll('.studio-modal.open').forEach(m => m.classList.remove('open'));
         document.getElementById(id).classList.add('open');
@@ -4015,27 +3940,43 @@
 
     const esc = str => String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
+    function applyAdminUI() {
+        const admin = RemoteContent.isAdmin();
+        document.body.classList.toggle('is-admin', admin);
+        const bar = document.getElementById('admin-bar');
+        if (admin) {
+            bar.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-black">👑 অ্যাডমিন মোড${RemoteContent.user ? ' — ' + esc(RemoteContent.user) : ''}</span> <a href="admin/" target="_blank" rel="noopener" class="text-cyan-300 underline ml-1">অ্যাডমিন প্যানেল</a>`;
+        } else if (RemoteContent.mode === 'server') {
+            bar.innerHTML = `<a href="admin/login/?next=${encodeURIComponent(location.pathname)}" class="text-white/60 hover:text-white underline">🔐 অ্যাডমিন লগইন</a>`;
+        } else {
+            bar.innerHTML = '';
+        }
+        bar.classList.toggle('hidden', !bar.innerHTML);
+    }
+
+    const ADMIN_NOTE = '👑 অ্যাডমিন মোড — এখানে যা বদলাবেন, সব প্লেয়ার সাথে সাথে তাই দেখবে/শুনবে।';
+
     const AdManagerUI = {
         open() {
-            document.getElementById('ads-mode-note').textContent = RemoteContent.modeNote();
-            document.getElementById('ad-publish-wrap').classList.toggle('hidden', !RemoteContent.canEdit);
-            document.getElementById('ad-publish-wrap').classList.toggle('flex', RemoteContent.canEdit);
+            if (!RemoteContent.isAdmin()) return;
+            document.getElementById('ads-mode-note').textContent = ADMIN_NOTE;
             document.getElementById('ad-contact').value = AdSystem.contact;
-            document.getElementById('ad-interval').value = String(AdSystem.interval);
+            const sel = document.getElementById('ad-interval');
+            if (![...sel.options].some(o => o.value === String(AdSystem.interval))) sel.add(new Option(`${toBn(AdSystem.interval)} সে.`, String(AdSystem.interval)));
+            sel.value = String(AdSystem.interval);
             this.render();
             openStudioModal('ads-modal');
         },
         render() {
             const grid = document.getElementById('ads-grid');
             grid.innerHTML = '';
-            const chip = { builtin: '<span class="chip chip-builtin">Araf\'s Tech</span>', local: '<span class="chip chip-local">আপনার অ্যাড</span>', server: '<span class="chip chip-server">সার্ভার</span>' };
+            const chip = { builtin: '<span class="chip chip-builtin">Araf\'s Tech</span>', server: '<span class="chip chip-server">অ্যাডমিনের অ্যাড</span>' };
             AdSystem.entries.forEach(entry => {
                 const card = document.createElement('div');
                 card.className = 'ad-card' + (entry.enabled ? '' : ' off');
                 const thumb = document.createElement('canvas'); thumb.width = 400; thumb.height = 100;
                 thumb.getContext('2d').drawImage(entry.canvas, 0, 0, 400, 100);
                 card.appendChild(thumb);
-                const canDelete = entry.source === 'local' || (entry.source === 'server' && RemoteContent.canEdit);
                 const info = document.createElement('div');
                 info.className = 'mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]';
                 info.innerHTML = `${chip[entry.source]}<span class="font-bold truncate flex-1 min-w-0">${esc(entry.label)}</span>`;
@@ -4045,13 +3986,18 @@
                 row.innerHTML = `
                     <label class="text-[11px] font-bold flex items-center gap-1 cursor-pointer"><input type="checkbox" data-act="toggle" ${entry.enabled ? 'checked' : ''}> চালু</label>
                     ${entry.img ? `<select data-act="fit" class="!py-1 !text-[11px]"><option value="contain" ${entry.fit !== 'cover' ? 'selected' : ''}>পুরো ছবি</option><option value="cover" ${entry.fit === 'cover' ? 'selected' : ''}>ফিল (কাটা)</option></select>` : ''}
-                    ${canDelete ? '<button type="button" data-act="del" class="studio-btn" style="background:rgba(220,38,38,.35)">🗑 মুছুন</button>' : ''}`;
+                    ${entry.source === 'server' ? '<button type="button" data-act="del" class="studio-btn" style="background:rgba(220,38,38,.35)">🗑 মুছুন</button>' : ''}`;
                 card.appendChild(row);
-                row.querySelector('[data-act=toggle]').addEventListener('change', e => { AdSystem.setEnabled(entry, e.target.checked); card.classList.toggle('off', !e.target.checked); });
+                const toggle = row.querySelector('[data-act=toggle]');
+                toggle.addEventListener('change', async () => {
+                    const ok = await AdSystem.setEnabled(entry, toggle.checked);
+                    if (!ok) toggle.checked = entry.enabled;
+                    card.classList.toggle('off', !entry.enabled);
+                });
                 const fitSel = row.querySelector('[data-act=fit]');
-                if (fitSel) fitSel.addEventListener('change', async e => { await AdSystem.setFit(entry, e.target.value); this.render(); });
+                if (fitSel) fitSel.addEventListener('change', async () => { await AdSystem.setFit(entry, fitSel.value); this.render(); });
                 const del = row.querySelector('[data-act=del]');
-                if (del) del.addEventListener('click', async () => { if (!confirm('এই অ্যাডটি মুছে ফেলবেন?')) return; await AdSystem.remove(entry); this.render(); });
+                if (del) del.addEventListener('click', async () => { if (!confirm('এই অ্যাডটি সবার জন্য মুছে ফেলবেন?')) return; await AdSystem.remove(entry); this.render(); });
                 grid.appendChild(card);
             });
         }
@@ -4060,9 +4006,8 @@
     const VoiceStudioUI = {
         pendingUpload: null,
         open() {
-            document.getElementById('voice-mode-note').textContent = RemoteContent.modeNote();
-            document.getElementById('voice-publish-wrap').classList.toggle('hidden', !RemoteContent.canEdit);
-            document.getElementById('voice-publish-wrap').classList.toggle('flex', RemoteContent.canEdit);
+            if (!RemoteContent.isAdmin()) return;
+            document.getElementById('voice-mode-note').textContent = ADMIN_NOTE;
             this.render();
             openStudioModal('voice-modal');
         },
@@ -4073,7 +4018,7 @@
             list.innerHTML = '';
             const all = Array.from(VoiceBank.lines.values());
             const customCount = all.filter(l => VoiceBank.hasCustom(l.text)).length;
-            document.getElementById('voice-count').textContent = `মোট ${toBn(all.length)}টি ডায়ালগ — কাস্টম ভয়েস আছে ${toBn(customCount)}টিতে`;
+            document.getElementById('voice-count').textContent = `মোট ${toBn(all.length)}টি ডায়ালগ — রেকর্ড করা ভয়েস আছে ${toBn(customCount)}টিতে`;
             const fxOptions = Object.entries(VOICE_EFFECTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
             all.filter(l => {
                 if (q && !(l.text.toLowerCase().includes(q) || l.speaker.toLowerCase().includes(q))) return false;
@@ -4086,10 +4031,11 @@
         row(line, fxOptions) {
             const text = line.text;
             const el = document.createElement('div');
-            const loc = VoiceBank.local.has(text), rem = VoiceBank.remote.has(text);
-            el.className = 'voice-row' + (loc || rem ? ' custom' : '');
-            const chip = loc ? '<span class="chip chip-local">আপনার ভয়েস</span>' : rem ? '<span class="chip chip-server">সার্ভার ভয়েস</span>' : '<span class="chip chip-tts">কম্পিউটার ভয়েস</span>';
-            const canDelete = loc || (rem && RemoteContent.canEdit);
+            const recorded = VoiceBank.hasCustom(text), hasEntry = VoiceBank.hasEntry(text);
+            el.className = 'voice-row' + (recorded ? ' custom' : '');
+            const chip = recorded ? '<span class="chip chip-local">রেকর্ড করা ভয়েস</span>'
+                : hasEntry ? '<span class="chip chip-server">কম্পিউটার ভয়েস + ইফেক্ট</span>'
+                : '<span class="chip chip-tts">কম্পিউটার ভয়েস</span>';
             el.innerHTML = `
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]"><span class="px-1.5 py-0.5 rounded bg-amber-400 text-black font-bold">${esc(line.speaker)}</span>${chip}</div>
                 <div class="text-xs sm:text-sm font-bold text-white mt-1 leading-snug">${esc(text)}</div>
@@ -4098,11 +4044,18 @@
                     <button type="button" data-act="rec" class="studio-btn">⏺ রেকর্ড</button>
                     <button type="button" data-act="upload" class="studio-btn">📁 ফাইল দিন</button>
                     <select data-act="fx" class="!py-1 !text-[11px]">${fxOptions}</select>
-                    ${canDelete ? '<button type="button" data-act="del" class="studio-btn" style="background:rgba(220,38,38,.35)">🗑 আগের মতো</button>' : ''}
+                    ${hasEntry ? '<button type="button" data-act="del" class="studio-btn" style="background:rgba(220,38,38,.35)">🗑 আগের মতো</button>' : ''}
                 </div>`;
             const fxSel = el.querySelector('[data-act=fx]');
             fxSel.value = VoiceBank.effectFor(text);
-            fxSel.addEventListener('change', () => { VoiceBank.setEffect(text, fxSel.value); VoiceBank.publishEffect(text); VoiceBank.say(text, true, true); });
+            fxSel.addEventListener('change', async () => {
+                fxSel.disabled = true;
+                const ok = await VoiceBank.setEffect(text, fxSel.value);
+                fxSel.disabled = false;
+                if (!ok) { fxSel.value = VoiceBank.effectFor(text); return; }
+                VoiceBank.say(text, true, true);
+                this.render();
+            });
             el.querySelector('[data-act=play]').addEventListener('click', () => { VoiceBank.ensureCtx(); VoiceBank.say(text, true, true); });
             el.querySelector('[data-act=upload]').addEventListener('click', () => { this.pendingUpload = text; document.getElementById('voice-file-input').click(); });
             const recBtn = el.querySelector('[data-act=rec]');
@@ -4110,10 +4063,11 @@
                 if (VoiceRecorder.active && VoiceRecorder.text === text) { VoiceRecorder.stop(); return; }
                 VoiceBank.ensureCtx();
                 const ok = await VoiceRecorder.start(text, async (blob, name) => {
-                    await VoiceBank.saveLocal(text, blob, name);
-                    showToast('🎙️ নতুন ভয়েস সেভ হয়েছে!', 'text-emerald-400');
+                    if (await VoiceBank.saveVoice(text, blob, name)) {
+                        showToast('🎙️ নতুন ভয়েস সবার জন্য সেভ হয়েছে!', 'text-emerald-400');
+                        VoiceBank.say(text, true, true);
+                    }
                     this.render();
-                    VoiceBank.say(text, true, true);
                 });
                 if (ok) { recBtn.textContent = '⏹ থামান (রেকর্ড হচ্ছে...)'; recBtn.classList.add('rec'); }
             });
@@ -4124,6 +4078,7 @@
     };
 
     function setupArafExtras() {
+        applyAdminUI();
         document.getElementById('btn-ads').addEventListener('click', () => AdManagerUI.open());
         document.getElementById('start-btn-ads').addEventListener('click', () => AdManagerUI.open());
         document.getElementById('btn-voices').addEventListener('click', () => VoiceStudioUI.open());
@@ -4137,10 +4092,11 @@
             if (files.length) await AdSystem.addFiles(files);
         });
         document.getElementById('ad-interval').addEventListener('change', e => AdSystem.setIntervalSec(+e.target.value));
-        document.getElementById('ad-contact-save').addEventListener('click', () => {
-            AdSystem.setContact(document.getElementById('ad-contact').value);
-            AdManagerUI.render();
-            showToast('📞 যোগাযোগ নম্বর বিলবোর্ডে আপডেট হয়েছে!', 'text-emerald-400');
+        document.getElementById('ad-contact-save').addEventListener('click', async () => {
+            if (await AdSystem.setContact(document.getElementById('ad-contact').value)) {
+                AdManagerUI.render();
+                showToast('📞 যোগাযোগ নম্বর সবার বিলবোর্ডে আপডেট হয়েছে!', 'text-emerald-400');
+            }
         });
 
         document.getElementById('voice-search').addEventListener('input', () => VoiceStudioUI.render());
@@ -4150,10 +4106,11 @@
             e.target.value = '';
             const text = VoiceStudioUI.pendingUpload;
             if (!file || !text) return;
-            await VoiceBank.saveLocal(text, file, file.name);
-            showToast('📁 ভয়েস ফাইল সেভ হয়েছে!', 'text-emerald-400');
+            if (await VoiceBank.saveVoice(text, file, file.name)) {
+                showToast('📁 ভয়েস ফাইল সবার জন্য সেভ হয়েছে!', 'text-emerald-400');
+                VoiceBank.say(text, true, true);
+            }
             VoiceStudioUI.render();
-            VoiceBank.say(text, true, true);
         });
     }
 
@@ -4163,7 +4120,7 @@
     const VisitorCounter = {
         base: 8865,
         api: 'https://abacus.jasoncameron.dev',
-        ns: 'dg6-07bbhaextz',
+        ns: 'dg6-e6qf229nbf',
         key: /[?&]vc-test(?:&|$)/.test(location.search) ? 'visitors-test' : 'visitors',
         value: null, shown: null,
         store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } },

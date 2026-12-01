@@ -9,12 +9,15 @@
  *    `text` must match the in-game dialogue EXACTLY (copy it from the Voice Studio).
  *  - effect: none | deep | chipmunk | robot | megaphone | phone | echo | hall
  *
+ * Without the Django backend nobody can change ads/voices from inside the game:
+ * the 📢 / 🎙️ / 🎵 tools appear only for a logged-in Django admin. Edit this file instead.
  * Note: browsers block folder pictures on 3D billboards when index.html is opened
  * by double-click (file://). Run it through any web server and they work.
- * Ads and voices uploaded inside the game (📢 / 🎙️ buttons) work everywhere.
  */
 window.GAME_CONTENT = {
     contact: "",            // e.g. "01XXXXXXXXX" — printed on the Araf's Tech billboards
+    adInterval: 8,          // seconds before the billboards switch to the next ad
+    builtinAdsOff: [],      // hide built-in ads: "araf-neon", "araf-repair", "araf-contact", "araf-funny", "araf-beforeafter"
 
     ads: [
         // { title: "আমার দোকান", image: "assets/ads/my-shop.jpg", fit: "contain" },
@@ -23,5 +26,6 @@ window.GAME_CONTENT = {
     voices: [
         // { text: "আইন নিজের হাতে তুলে নিবেন না! গাড়ি সাইড করুন!", speaker: "OC কালা মিয়া (পুলিশ)", audio: "assets/voices/police-1.mp3", effect: "megaphone" },
         // { text: "আহো ভাতিজা আহো! চালে চালে, গাড়ি চালাও!", speaker: "ডিপজল মামা", audio: "assets/voices/dipjol-1.mp3", effect: "deep" },
+        // { text: "থাম! এক পা নড়লে গুলি করবো! পুলিশের হাত অনেক লম্বা!", effect: "megaphone" },   // no audio = computer voice with effect
     ]
 };

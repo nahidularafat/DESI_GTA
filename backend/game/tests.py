@@ -73,8 +73,9 @@ class ContentApiTests(TestCase):
         self.assertEqual(v1["id"], v2["id"])
         self.assertEqual(v2["effect"], "robot")
         self.assertEqual(v2["speaker"], "OC")
-        res = self.admin.post(f"/api/voices/{v2['id']}/effect/", {"effect": "hall"}, HTTP_X_CSRFTOKEN=self.csrf)
+        res = self.admin.post("/api/voices/", {"text": line, "effect": "hall"}, HTTP_X_CSRFTOKEN=self.csrf)
         self.assertEqual(res.json()["effect"], "hall")
+        self.assertIsNotNone(res.json()["audio"])  # effect change keeps the recording
         voices = self.admin.get("/api/content/").json()["voices"]
         self.assertEqual(len(voices), 1)
         self.assertEqual(voices[0]["text"], line)
@@ -86,3 +87,40 @@ class ContentApiTests(TestCase):
         v1 = self.admin.post("/api/voices/", {"text": precomposed + "  সাইড", "audio": SimpleUploadedFile("a.mp3", b"x", "audio/mpeg")}, HTTP_X_CSRFTOKEN=self.csrf).json()
         v2 = self.admin.post("/api/voices/", {"text": composed + " সাইড", "audio": SimpleUploadedFile("b.mp3", b"y", "audio/mpeg")}, HTTP_X_CSRFTOKEN=self.csrf).json()
         self.assertEqual(v1["id"], v2["id"])
+
+    def test_players_cannot_change_anything(self):
+        c = Client()
+        for url, data in [
+            ("/api/config/", {"contact": "x"}),
+            ("/api/song/", {"audio": SimpleUploadedFile("s.mp3", b"x", "audio/mpeg")}),
+            ("/api/voices/", {"text": "hello", "effect": "robot"}),
+            ("/api/ads/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")}),
+        ]:
+            self.assertEqual(c.post(url, data).status_code, 403, url)
+
+    def test_config_update(self):
+        res = self.admin.post("/api/config/", {"contact": "01700000000", "ad_interval": "12", "builtin_ads_off": "araf-funny,bogus"}, HTTP_X_CSRFTOKEN=self.csrf)
+        self.assertEqual(res.status_code, 200)
+        cfg = Client().get("/api/content/").json()
+        self.assertEqual(cfg["contact"], "01700000000")
+        self.assertEqual(cfg["config"], {"contact": "01700000000", "ad_interval": 12, "builtin_ads_off": ["araf-funny"]})
+
+    def test_disabled_ads_hidden_from_players_but_not_admin(self):
+        ad = self.admin.post("/api/ads/", {"image": SimpleUploadedFile("a.png", PNG, "image/png")}, HTTP_X_CSRFTOKEN=self.csrf).json()
+        res = self.admin.post(f"/api/ads/{ad['id']}/", {"enabled": "0", "fit": "cover"}, HTTP_X_CSRFTOKEN=self.csrf).json()
+        self.assertEqual((res["enabled"], res["fit"]), (False, "cover"))
+        self.assertEqual(Client().get("/api/content/").json()["ads"], [])
+        self.assertEqual(len(self.admin.get("/api/content/").json()["ads"]), 1)
+
+    def test_effect_only_voice(self):
+        res = self.admin.post("/api/voices/", {"text": "থাম! এক পা নড়লে গুলি করবো!", "speaker": "OC", "effect": "megaphone"}, HTTP_X_CSRFTOKEN=self.csrf)
+        self.assertEqual(res.status_code, 201, res.content)
+        v = Client().get("/api/content/").json()["voices"][0]
+        self.assertEqual((v["audio"], v["effect"]), (None, "megaphone"))
+
+    def test_song_upload_replaces_active_song(self):
+        a = self.admin.post("/api/song/", {"audio": SimpleUploadedFile("one.mp3", b"1", "audio/mpeg")}, HTTP_X_CSRFTOKEN=self.csrf).json()
+        b = self.admin.post("/api/song/", {"name": "আজ শনিবার", "audio": SimpleUploadedFile("two.mp3", b"2", "audio/mpeg")}, HTTP_X_CSRFTOKEN=self.csrf).json()
+        song = Client().get("/api/content/").json()["song"]
+        self.assertEqual(song, {"name": "আজ শনিবার", "url": b["url"]})
+        self.assertNotEqual(a["url"], b["url"])

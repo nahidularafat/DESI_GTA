@@ -40,7 +40,7 @@ class Ad(models.Model):
 class VoiceTrack(models.Model):
     text = models.CharField("ডায়ালগ (গেমের লেখার সাথে হুবহু মিলতে হবে)", max_length=500, unique=True)
     speaker = models.CharField("চরিত্র", max_length=120, blank=True)
-    audio = models.FileField("অডিও", upload_to="voices/", validators=[FileExtensionValidator(AUDIO_EXT)])
+    audio = models.FileField("অডিও (ফাঁকা থাকলে কম্পিউটার ভয়েস + ইফেক্ট)", upload_to="voices/", blank=True, validators=[FileExtensionValidator(AUDIO_EXT)])
     effect = models.CharField("ভয়েস ইফেক্ট", max_length=20, choices=VOICE_EFFECTS, default="none")
     enabled = models.BooleanField("চালু", default=True)
     updated = models.DateTimeField(auto_now=True)
@@ -77,6 +77,8 @@ class DiscoSong(models.Model):
 
 class SiteConfig(models.Model):
     contact = models.CharField("Araf's Tech যোগাযোগ (বিলবোর্ডে দেখাবে)", max_length=80, blank=True)
+    ad_interval = models.PositiveSmallIntegerField("অ্যাড বদলানোর সময় (সেকেন্ড)", default=8)
+    builtin_ads_off = models.CharField("বন্ধ করা Araf's Tech অ্যাড (কমা দিয়ে key)", max_length=300, blank=True)
 
     class Meta:
         verbose_name = "সাইট সেটিং"

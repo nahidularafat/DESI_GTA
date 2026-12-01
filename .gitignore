@@ -15,3 +15,6 @@ Ajj Shonibar, GTA 6*.mp3
 .vscode/
 Thumbs.db
 desktop.ini
+
+# Visitor counter admin key (secret)
+.abacus_admin_key.json

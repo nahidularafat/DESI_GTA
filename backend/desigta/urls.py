@@ -14,10 +14,11 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/content/", views.content, name="content"),
     path("api/ads/", views.ad_create, name="ad-create"),
-    path("api/ads/<int:pk>/", views.ad_delete, name="ad-delete"),
+    path("api/ads/<int:pk>/", views.ad_detail, name="ad-detail"),
+    path("api/config/", views.config_update, name="config-update"),
+    path("api/song/", views.song_upload, name="song-upload"),
     path("api/voices/", views.voice_upsert, name="voice-upsert"),
     path("api/voices/<int:pk>/", views.voice_delete, name="voice-delete"),
-    path("api/voices/<int:pk>/effect/", views.voice_effect, name="voice-effect"),
     # Game files (poster, song, optional content.js) and uploaded media.
     re_path(r"^assets/(?P<path>.*)$", serve, {"document_root": settings.GAME_ROOT / "assets"}),
     re_path(r"^media/(?P<path>.*)$", views.media),
