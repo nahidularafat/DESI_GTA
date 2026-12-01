@@ -253,12 +253,13 @@
             var de = document.documentElement;
             function fit() {
                 var touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-                var rot = touch && window.innerHeight > window.innerWidth;
+                // Upright phone, or any narrow upright window (also a narrowed desktop window) → play sideways
+                var rot = window.innerHeight > window.innerWidth && (touch || window.innerWidth < 760);
                 de.classList.toggle('rotate-landscape', rot);
                 var w = rot ? window.innerHeight : window.innerWidth, h = rot ? window.innerWidth : window.innerHeight;
                 document.body.style.width = rot ? w + 'px' : '';
                 document.body.style.height = rot ? h + 'px' : '';
-                de.classList.toggle('mobile-landscape', touch && h <= 540);
+                de.classList.toggle('mobile-landscape', (touch || rot) && h <= 540);
                 if (window.onViewportFit) window.onViewportFit(w, h);
             }
             window.fitViewport = fit;
@@ -3339,7 +3340,8 @@
         window.addEventListener('mouseup', () => { if (isDragging && !dragMoved) performAttack(); isDragging = false; });
         window.addEventListener('mousemove', e => {
             if (!isDragging) return;
-            const dx = e.clientX - lastMouseX, dy = e.clientY - lastMouseY;
+            let dx = e.clientX - lastMouseX, dy = e.clientY - lastMouseY;
+            if (isRotatedView()) { const ox = dx; dx = dy; dy = -ox; }
             if (Math.hypot(dx, dy) > 3) dragMoved = true;
             camYaw -= dx * 0.006; camPitchOffset = Math.max(-2, Math.min(8, camPitchOffset + dy * 0.02));
             lastMouseX = e.clientX; lastMouseY = e.clientY;
