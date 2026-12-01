@@ -3534,7 +3534,7 @@
 
     const AdSystem = {
         boards: [], entries: [], rot: 0, interval: 8, lastSwap: 0, contact: '',
-        builtinOff: [], placeholder: null,
+        builtinOff: [], placeholder: null, previewTex: null, previewTimer: null,
 
         material() {
             if (!this.placeholder) {
@@ -3566,7 +3566,15 @@
             this.createBoard(group, x, roofY + 7.2, z - 0.25, Math.PI, 20, 5, neon);
         },
         activeTextures() { return this.entries.filter(e => e.enabled && e.tex).map(e => e.tex); },
+        // Admin preview: every billboard shows one ad for a short time (only on the admin's own screen).
+        preview(entry, seconds = 20) {
+            clearTimeout(this.previewTimer);
+            this.previewTex = entry.tex;
+            this.apply();
+            this.previewTimer = setTimeout(() => { this.previewTex = null; this.apply(); }, seconds * 1000);
+        },
         apply() {
+            if (this.previewTex) { this.boards.forEach(m => { if (m.material.map !== this.previewTex) { m.material.map = this.previewTex; m.material.needsUpdate = true; } }); return; }
             const list = this.activeTextures();
             const fallback = list.length ? list : (this.placeholder ? [this.placeholder] : []);
             if (!fallback.length) return;
@@ -3984,7 +3992,8 @@
                 row.className = 'mt-1.5 flex flex-wrap items-center gap-1.5';
                 row.innerHTML = `
                     <label class="text-[11px] font-bold flex items-center gap-1 cursor-pointer"><input type="checkbox" data-act="toggle" ${entry.enabled ? 'checked' : ''}> চালু</label>
-                    ${entry.img ? `<select data-act="fit" class="!py-1 !text-[11px]"><option value="contain" ${entry.fit !== 'cover' ? 'selected' : ''}>পুরো ছবি</option><option value="cover" ${entry.fit === 'cover' ? 'selected' : ''}>ফিল (কাটা)</option></select>` : ''}
+                    ${entry.img ? `<select data-act="fit" class="!py-1 !text-[11px]"><option value="contain" ${entry.fit !== 'cover' ? 'selected' : ''}>পুরো ছবি (চারকোনা ছবির জন্য)</option><option value="cover" ${entry.fit === 'cover' ? 'selected' : ''}>ফিল (কাটা, শুধু লম্বা ছবি)</option></select>` : ''}
+                    <button type="button" data-act="preview" class="studio-btn" style="background:rgba(14,165,233,.35)">👁 সব বিলবোর্ডে দেখুন</button>
                     ${entry.source === 'server' ? '<button type="button" data-act="del" class="studio-btn" style="background:rgba(220,38,38,.35)">🗑 মুছুন</button>' : ''}`;
                 card.appendChild(row);
                 const toggle = row.querySelector('[data-act=toggle]');
@@ -3992,6 +4001,11 @@
                     const ok = await AdSystem.setEnabled(entry, toggle.checked);
                     if (!ok) toggle.checked = entry.enabled;
                     card.classList.toggle('off', !entry.enabled);
+                });
+                row.querySelector('[data-act=preview]').addEventListener('click', () => {
+                    AdSystem.preview(entry, 20);
+                    closeStudioModal('ads-modal');
+                    showToast('👁 ২০ সেকেন্ড সব বিলবোর্ডে এই অ্যাড দেখাচ্ছে (শুধু আপনার স্ক্রিনে)', 'text-sky-300');
                 });
                 const fitSel = row.querySelector('[data-act=fit]');
                 if (fitSel) fitSel.addEventListener('change', async () => { await AdSystem.setFit(entry, fitSel.value); this.render(); });
