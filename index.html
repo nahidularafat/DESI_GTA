@@ -117,6 +117,9 @@
         #loading-screen .ls-status { font-size: 13px; font-weight: 700; color: #ffd166; margin-top: 6px; min-height: 20px; }
         #loading-screen .ls-credit { font-size: 13px; font-weight: 700; color: #e9d5ff; margin-top: 4px; letter-spacing: .3px; }
         #loading-screen .ls-credit b { color: #00f5d4; }
+        #loading-screen .ls-visitors { font-size: 13px; font-weight: 700; color: #bbf7d0; margin-top: 3px; }
+        #loading-screen .ls-visitors b { color: #4ade80; font-size: 15px; }
+        [data-visitor-wrap][hidden] { display: none !important; }
         #loading-screen .ls-go {
             display: none; margin: 8px auto 0; padding: 10px 26px; border: 0; border-radius: 16px; cursor: pointer;
             font: 700 17px 'Hind Siliguri', sans-serif; color: #fff;
@@ -171,6 +174,7 @@
             <div class="ls-status" id="ls-status">লোড হচ্ছে...</div>
             <button type="button" class="ls-go" id="ls-go">▶ ট্যাপ করে শুরু করুন</button>
             <div class="ls-credit">🛠️ এই গেম বানিয়েছেন <b>Araf's Tech</b> — Robotics • IoT • Web Development</div>
+            <div class="ls-visitors" data-visitor-wrap hidden>👀 মোট ভিজিটর: <b data-visitor-count></b> জন</div>
         </div>
     </div>
 
@@ -184,7 +188,7 @@
     </script>
 
     <!-- Araf's Tech credit watermark (in-game) -->
-    <div id="araf-credit" class="hidden">🛠️ এই গেম বানিয়েছেন <b>Araf's Tech</b></div>
+    <div id="araf-credit" class="hidden">🛠️ এই গেম বানিয়েছেন <b>Araf's Tech</b><span data-visitor-wrap hidden> • 👀 <span data-visitor-count></span> ভিজিটর</span></div>
 
     <!-- 3D Canvas -->
     <div id="game-container">
@@ -425,6 +429,9 @@
                 DESI GTA 6
             </h1>
             <div class="text-[11px] sm:text-xs font-bold text-cyan-200 mt-1.5">🛠️ এই গেম বানিয়েছেন <span class="text-amber-300">Araf's Tech</span></div>
+            <div data-visitor-wrap hidden class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] sm:text-xs font-bold text-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 👀 মোট ভিজিটর: <span data-visitor-count class="text-emerald-300 text-sm"></span> জন
+            </div>
             <p class="text-xs sm:text-sm font-bold text-amber-300 mt-2">
                 "পেনড্রাইভ হেইস্ট, নায়িকা ময়ূরী উদ্ধার, পুলিশের ক্লাসিক এন্ট্রি ও এক সিরিয়ালে সবার ডান্স!"
             </p>
@@ -4150,6 +4157,57 @@
         });
     }
 
+    // ==================== VISITOR COUNTER ====================
+    // Shown number = BASE + real visitors counted by the free Abacus API (https://abacus.jasoncameron.dev).
+    // Each browser is counted once. Works on GitHub Pages, cPanel and Django alike.
+    const VisitorCounter = {
+        base: 8865,
+        api: 'https://abacus.jasoncameron.dev',
+        ns: 'dg6-07bbhaextz',
+        key: /[?&]vc-test(?:&|$)/.test(location.search) ? 'visitors-test' : 'visitors',
+        value: null, shown: null,
+        store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } },
+        async call(path) {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 7000);
+            try {
+                const res = await fetch(`${this.api}/${path}/${this.ns}/${this.key}`, { signal: ctrl.signal, cache: 'no-store' });
+                const j = await res.json().catch(() => ({}));
+                return { status: res.status, value: typeof j.value === 'number' ? j.value : null };
+            } finally { clearTimeout(t); }
+        },
+        async load() {
+            const flag = 'dg6_counted_' + this.key;
+            const counted = this.store(flag) === '1';
+            try {
+                let r = await this.call(counted ? 'get' : 'hit');
+                if (counted && r.status === 404) r = await this.call('hit');   // counter expired → start again
+                if (r.value === null) throw new Error('bad response');
+                if (!counted) this.store(flag, '1');
+                this.value = this.base + r.value;
+                this.store('dg6_last_visitors_' + this.key, String(this.value));
+            } catch (e) {
+                const cached = +this.store('dg6_last_visitors_' + this.key);
+                if (cached > 0) this.value = cached;
+            }
+            this.render();
+        },
+        format(n) { return toBn(Math.round(n).toLocaleString('en-US')); },
+        render() {
+            if (this.value === null) return;
+            document.querySelectorAll('[data-visitor-wrap]').forEach(el => { el.hidden = false; });
+            const from = this.shown === null ? Math.max(this.base, this.value - 60) : this.shown;
+            const to = this.value, t0 = performance.now(), dur = 1400;
+            const step = now => {
+                const k = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
+                this.shown = from + (to - from) * eased;
+                document.querySelectorAll('[data-visitor-count]').forEach(el => { el.textContent = this.format(this.shown); });
+                if (k < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+    };
+
     // ==================== LOADING SCREEN + BOOT ====================
     const LoadingScreen = {
         set(pct, msg) {
@@ -4176,6 +4234,7 @@
 
     window.onload = async function () {
         const started = performance.now();
+        VisitorCounter.load();
         try {
             LoadingScreen.set(8, 'বাংলা ফন্ট লোড হচ্ছে...');
             if (document.fonts && document.fonts.load) {
