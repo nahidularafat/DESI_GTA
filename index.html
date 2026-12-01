@@ -141,6 +141,11 @@
         #araf-credit .wa-link { pointer-events: auto; color: #4ade80; text-decoration: underline; }
         .wa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #16a34a; color: #fff; font-weight: 700; border-radius: 14px; border: 2px solid #86efac; box-shadow: 0 0 16px rgba(34,197,94,.45); transition: background .15s; }
         .wa-btn:hover { background: #15803d; }
+        @keyframes waPulse { 0%, 100% { box-shadow: 0 0 12px rgba(34,197,94,.45); } 50% { box-shadow: 0 0 26px rgba(74,222,128,.95); } }
+        .wa-pulse { animation: waPulse 1.6s infinite; }
+        #wa-float { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 12; pointer-events: auto;
+                    flex-direction: column; gap: 0; padding: 6px 18px; font-size: 14px; line-height: 1.25; white-space: nowrap; }
+        #wa-float .wa-num { font-size: 17px; font-weight: 800; color: #fef08a; letter-spacing: .3px; }
 
         /* ==================== AD MANAGER & VOICE STUDIO ==================== */
         .studio-modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px; background: rgba(0,0,0,.8); backdrop-filter: blur(6px); }
@@ -217,7 +222,11 @@
         html.mobile-landscape #start-desc, html.mobile-landscape #start-controls { display: none !important; }
         html.mobile-landscape #start-tagline { font-size: 11px !important; margin-top: 4px !important; margin-bottom: 6px !important; }
         html.mobile-landscape #start-card .diff-btn { padding-top: 4px !important; padding-bottom: 4px !important; }
-        html.mobile-landscape #start-wa-contact { padding: 3px 10px !important; font-size: 10px !important; }
+        html.mobile-landscape #start-wa-contact { padding: 4px 10px !important; margin-top: 6px !important; }
+        html.mobile-landscape #start-wa-contact span { font-size: 11px !important; }
+        html.mobile-landscape #start-wa-contact span + span { font-size: 15px !important; }
+        html.mobile-landscape #wa-float { left: 6px; top: 182px; bottom: auto; transform: none; padding: 4px 10px; font-size: 10px; border-radius: 12px; }
+        html.mobile-landscape #wa-float .wa-num { font-size: 12px; }
         html.mobile-landscape #btn-play { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 15px !important; }
     </style>
 </head>
@@ -267,7 +276,7 @@
     </script>
 
     <!-- Araf's Tech credit watermark (in-game) -->
-    <div id="araf-credit" class="hidden">🛠️ এই গেম বানিয়েছেন <b>Araf's Tech</b><span data-visitor-wrap hidden> • 👀 <span data-visitor-count></span> ভিজিটর</span> • <a class="wa-link" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">💬 অ্যাড দিতে: 01974337424</a></div>
+    <div id="araf-credit" class="hidden">🛠️ এই গেম বানিয়েছেন <b>Araf's Tech</b><span data-visitor-wrap hidden> • 👀 <span data-visitor-count></span> ভিজিটর</span></div>
 
     <!-- 3D Canvas -->
     <div id="game-container">
@@ -282,6 +291,10 @@
 
     <!-- ==================== HUD OVERLAY ==================== -->
     <div id="hud" class="fixed inset-0 pointer-events-none hidden z-10 p-2 sm:p-3.5 flex flex-col justify-between">
+        <!-- Big "advertise on the billboards" button (WhatsApp) -->
+        <a id="wa-float" class="wa-btn wa-pulse" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">
+            <span>💬 বিলবোর্ডে অ্যাড দিন</span><span class="wa-num">WhatsApp ০১৯৭৪৩৩৭৪২৪</span>
+        </a>
 
         <!-- Top Bar -->
         <div class="flex items-start justify-between gap-2">
@@ -511,9 +524,10 @@
             <div data-visitor-wrap hidden class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] sm:text-xs font-bold text-emerald-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 👀 মোট ভিজিটর: <span data-visitor-count class="text-emerald-300 text-sm"></span> জন
             </div>
-            <div class="mt-2">
-                <a id="start-wa-contact" class="wa-btn px-3 py-1.5 text-[11px] sm:text-xs" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">💬 বিলবোর্ডে অ্যাড দিতে যোগাযোগ করুন: ০১৯৭৪৩৩৭৪২৪ (WhatsApp)</a>
-            </div>
+            <a id="start-wa-contact" class="wa-btn wa-pulse w-full flex-col mt-3 px-3 py-2.5" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">
+                <span class="text-sm sm:text-base">💬 বিলবোর্ডে আপনার অ্যাড দিন — যোগাযোগ করুন</span>
+                <span class="text-lg sm:text-2xl font-extrabold text-yellow-200 tracking-wide leading-tight">WhatsApp: ০১৯৭৪৩৩৭৪২৪</span>
+            </a>
             <div id="admin-bar" class="hidden mt-1.5 text-[11px] font-bold"></div>
             <p id="start-tagline" class="text-xs sm:text-sm font-bold text-amber-300 mt-2">
                 "পেনড্রাইভ হেইস্ট, নায়িকা ময়ূরী উদ্ধার, পুলিশের ক্লাসিক এন্ট্রি ও এক সিরিয়ালে সবার ডান্স!"
