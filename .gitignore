@@ -21,3 +21,7 @@ desktop.ini
 
 # Secret admin URL path (local only)
 backend/admin_path.txt
+
+# Firebase deploy cache & build output
+.firebase/
+dist/
