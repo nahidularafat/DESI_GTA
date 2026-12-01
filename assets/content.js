@@ -21,7 +21,6 @@ window.GAME_CONTENT = {
 
     ads: [
         { title: "araf", image: "assets/bb/e3505afa66cd4548.jpg", fit: "contain", billboards: [] },
-        { title: "Ondrobit", image: "assets/bb/ff434800872541c3.jpg", fit: "contain", billboards: [] },
         { title: "dfasf", image: "assets/bb/348bc4ae5e2a476c.jpg", fit: "contain", billboards: [] },
     ],
 
