@@ -20,7 +20,8 @@ window.GAME_CONTENT = {
     builtinAdsOff: [],      // hide built-in ads: "araf-neon", "araf-repair", "araf-contact", "araf-funny", "araf-beforeafter"
 
     ads: [
-        // { title: "আমার দোকান", image: "assets/ads/my-shop.jpg", fit: "contain" },
+        { title: "araf", image: "assets/bb/e3505afa66cd4548.jpg", fit: "contain", billboards: [] },
+        { title: "Ondrobit", image: "assets/bb/ff434800872541c3.jpg", fit: "contain", billboards: [] },
     ],
 
     voices: [
