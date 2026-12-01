@@ -4560,8 +4560,8 @@
     }
 
     // ==================== VISITOR COUNTER ====================
-    // Shown number = BASE + real visitors counted by the free Abacus API (https://abacus.jasoncameron.dev).
-    // Each browser is counted once. Works on GitHub Pages, cPanel and Django alike.
+    // Shown number = BASE + real visits counted by the free Abacus API (https://abacus.jasoncameron.dev).
+    // Counts +1 on every page visit and persists permanently on the server.
     const VisitorCounter = {
         base: 8865,
         api: 'https://abacus.jasoncameron.dev',
@@ -4579,13 +4579,9 @@
             } finally { clearTimeout(t); }
         },
         async load() {
-            const flag = 'dg6_counted_' + this.key;
-            const counted = this.store(flag) === '1';
             try {
-                let r = await this.call(counted ? 'get' : 'hit');
-                if (counted && r.status === 404) r = await this.call('hit');   // counter expired → start again
+                const r = await this.call('hit');
                 if (r.value === null) throw new Error('bad response');
-                if (!counted) this.store(flag, '1');
                 this.value = this.base + r.value;
                 this.store('dg6_last_visitors_' + this.key, String(this.value));
             } catch (e) {
@@ -4598,15 +4594,9 @@
         render() {
             if (this.value === null) return;
             document.querySelectorAll('[data-visitor-wrap]').forEach(el => { el.hidden = false; });
-            const from = this.shown === null ? Math.max(this.base, this.value - 60) : this.shown;
-            const to = this.value, t0 = performance.now(), dur = 1400;
-            const step = now => {
-                const k = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
-                this.shown = from + (to - from) * eased;
-                document.querySelectorAll('[data-visitor-count]').forEach(el => { el.textContent = this.format(this.shown); });
-                if (k < 1) requestAnimationFrame(step);
-            };
-            requestAnimationFrame(step);
+            this.shown = this.value;
+            const text = this.format(this.value);
+            document.querySelectorAll('[data-visitor-count]').forEach(el => { el.textContent = text; });
         }
     };
 
