@@ -209,7 +209,8 @@
         html.mobile-landscape #speed-wrap { position: fixed; right: 6px; top: 138px; min-width: 0 !important; padding: 3px 8px !important; border-radius: 12px !important; }
         html.mobile-landscape #speed-val { font-size: 18px !important; }
         html.mobile-landscape #speed-wrap #mode-badge, html.mobile-landscape #speed-wrap .mt-1 { font-size: 8px !important; }
-        html.mobile-landscape #speed-wrap .mt-1 { width: 84px; margin-left: auto; }
+        html.mobile-landscape #speed-wrap .mt-1 { width: 84px; margin-left: auto; margin-top: 2px !important; }
+        html.mobile-landscape #car-hp-row .text-\[9px\] { font-size: 8px !important; }
         html.mobile-landscape #touch-controls { bottom: 6px !important; padding: 0 8px !important; }
         html.mobile-landscape #dpad { width: 118px !important; height: 118px !important; gap: 4px !important; }
         html.mobile-landscape #dpad .t-btn { font-size: 16px !important; border-radius: 12px !important; }
@@ -493,6 +494,15 @@
                     </div>
                     <div class="w-full bg-white/15 h-2 rounded-full overflow-hidden">
                         <div id="boost-bar" class="h-full bg-gradient-to-r from-cyan-400 to-pink-500" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div id="car-hp-row" class="mt-1">
+                    <div class="flex justify-between text-[9px] sm:text-[10px] font-bold text-white/80 mb-0.5">
+                        <span>🚗 গাড়ির HP</span>
+                        <span id="car-hp-pct">১০০%</span>
+                    </div>
+                    <div class="w-full bg-white/15 h-2 rounded-full overflow-hidden">
+                        <div id="car-hp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all duration-150" style="width: 100%"></div>
                     </div>
                 </div>
             </div>
@@ -794,21 +804,21 @@
             label: 'সহজ', icon: '🟢',
             desc: 'সহজ: ধীরগতির পুলিশ, কম ড্যামেজ, শুরুতে বেশি ক্যাশ ও ১০০% বর্ম (মিশনের পুরস্কার কম)।',
             policeSpeedMult: 0.72, enemyDmgMult: 0.55, enemyHpMult: 0.7,
-            maxPolice: 2, extraCops: 0, wantedClearTime: 9, rewardMult: 0.85, bribeMult: 0.7,
+            maxPolice: 2, extraCops: 0, wantedClearTime: 9, rewardMult: 0.85, bribeMult: 0.7, carDmgMult: 0.6,
             startCash: 1500, startArmor: 100
         },
         medium: {
             label: 'মাঝারি', icon: '🟡',
             desc: 'মাঝারি: প্রতি স্টারে ১টা বাড়তি পুলিশের গাড়ি (সর্বোচ্চ ৫টা), ব্যালেন্সড শত্রু ও পুরস্কার।',
             policeSpeedMult: 1.0, enemyDmgMult: 1.0, enemyHpMult: 0.92,
-            maxPolice: 5, extraCops: 1, wantedClearTime: 14, rewardMult: 1.0, bribeMult: 1.0,
+            maxPolice: 5, extraCops: 1, wantedClearTime: 14, rewardMult: 1.0, bribeMult: 1.0, carDmgMult: 1.0,
             startCash: 500, startArmor: 50
         },
         hard: {
             label: 'কঠিন', icon: '🔴',
             desc: 'কঠিন: প্রতি স্টারে ২টা বাড়তি ও দ্রুত পুলিশ, ভয়ংকর বস — তবে মিশনের পুরস্কার ১.৩ গুণ!',
             policeSpeedMult: 1.55, enemyDmgMult: 1.55, enemyHpMult: 1.45,
-            maxPolice: 7, extraCops: 2, wantedClearTime: 20, rewardMult: 1.3, bribeMult: 2.0,
+            maxPolice: 7, extraCops: 2, wantedClearTime: 20, rewardMult: 1.3, bribeMult: 2.0, carDmgMult: 1.3,
             startCash: 300, startArmor: 25
         }
     };
@@ -818,6 +828,8 @@
         robberyCooldown: 90,       // seconds before the same shop can be robbed again
         teaPrice: 400, teaHeal: 45,
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
+        // Player's car: crash damage = (speed - wallSafeSpeed) × wallDmgPerSpeed; car explodes at 0 HP
+        car: { wallSafeSpeed: 12, wallDmgPerSpeed: 1.1, trafficBase: 8, trafficPerSpeed: 0.4, policeRamPerSec: 9, blastPlayerDmg: 25, hitCooldownMs: 500 },
         prices: { heal: 1000, car: 8000, pataka: 12000 }
     };
     const bribeCost = () => Math.round(BALANCE.bribePerStar * Math.max(1, player.wanted) * (getDiff().bribeMult || 1) / 100) * 100;
@@ -2080,7 +2092,7 @@
         };
         return {
             mesh: g, driverMesh, lightRed, lightBlue, type,
-            x, y: 0, z, rot, speed: 0, hp: isBus ? 220 : 120,
+            x, y: 0, z, rot, speed: 0, hp: isBus ? 220 : 120, maxHp: isBus ? 220 : 120, lastHitAt: 0,
             maxSpeed: type === 'sports' ? 48 : (isRickshaw ? 21 : (isAuto ? 26 : (isBus ? 27 : (isCng ? 31 : 39)))),
             aiSpeed: isRickshaw ? 8.5 : (isAuto ? 11.5 : (isBus ? 12 : (isCng ? 14 : 16.5))),
             isPolice, isFakeCop: false, stallTimer: 0, hasAIDriver: true, turnCooldown: 0,
@@ -2559,6 +2571,34 @@
         }
     }
 
+    // ==================== PLAYER CAR DAMAGE ====================
+    function damagePlayerVehicle(amount, cooldown = true) {
+        const v = player.vehicle;
+        if (!v || !player.inVehicle || isGameOver || amount <= 0) return;
+        const now = performance.now();
+        if (cooldown) { if (now - (v.lastHitAt || 0) < BALANCE.car.hitCooldownMs) return; v.lastHitAt = now; }
+        v.maxHp = v.maxHp || v.hp || 120;
+        v.hp = Math.max(0, v.hp - amount * (getDiff().carDmgMult || 1));
+        if (v.hp <= 0) explodePlayerVehicle(v);
+        else if (cooldown && v.hp < v.maxHp * 0.3 && !v.warnedLow) { v.warnedLow = true; showToast('🔥 গাড়ির অবস্থা খারাপ! নামো [F] নইলে ব্লাস্ট হবে!', 'text-orange-400'); }
+    }
+
+    function explodePlayerVehicle(v) {
+        SoundFX.playExplosion();
+        for (let k = 0; k < 10; k++) spawnParticle(v.x, v.y + 1.5, v.z, k % 2 ? 0xff4500 : 0xffd700, 0.8, 10);
+        screenShake = 1.0;
+        player.inVehicle = false; player.vehicle = null;
+        if (v.driverMesh) v.driverMesh.visible = false;
+        player.x = v.x - Math.cos(v.rot) * 3.5; player.z = v.z + Math.sin(v.rot) * 3.5; player.y = 0;
+        player.mesh.visible = true;
+        // the wreck is towed away and comes back later as an empty parked car somewhere else
+        v.speed = 0; v.hp = v.maxHp; v.warnedLow = false; v.hasAIDriver = false;
+        v.x = (Math.random() - 0.5) * 200; v.z = (Math.random() - 0.5) * 200;
+        v.mesh.position.set(v.x, 0, v.z);
+        showToast('💥 গাড়ি ব্লাস্ট! অন্য গাড়ি হাইজ্যাক করো [F] বা শপ থেকে কেনো', 'text-orange-400');
+        damagePlayer(BALANCE.car.blastPlayerDmg * getDiff().enemyDmgMult);
+    }
+
     function damagePlayer(dmg) {
         if (player.armor > 0) { const abs = Math.min(player.armor, dmg * 0.7); player.armor -= abs; dmg -= abs; }
         player.health = Math.max(0, player.health - dmg);
@@ -2648,8 +2688,15 @@
         v.z += Math.cos(v.rot) * v.speed * dt;
 
         if (resolveBuildingCollision(v, 2.3)) {
-            if (Math.abs(v.speed) > 14) SoundFX.playCrash(0.9);
+            const sp = Math.abs(v.speed);
+            if (sp > 14) SoundFX.playCrash(0.9);
+            if (sp > BALANCE.car.wallSafeSpeed) damagePlayerVehicle((sp - BALANCE.car.wallSafeSpeed) * BALANCE.car.wallDmgPerSpeed);
             v.speed *= 0.45;
+            if (!player.inVehicle) return;   // car exploded in the crash
+        }
+        // smoke and fire when the car is badly damaged
+        if (v.maxHp && v.hp < v.maxHp * 0.4 && Math.random() < (v.hp < v.maxHp * 0.15 ? 0.6 : 0.25)) {
+            spawnParticle(v.x + Math.sin(v.rot) * 1.6, v.y + 1.4, v.z + Math.cos(v.rot) * 1.6, v.hp < v.maxHp * 0.15 ? 0xff6a00 : 0x3f3f46, 0.35, 3);
         }
         v.y = getGroundElevation(v.x, v.z);
         v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
@@ -2940,6 +2987,7 @@
                         }
                         if (dist < 4.5) {
                             damagePlayer(5.5 * d.enemyDmgMult * dt);
+                            if (player.inVehicle) damagePlayerVehicle(BALANCE.car.policeRamPerSec * d.enemyDmgMult * dt, false);
                             if (dist > 0.1) {
                                 v.x -= (dx / dist) * 1.2;
                                 v.z -= (dz / dist) * 1.2;
@@ -2954,6 +3002,7 @@
                 if (dist < 4.0 && dist > 0.01) {
                     pv.x += (dx / dist) * 0.4; pv.z += (dz / dist) * 0.4;
                     if (Math.abs(pv.speed) > 10) {
+                        damagePlayerVehicle(BALANCE.car.trafficBase + Math.abs(pv.speed) * BALANCE.car.trafficPerSpeed);
                         SoundFX.playCrash(1.2); SoundFX.playAajShonibarJingle();
                         triggerDialogue(v.type === 'bus' ? 'busConductor' : 'crash', v); screenShake = 0.8;
                         pv.speed *= 0.6; addWanted(1);
@@ -3239,6 +3288,15 @@
         document.getElementById('mode-badge').textContent = inDisco ? '🪩 ডিস্কো ক্লাব' : (player.inVehicle && player.vehicle ? player.vehicle.label : 'পায়ে হাঁটা');
         document.getElementById('boost-pct').textContent = `${toBn(Math.round(player.nitro))}%`;
         document.getElementById('boost-bar').style.width = `${player.nitro}%`;
+        const pv = player.inVehicle && player.vehicle;
+        document.getElementById('car-hp-row').style.display = pv && !inDisco ? '' : 'none';
+        if (pv) {
+            const pct = Math.max(0, Math.round(pv.hp / (pv.maxHp || pv.hp || 1) * 100));
+            document.getElementById('car-hp-pct').textContent = `${toBn(pct)}%`;
+            const bar = document.getElementById('car-hp-bar');
+            bar.style.width = `${pct}%`;
+            bar.className = 'h-full transition-all duration-150 bg-gradient-to-r ' + (pct > 55 ? 'from-emerald-400 to-lime-300' : pct > 25 ? 'from-amber-400 to-yellow-300' : 'from-red-600 to-orange-400');
+        }
     }
 
     function drawMinimap(elapsed) {
@@ -3492,7 +3550,11 @@
         const costs = { heal: BALANCE.prices.heal, bribe: bribeCost(), car: BALANCE.prices.car, pataka: BALANCE.prices.pataka };
         if (player.cash < costs[type]) { showToast('টাকা কম আছে মামা! মিশন বা ডাকাতি করো!', 'text-rose-400'); return; }
         player.cash -= costs[type]; SoundFX.playChime();
-        if (type === 'heal') { player.health = 100; player.armor = 100; showToast('স্বাস্থ্য ও বর্ম ১০০% ফুল!', 'text-emerald-400'); }
+        if (type === 'heal') {
+            player.health = 100; player.armor = 100;
+            if (player.inVehicle && player.vehicle) { player.vehicle.hp = player.vehicle.maxHp || player.vehicle.hp; player.vehicle.warnedLow = false; }
+            showToast(player.inVehicle ? 'স্বাস্থ্য, বর্ম ও গাড়ি ১০০% ফুল!' : 'স্বাস্থ্য ও বর্ম ১০০% ফুল!', 'text-emerald-400');
+        }
         else if (type === 'bribe') { player.wanted = 0; showToast('পুলিশ চা-নাস্তা খেয়ে চলে গেছে!', 'text-cyan-300'); }
         else if (type === 'car') {
             if (inDisco) exitDiscoClub();
