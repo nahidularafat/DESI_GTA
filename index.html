@@ -337,7 +337,7 @@
                         <div class="truncate">
                             <div class="flex items-center gap-1.5">
                                 <span class="text-[10px] text-fuchsia-300 font-bold leading-none">DJ শনি</span>
-                                <span id="dj-source-badge" class="text-[9px] px-1.5 py-0.5 rounded-full bg-purple-500/30 border border-purple-400/50 text-purple-200 font-bold leading-none">Built-in Disco Synth</span>
+                                <span id="dj-source-badge" data-admin-only class="text-[9px] px-1.5 py-0.5 rounded-full bg-purple-500/30 border border-purple-400/50 text-purple-200 font-bold leading-none">Built-in Disco Synth</span>
                             </div>
                             <div id="dj-song-title" class="text-xs sm:text-sm font-bold text-amber-300 truncate mt-0.5">🎵 বিল্ট-ইন ডিস্কো রিমিক্স</div>
                         </div>
@@ -4076,8 +4076,15 @@
         }
     };
 
+    // Visitors never get the admin tools: remove them from the page entirely (not just hidden).
+    function removeAdminTools() {
+        document.querySelectorAll('[data-admin-only], #ads-modal, #voice-modal, #ad-file-input, #voice-file-input, #mp3-upload')
+            .forEach(el => el.remove());
+    }
+
     function setupArafExtras() {
         applyAdminUI();
+        if (!RemoteContent.isAdmin()) { removeAdminTools(); return; }
         document.getElementById('btn-ads').addEventListener('click', () => AdManagerUI.open());
         document.getElementById('start-btn-ads').addEventListener('click', () => AdManagerUI.open());
         document.getElementById('btn-voices').addEventListener('click', () => VoiceStudioUI.open());
