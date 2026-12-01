@@ -623,15 +623,15 @@
                 </button>
                 <button data-buy="bribe" class="shop-item w-full flex justify-between items-center p-3 rounded-xl bg-white/10 hover:bg-cyan-600/30 border border-white/15 transition cursor-pointer">
                     <span>☕ পুলিশকে চা-নাস্তা (০ স্টার)</span>
-                    <span class="text-cyan-300 font-bold">৳১,৫০০</span>
+                    <span id="bribe-price" class="text-cyan-300 font-bold">৳১,৫০০</span>
                 </button>
                 <button data-buy="car" class="shop-item w-full flex justify-between items-center p-3 rounded-xl bg-white/10 hover:bg-pink-600/30 border border-white/15 transition cursor-pointer">
                     <span>🏎️ নিয়ন স্পোর্টস কার স্পন</span>
-                    <span class="text-pink-300 font-bold">৳২,৫০০</span>
+                    <span class="text-pink-300 font-bold">৳৮,০০০</span>
                 </button>
                 <button id="buy-pataka-btn" data-buy="pataka" class="shop-item w-full flex justify-between items-center p-3 rounded-xl bg-white/10 hover:bg-amber-600/30 border border-amber-400/40 transition cursor-pointer">
                     <span>🚀 দেশি পটকা লঞ্চার আনলক</span>
-                    <span class="text-amber-300 font-bold">৳৪,০০০</span>
+                    <span class="text-amber-300 font-bold">৳১২,০০০</span>
                 </button>
             </div>
         </div>
@@ -792,26 +792,37 @@
     const DIFFICULTY_SETTINGS = {
         easy: {
             label: 'সহজ', icon: '🟢',
-            desc: 'সহজ: ধীরগতির পুলিশ, কম ড্যামেজ, বেশি ক্যাশ ও শুরুতে ১০০% বর্ম।',
+            desc: 'সহজ: ধীরগতির পুলিশ, কম ড্যামেজ, শুরুতে বেশি ক্যাশ ও ১০০% বর্ম (মিশনের পুরস্কার কম)।',
             policeSpeedMult: 0.72, enemyDmgMult: 0.55, enemyHpMult: 0.7,
-            maxPolice: 2, extraCops: 0, wantedClearTime: 9, rewardMult: 1.25,
+            maxPolice: 2, extraCops: 0, wantedClearTime: 9, rewardMult: 0.85, bribeMult: 0.7,
             startCash: 1500, startArmor: 100
         },
         medium: {
             label: 'মাঝারি', icon: '🟡',
             desc: 'মাঝারি: প্রতি স্টারে ১টা বাড়তি পুলিশের গাড়ি (সর্বোচ্চ ৫টা), ব্যালেন্সড শত্রু ও পুরস্কার।',
-            policeSpeedMult: 1.0, enemyDmgMult: 1.0, enemyHpMult: 1.0,
-            maxPolice: 5, extraCops: 1, wantedClearTime: 14, rewardMult: 1.0,
+            policeSpeedMult: 1.0, enemyDmgMult: 1.0, enemyHpMult: 0.92,
+            maxPolice: 5, extraCops: 1, wantedClearTime: 14, rewardMult: 1.0, bribeMult: 1.0,
             startCash: 500, startArmor: 50
         },
         hard: {
             label: 'কঠিন', icon: '🔴',
-            desc: 'কঠিন: প্রতি স্টারে ২টা বাড়তি ও আরও দ্রুত পুলিশের গাড়ি (সর্বোচ্চ ৭টা), ভয়ংকর বস ফাইট — আসল চ্যালেঞ্জ!',
+            desc: 'কঠিন: প্রতি স্টারে ২টা বাড়তি ও দ্রুত পুলিশ, ভয়ংকর বস — তবে মিশনের পুরস্কার ১.৩ গুণ!',
             policeSpeedMult: 1.55, enemyDmgMult: 1.55, enemyHpMult: 1.45,
-            maxPolice: 7, extraCops: 2, wantedClearTime: 20, rewardMult: 0.85,
+            maxPolice: 7, extraCops: 2, wantedClearTime: 20, rewardMult: 1.3, bribeMult: 2.0,
             startCash: 300, startArmor: 25
         }
     };
+    // ==================== BALANCE ====================
+    const BALANCE = {
+        bribePerStar: 1500,        // × wanted stars × difficulty bribeMult
+        robberyCooldown: 90,       // seconds before the same shop can be robbed again
+        teaPrice: 400, teaHeal: 45,
+        maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
+        prices: { heal: 1000, car: 8000, pataka: 12000 }
+    };
+    const bribeCost = () => Math.round(BALANCE.bribePerStar * Math.max(1, player.wanted) * (getDiff().bribeMult || 1) / 100) * 100;
+    const fmtTaka = n => toBn(Math.round(n).toLocaleString('en-US'));
+
     let currentDifficulty = 'medium';
     const getDiff = () => DIFFICULTY_SETTINGS[currentDifficulty];
 
@@ -956,7 +967,7 @@
                     <span class="${curr ? 'text-amber-300' : done ? 'text-emerald-300' : 'text-white/70'}">
                         ${done ? '✅' : curr ? '🔥' : '🔒'} মিশন ${toBn(i)}: ${locked ? '??? (লক করা)' : info.title}
                     </span>
-                    <span class="text-emerald-400">+৳${toBn(info.reward)}</span>
+                    <span class="text-emerald-400">+৳${fmtTaka(info.reward * getDiff().rewardMult)}</span>
                 </div>
                 <p class="text-[11px] text-purple-100/85 mt-1">${locked ? 'আগের মিশন শেষ করলে স্টোরির পরবর্তী অংশ ও টুইস্ট খুলবে!' : info.desc}</p>
             `;
@@ -2158,7 +2169,7 @@
         document.getElementById('mission-badge').textContent = discoMission.stage <= 10 ? `স্টোরি মিশন ${toBn(discoMission.stage)}/১০` : 'স্টোরি সম্পন্ন';
         document.getElementById('mission-title').textContent = info.title;
         document.getElementById('mission-desc').textContent = info.desc;
-        document.getElementById('mission-reward').textContent = info.reward > 0 ? `+৳${toBn(info.reward)}` : '👑';
+        document.getElementById('mission-reward').textContent = info.reward > 0 ? `+৳${fmtTaka(info.reward * getDiff().rewardMult)}` : '👑';
     }
 
     function triggerPoliceArrestAndGrandDance() {
@@ -2269,9 +2280,9 @@
         const mamaShop = shops[0];
         const jewellerShop = shops[1];
         if (mamaShop && Math.hypot(player.x - mamaShop.x, player.z - mamaShop.z) < 8) {
-            if (player.cash < 200) { showToast('মালাই চায়ের জন্য ৳২০০ লাগবে মামা!', 'text-rose-400'); return; }
-            player.cash -= 200;
-            player.health = Math.min(100, player.health + 45);
+            if (player.cash < BALANCE.teaPrice) { showToast(`মালাই চায়ের জন্য ৳${fmtTaka(BALANCE.teaPrice)} লাগবে মামা!`, 'text-rose-400'); return; }
+            player.cash -= BALANCE.teaPrice;
+            player.health = Math.min(100, player.health + BALANCE.teaHeal);
             player.nitro = 100;
             SoundFX.playChime();
             showSubtitle('ডিপজল মামা', 'আহো ভাতিজা আহো! স্পেশাল মালাই চা খা! গায়ের জোর আর নাইট্রো ফুল হয়ে যাবে!', mamaShop);
@@ -2411,7 +2422,7 @@
     // ==================== 4 WEAPONS & DANCE SYSTEM ====================
     const WEAPON_LABELS = { 1: '👊 বাংলা থাপ্পড় [1-4]', 2: '🩴 উড়ন্ত চপ্পল [1-4]', 3: '🔫 পিস্তল [1-4]', 4: '🚀 পটকা লঞ্চার [1-4]' };
     function setWeapon(w) {
-        if (w === 4 && !player.patakaUnlocked) { showToast('শপ [B] থেকে ৳৪,০০০ দিয়ে পটকা লঞ্চার আনলক করো!', 'text-amber-300'); return; }
+        if (w === 4 && !player.patakaUnlocked) { showToast('শপ [B] থেকে ৳১২,০০০ দিয়ে পটকা লঞ্চার আনলক করো!', 'text-amber-300'); return; }
         player.weapon = w;
         player.mesh.userData.pistol.visible = (w === 3);
         player.mesh.userData.launcher.visible = (w === 4);
@@ -2735,11 +2746,21 @@
 
         // Disco Enemies AI (Mission 5, 9, 10)
         const diff = getDiff();
+        // Only the closest few may attack; the others wait in a ring around the player (no instant gang-death)
+        const attackers = new Set(discoEnemies.map(e => ({ e, d: Math.hypot(player.x - e.x, player.z - e.z) }))
+            .sort((a, b) => (b.e.isBoss - a.e.isBoss) || (a.d - b.d)).slice(0, BALANCE.maxAttackers).map(o => o.e));
         discoEnemies.forEach(e => {
             const dx = player.x - e.x, dz = player.z - e.z;
             const dist = Math.hypot(dx, dz) || 0.01;
             e.rot = Math.atan2(dx, dz);
-            if (dist > 2.2) {
+            const holdBack = !attackers.has(e) && dist < 5.5;
+            if (holdBack) {
+                // circle slowly at a distance, ready to step in
+                e.x -= (dz / dist) * e.speed * 0.35 * dt;
+                e.z += (dx / dist) * e.speed * 0.35 * dt;
+                if (dist < 4.5) { e.x -= (dx / dist) * e.speed * 0.6 * dt; e.z -= (dz / dist) * e.speed * 0.6 * dt; }
+                resolveBuildingCollision(e, 0.9);
+            } else if (dist > 2.2) {
                 e.x += (dx / dist) * e.speed * dt;
                 e.z += (dz / dist) * e.speed * dt;
                 resolveBuildingCollision(e, 0.9);
@@ -2863,14 +2884,14 @@
                 document.getElementById('robbery-pct').textContent = `${toBn(pct)}%`;
                 document.getElementById('robbery-progress').style.width = `${pct}%`;
                 if (player.robberyTimer >= 2.2) {
-                    player.cash += nearShop.loot; nearShop.cooldown = 40;
+                    player.cash += nearShop.loot; nearShop.cooldown = BALANCE.robberyCooldown;
                     player.robbingShop = null; barWrap.classList.add('hidden');
                     SoundFX.playChime(); showToast(`${nearShop.name} লুট! +৳${toBn(nearShop.loot)}`, 'text-amber-300');
                     addWanted(2);
                 }
             } else {
                 barWrap.classList.add('hidden');
-                const extra = nearShopIdx === 0 ? ` | <span class="px-1.5 py-0.5 bg-emerald-500/40 rounded text-white mx-1">H</span> মালাই চা (৳২০০)`
+                const extra = nearShopIdx === 0 ? ` | <span class="px-1.5 py-0.5 bg-emerald-500/40 rounded text-white mx-1">H</span> মালাই চা (৳৪০০)`
                     : (nearShopIdx === 1 ? ` | <span class="px-1.5 py-0.5 bg-cyan-500/40 rounded text-white mx-1">H</span> সোনালি বর্ম (৳৮০০)` : '');
                 promptEl.innerHTML = `<span class="px-1.5 py-0.5 bg-amber-500/40 rounded text-white mx-1">E</span> ডাকাতি (${nearShop.name})${extra}`;
                 promptEl.classList.remove('hidden');
@@ -2878,7 +2899,7 @@
         } else if (nearShop && (nearShopIdx === 0 || nearShopIdx === 1)) {
             barWrap.classList.add('hidden');
             promptEl.innerHTML = nearShopIdx === 0
-                ? `<span class="px-1.5 py-0.5 bg-emerald-500/40 rounded text-white mx-1">H</span> চেপে মামার স্পেশাল মালাই চা খান (৳২০০)`
+                ? `<span class="px-1.5 py-0.5 bg-emerald-500/40 rounded text-white mx-1">H</span> চেপে মামার স্পেশাল মালাই চা খান (৳৪০০)`
                 : `<span class="px-1.5 py-0.5 bg-cyan-500/40 rounded text-white mx-1">H</span> চেপে আবুল জুয়েলার্সের সোনালি বর্ম কিনুন (৳৮০০)`;
             promptEl.classList.remove('hidden');
         } else {
@@ -3428,7 +3449,7 @@
 
         document.querySelectorAll('.shop-item').forEach(b => b.addEventListener('click', () => handleShopBuy(b.dataset.buy)));
         document.getElementById('btn-respawn').addEventListener('click', () => {
-            isGameOver = false; player.health = 100; player.armor = 50; player.wanted = 0;
+            isGameOver = false; player.health = 100; player.armor = getDiff().startArmor; player.wanted = 0;
             player.cash = Math.max(0, player.cash - 500);
             document.getElementById('gameover-modal').classList.add('hidden');
             document.getElementById('gameover-modal').classList.remove('flex');
@@ -3461,11 +3482,14 @@
         isPaused = !isPaused;
         const m = document.getElementById('shop-modal');
         document.getElementById('shop-cash').textContent = toBn(player.cash.toLocaleString('en-US'));
+        document.getElementById('bribe-price').textContent = player.wanted > 0 ? `৳${fmtTaka(bribeCost())}` : 'পুলিশ নেই';
         m.classList.toggle('hidden', !isPaused); m.classList.toggle('flex', isPaused);
     }
 
     function handleShopBuy(type) {
-        const costs = { heal: 1000, bribe: 1500, car: 2500, pataka: 4000 };
+        if (type === 'bribe' && player.wanted <= 0) { showToast('এখন তো পুলিশ পিছনে নেই মামা!', 'text-cyan-300'); return; }
+        if (type === 'pataka' && player.patakaUnlocked) { showToast('পটকা লঞ্চার আগেই আনলক করা আছে!', 'text-amber-300'); return; }
+        const costs = { heal: BALANCE.prices.heal, bribe: bribeCost(), car: BALANCE.prices.car, pataka: BALANCE.prices.pataka };
         if (player.cash < costs[type]) { showToast('টাকা কম আছে মামা! মিশন বা ডাকাতি করো!', 'text-rose-400'); return; }
         player.cash -= costs[type]; SoundFX.playChime();
         if (type === 'heal') { player.health = 100; player.armor = 100; showToast('স্বাস্থ্য ও বর্ম ১০০% ফুল!', 'text-emerald-400'); }
