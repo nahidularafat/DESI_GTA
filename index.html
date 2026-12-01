@@ -222,7 +222,8 @@
         html.mobile-landscape #start-card .diff-btn { padding-top: 4px !important; padding-bottom: 4px !important; }
         html.mobile-landscape #start-wa-contact { padding: 4px 10px !important; margin-top: 6px !important; }
         html.mobile-landscape #start-wa-contact span { font-size: 11px !important; }
-        html.mobile-landscape #start-wa-contact span + span { font-size: 15px !important; }
+        html.mobile-landscape #start-wa-contact > span + span { font-size: 15px !important; }
+        html.mobile-landscape #start-wa-contact > span + span > span { font-size: 11px !important; }
         html.mobile-landscape #btn-play { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 15px !important; }
     </style>
 </head>
@@ -518,7 +519,7 @@
             </div>
             <a id="start-wa-contact" class="wa-btn wa-pulse w-full flex-col mt-3 px-3 py-2.5" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">
                 <span class="text-sm sm:text-base">💬 বিলবোর্ডে আপনার অ্যাড দিন — যোগাযোগ করুন</span>
-                <span class="text-lg sm:text-2xl font-extrabold text-yellow-200 tracking-wide leading-tight">WhatsApp: ০১৯৭৪৩৩৭৪২৪</span>
+                <span class="text-lg sm:text-2xl font-extrabold text-yellow-200 tracking-wide leading-tight">WhatsApp: ০১৯৭৪৩৩৭৪২৪ <span class="text-white text-sm sm:text-lg font-bold">— Araf's Tech</span></span>
             </a>
             <div id="admin-bar" class="hidden mt-1.5 text-[11px] font-bold"></div>
             <p id="start-tagline" class="text-xs sm:text-sm font-bold text-amber-300 mt-2">
@@ -3599,8 +3600,8 @@
             ctx.fillStyle = g; ctx.fillRect(0, 0, AD_W, AD_H);
             ctx.strokeStyle = '#86efac'; ctx.lineWidth = 10; ctx.setLineDash([26, 16]); ctx.strokeRect(10, 10, AD_W - 20, AD_H - 20); ctx.setLineDash([]);
             adText(ctx, '📢 এই বিলবোর্ডে আপনার অ্যাড দিন!', AD_W / 2, 62, 960, 58, '#ffffff', { weight: '900', stroke: '#052e16', strokeW: 8 });
-            adText(ctx, '💬 WhatsApp: ০১৯৭৪৩৩৭৪২৪', AD_W / 2, 140, 960, 66, '#fde047', { weight: '900', stroke: '#052e16', strokeW: 9 });
-            adText(ctx, "দোকান, ব্যবসা, পেজ — সবকিছুর অ্যাড • Araf's Tech", AD_W / 2, 208, 960, 32, '#dcfce7');
+            adText(ctx, "💬 WhatsApp: ০১৯৭৪৩৩৭৪২৪ — Araf's Tech", AD_W / 2, 140, 980, 66, '#fde047', { weight: '900', stroke: '#052e16', strokeW: 9 });
+            adText(ctx, 'দোকান, ব্যবসা, পেজ — সবকিছুর অ্যাড দেওয়া যায়', AD_W / 2, 208, 960, 32, '#dcfce7');
         } },
         { key: 'araf-beforeafter', label: 'আগে বনাম পরে', draw(ctx) {
             ctx.fillStyle = '#3f3f46'; ctx.fillRect(0, 0, AD_W / 2, AD_H);
