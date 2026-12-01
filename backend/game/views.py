@@ -11,7 +11,7 @@ from django.views.static import serve
 
 from .models import EFFECT_KEYS, Ad, DiscoSong, SiteConfig, VoiceTrack
 
-BUILTIN_AD_KEYS = {"araf-neon", "araf-repair", "araf-contact", "araf-funny", "araf-beforeafter"}
+BUILTIN_AD_KEYS = {"araf-neon", "araf-repair", "araf-contact", "araf-funny", "araf-beforeafter", "araf-adhere"}
 
 
 def is_admin(request):

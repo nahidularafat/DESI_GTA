@@ -138,6 +138,9 @@
             font-size: 10px; font-weight: 700; color: rgba(255,255,255,.72); text-shadow: 0 1px 3px #000; white-space: nowrap;
         }
         #araf-credit b { color: #00f5d4; }
+        #araf-credit .wa-link { pointer-events: auto; color: #4ade80; text-decoration: underline; }
+        .wa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #16a34a; color: #fff; font-weight: 700; border-radius: 14px; border: 2px solid #86efac; box-shadow: 0 0 16px rgba(34,197,94,.45); transition: background .15s; }
+        .wa-btn:hover { background: #15803d; }
 
         /* ==================== AD MANAGER & VOICE STUDIO ==================== */
         .studio-modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px; background: rgba(0,0,0,.8); backdrop-filter: blur(6px); }
@@ -214,6 +217,7 @@
         html.mobile-landscape #start-desc, html.mobile-landscape #start-controls { display: none !important; }
         html.mobile-landscape #start-tagline { font-size: 11px !important; margin-top: 4px !important; margin-bottom: 6px !important; }
         html.mobile-landscape #start-card .diff-btn { padding-top: 4px !important; padding-bottom: 4px !important; }
+        html.mobile-landscape #start-wa-contact { padding: 3px 10px !important; font-size: 10px !important; }
         html.mobile-landscape #btn-play { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 15px !important; }
     </style>
 </head>
@@ -263,7 +267,7 @@
     </script>
 
     <!-- Araf's Tech credit watermark (in-game) -->
-    <div id="araf-credit" class="hidden">🛠️ এই গেম বানিয়েছেন <b>Araf's Tech</b><span data-visitor-wrap hidden> • 👀 <span data-visitor-count></span> ভিজিটর</span></div>
+    <div id="araf-credit" class="hidden">🛠️ এই গেম বানিয়েছেন <b>Araf's Tech</b><span data-visitor-wrap hidden> • 👀 <span data-visitor-count></span> ভিজিটর</span> • <a class="wa-link" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">💬 অ্যাড দিতে: 01974337424</a></div>
 
     <!-- 3D Canvas -->
     <div id="game-container">
@@ -506,6 +510,9 @@
             <div class="text-[11px] sm:text-xs font-bold text-cyan-200 mt-1.5">🛠️ এই গেম বানিয়েছেন <span class="text-amber-300">Araf's Tech</span></div>
             <div data-visitor-wrap hidden class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] sm:text-xs font-bold text-emerald-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 👀 মোট ভিজিটর: <span data-visitor-count class="text-emerald-300 text-sm"></span> জন
+            </div>
+            <div class="mt-2">
+                <a id="start-wa-contact" class="wa-btn px-3 py-1.5 text-[11px] sm:text-xs" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">💬 বিলবোর্ডে অ্যাড দিতে যোগাযোগ করুন: ০১৯৭৪৩৩৭৪২৪ (WhatsApp)</a>
             </div>
             <div id="admin-bar" class="hidden mt-1.5 text-[11px] font-bold"></div>
             <p id="start-tagline" class="text-xs sm:text-sm font-bold text-amber-300 mt-2">
@@ -3580,6 +3587,14 @@
             adText(ctx, 'রোবট কথা শোনে না? লাইট নিজে নিজে জ্বলে-নিভে? 😵', AD_W / 2, 62, 980, 48, '#ffffff', { stroke: '#2b0040' });
             adText(ctx, 'চিন্তা নাই মামা! Araf\'s Tech আছে 😎', AD_W / 2, 138, 980, 66, '#ffd60a', { weight: '900', stroke: '#2b0040', strokeW: 9 });
             adText(ctx, 'Robotics • IoT • Web Development — ভাঙা জিনিস জোড়া লাগাই!', AD_W / 2, 210, 980, 32, '#fff');
+        } },
+        { key: 'araf-adhere', label: 'এখানে অ্যাড দিন (WhatsApp)', draw(ctx) {
+            const g = ctx.createLinearGradient(0, 0, AD_W, AD_H); g.addColorStop(0, '#064e3b'); g.addColorStop(1, '#15803d');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, AD_W, AD_H);
+            ctx.strokeStyle = '#86efac'; ctx.lineWidth = 10; ctx.setLineDash([26, 16]); ctx.strokeRect(10, 10, AD_W - 20, AD_H - 20); ctx.setLineDash([]);
+            adText(ctx, '📢 এই বিলবোর্ডে আপনার অ্যাড দিন!', AD_W / 2, 62, 960, 58, '#ffffff', { weight: '900', stroke: '#052e16', strokeW: 8 });
+            adText(ctx, '💬 WhatsApp: ০১৯৭৪৩৩৭৪২৪', AD_W / 2, 140, 960, 66, '#fde047', { weight: '900', stroke: '#052e16', strokeW: 9 });
+            adText(ctx, "দোকান, ব্যবসা, পেজ — সবকিছুর অ্যাড • Araf's Tech", AD_W / 2, 208, 960, 32, '#dcfce7');
         } },
         { key: 'araf-beforeafter', label: 'আগে বনাম পরে', draw(ctx) {
             ctx.fillStyle = '#3f3f46'; ctx.fillRect(0, 0, AD_W / 2, AD_H);
