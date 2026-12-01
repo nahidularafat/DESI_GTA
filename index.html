@@ -145,6 +145,15 @@
         .yt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #dc2626; color: #fff; font-weight: 700;
                   border-radius: 14px; border: 2px solid #fca5a5; box-shadow: 0 0 14px rgba(239,68,68,.45); transition: background .15s; }
         .yt-btn:hover { background: #b91c1c; }
+        .fb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #1877f2; color: #fff; font-weight: 700;
+                  border-radius: 14px; border: 2px solid #93c5fd; box-shadow: 0 0 14px rgba(24,119,242,.45); transition: background .15s; }
+        .fb-btn:hover { background: #0f5fd0; }
+        .fb-btn .fb-logo { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px;
+                           background: #fff; color: #1877f2; font: 900 17px Arial, sans-serif; padding-top: 2px; }
+        .social-btn { padding: 7px 8px; text-align: left; }
+        .social-btn .social-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+        .social-btn .social-main { font-size: 13px; }
+        .social-btn .social-sub { font-size: 10px; font-weight: 600; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .yt-btn .yt-logo { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 21px; border-radius: 6px;
                            background: #fff; color: #dc2626; font-size: 12px; line-height: 1; padding-left: 2px; }
         @keyframes waPulse { 0%, 100% { box-shadow: 0 0 12px rgba(34,197,94,.45); } 50% { box-shadow: 0 0 26px rgba(74,222,128,.95); } }
@@ -230,8 +239,10 @@
         html.mobile-landscape #start-wa-contact span { font-size: 11px !important; }
         html.mobile-landscape #start-wa-contact > span + span { font-size: 15px !important; }
         html.mobile-landscape #start-wa-contact > span + span > span { font-size: 11px !important; }
-        html.mobile-landscape #start-yt-subscribe { padding: 3px 10px !important; margin-top: 5px !important; }
-        html.mobile-landscape #start-yt-subscribe span { font-size: 11px !important; }
+        html.mobile-landscape #start-social { margin-top: 5px !important; gap: 6px !important; }
+        html.mobile-landscape #start-social .social-btn { padding: 3px 6px !important; }
+        html.mobile-landscape #start-social .social-main { font-size: 11px !important; }
+        html.mobile-landscape #start-social .social-sub { font-size: 9px !important; }
         html.mobile-landscape #btn-play { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 15px !important; }
     </style>
 </head>
@@ -529,10 +540,16 @@
                 <span class="text-sm sm:text-base">💬 বিলবোর্ডে আপনার অ্যাড দিন — যোগাযোগ করুন</span>
                 <span class="text-lg sm:text-2xl font-extrabold text-yellow-200 tracking-wide leading-tight">WhatsApp: ০১৯৭৪৩৩৭৪২৪ <span class="text-white text-sm sm:text-lg font-bold">— Araf's Tech</span></span>
             </a>
-            <a id="start-yt-subscribe" class="yt-btn w-full mt-2 px-3 py-2" href="https://www.youtube.com/@nahidul_arafat?sub_confirmation=1" target="_blank" rel="noopener">
-                <span class="yt-logo">▶</span>
-                <span class="text-sm sm:text-base">YouTube চ্যানেল <b>@nahidul_arafat</b> — সাবস্ক্রাইব করুন</span>
-            </a>
+            <div id="start-social" class="grid grid-cols-2 gap-2 mt-2">
+                <a id="start-yt-subscribe" class="yt-btn social-btn" href="https://www.youtube.com/@nahidul_arafat?sub_confirmation=1" target="_blank" rel="noopener">
+                    <span class="yt-logo">▶</span>
+                    <span class="social-text"><span class="social-main">YouTube-এ সাবস্ক্রাইব করুন</span><span class="social-sub">@nahidul_arafat</span></span>
+                </a>
+                <a id="start-fb-like" class="fb-btn social-btn" href="https://www.facebook.com/Demand.fashion798/" target="_blank" rel="noopener">
+                    <span class="fb-logo">f</span>
+                    <span class="social-text"><span class="social-main">ফেসবুক পেজে লাইক দিন</span><span class="social-sub">Demand.fashion798</span></span>
+                </a>
+            </div>
             <div id="admin-bar" class="hidden mt-1.5 text-[11px] font-bold"></div>
             <p id="start-tagline" class="text-xs sm:text-sm font-bold text-amber-300 mt-2">
                 "পেনড্রাইভ হেইস্ট, নায়িকা ময়ূরী উদ্ধার, পুলিশের ক্লাসিক এন্ট্রি ও এক সিরিয়ালে সবার ডান্স!"
