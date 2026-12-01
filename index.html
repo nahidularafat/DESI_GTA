@@ -565,7 +565,7 @@
             <div class="flex items-start justify-between gap-3 mb-3">
                 <div>
                     <h2 class="text-lg sm:text-xl font-bold text-yellow-300">📢 বিলবোর্ড অ্যাড ম্যানেজার</h2>
-                    <p class="text-[11px] sm:text-xs text-purple-100/85">আপনার অ্যাড সবসময় চলে <b class="text-yellow-300">খেলা শুরুর জায়গার ঠিক সামনে রাস্তার উপরের বিলবোর্ডে</b> আর <b class="text-yellow-300">শহরের মাঝখানের বড় ঘূর্ণায়মান স্ক্রিনে</b> (বাগানের ফোয়ারার উপর), আর বাকি বিল্ডিং, ছাদ ও ডিস্কোর বিলবোর্ডেও ঘুরে ঘুরে আসে। সেরা সাইজ: <b class="text-amber-300">১৬০০×৪০০</b> (৪:১)।</p>
+                    <p class="text-[11px] sm:text-xs text-purple-100/85">আপনার অ্যাড সবসময় চলে <b class="text-yellow-300">খেলা শুরুর জায়গার সামনে রাস্তার ডান পাশের বড় হোর্ডিংয়ে</b> আর <b class="text-yellow-300">শহরের মাঝখানের বড় ঘূর্ণায়মান স্ক্রিনে</b> (বাগানের ফোয়ারার উপর), আর বাকি বিল্ডিং, ছাদ ও ডিস্কোর বিলবোর্ডেও ঘুরে ঘুরে আসে। সেরা সাইজ: <b class="text-amber-300">১৬০০×৪০০</b> (৪:১)।</p>
                     <p id="ads-mode-note" class="text-[10px] text-cyan-300 font-bold mt-0.5"></p>
                 </div>
                 <button type="button" data-close-modal="ads-modal" class="w-8 h-8 shrink-0 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">✕</button>
@@ -1378,7 +1378,7 @@
         }
         buildGardenPoolAndBridge();
         AdSystem.createFeaturedScreen(cityGroup);
-        AdSystem.createSpawnGantry(cityGroup);
+        AdSystem.createSpawnHoarding(cityGroup);
         buildStreetLightsAndTrees();
         addStuntRamp(60, 0, 1, 0);
         addStuntRamp(-60, 60, 0, 1);
@@ -3582,18 +3582,19 @@
             });
             this.featuredGroup = spin;
         },
-        // Overhead "highway sign" across the road right in front of the starting point (player spawns at x=-30, z=14 facing -z).
-        createSpawnGantry(group) {
-            const x = -30, z = -44, y = 8, w = 20, h = 5;
+        // Big roadside hoarding at the garden edge, angled toward the starting camera (player spawns at x=-30, z=14).
+        // Kept low so it sits mid-screen and is never hidden behind the top button bar.
+        createSpawnHoarding(group) {
+            const x = -16.5, z = -4, w = 15, h = 3.75, y = 1.0 + h / 2 + 0.6;
+            const rotY = Math.atan2(-30 - x, 25 - z);   // face the start camera
             const steel = new THREE.MeshLambertMaterial({ color: 0x3f3f46 });
-            [-8.6, 8.6].forEach(dx => {
-                const post = new THREE.Mesh(new THREE.BoxGeometry(0.6, y + h / 2 + 0.6, 0.6), steel);
-                post.position.set(x + dx, (y + h / 2 + 0.6) / 2, z); group.add(post);
+            [-5, 5].forEach(d => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, y, 0.45), steel);
+                leg.position.set(x + Math.cos(rotY) * d, y / 2, z - Math.sin(rotY) * d); group.add(leg);
             });
-            const beam = new THREE.Mesh(new THREE.BoxGeometry(17.8, 0.6, 0.6), steel);
-            beam.position.set(x, y + h / 2 + 0.6, z); group.add(beam);
-            this.createBoard(group, x, y, z + 0.22, 0, w, h, '#ffd60a', this.featured);
-            this.createBoard(group, x, y, z - 0.22, Math.PI, w, h, '#ffd60a', this.featured);
+            this.createBoard(group, x, y, z, rotY, w, h, '#ffd60a', this.featured);
+            const back = this.createBoard(group, x - Math.sin(rotY) * 0.45, y, z - Math.cos(rotY) * 0.45, rotY + Math.PI, w, h, '#ffd60a', this.featured);
+            return back;
         },
         createRooftopBoard(group, x, roofY, z, neon) {
             const poleMat = new THREE.MeshLambertMaterial({ color: 0x3f3f46 });
