@@ -142,6 +142,7 @@
         #araf-credit .wa-link { pointer-events: auto; color: #4ade80; text-decoration: underline; }
         .wa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #16a34a; color: #fff; font-weight: 700; border-radius: 14px; border: 2px solid #86efac; box-shadow: 0 0 16px rgba(34,197,94,.45); transition: background .15s; }
         .wa-btn:hover { background: #15803d; }
+        .wa-icon { width: 34px; height: 34px; flex: 0 0 auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
         .yt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #dc2626; color: #fff; font-weight: 700;
                   border-radius: 14px; border: 2px solid #fca5a5; box-shadow: 0 0 14px rgba(239,68,68,.45); transition: background .15s; }
         .yt-btn:hover { background: #b91c1c; }
@@ -221,7 +222,6 @@
         html.mobile-landscape #sub-text { font-size: 11px !important; }
         html.mobile-landscape #sub-speaker { font-size: 9px !important; }
         html.mobile-landscape #araf-credit { font-size: 8px; }
-        html.mobile-landscape #dj-deck-hud { top: 40px !important; max-width: 44% !important; padding: 4px 8px !important; }
         html.mobile-landscape #toast-container { top: 44px !important; width: 52%; }
         html.mobile-landscape #toast-container > div { font-size: 11px !important; text-align: center; border-radius: 14px !important; padding: 4px 10px !important; }
         html.mobile-landscape #interact-prompt { margin-top: 40px !important; font-size: 11px !important; }
@@ -237,14 +237,47 @@
         html.mobile-landscape #start-tagline { font-size: 11px !important; margin-top: 4px !important; margin-bottom: 6px !important; }
         html.mobile-landscape #start-card .diff-btn { padding-top: 4px !important; padding-bottom: 4px !important; }
         html.mobile-landscape #start-wa-contact { padding: 4px 10px !important; margin-top: 6px !important; }
+        html.mobile-landscape #start-wa-contact .wa-icon { width: 24px; height: 24px; }
         html.mobile-landscape #start-wa-contact span { font-size: 11px !important; }
-        html.mobile-landscape #start-wa-contact > span + span { font-size: 15px !important; }
-        html.mobile-landscape #start-wa-contact > span + span > span { font-size: 11px !important; }
         html.mobile-landscape #start-social { margin-top: 5px !important; gap: 6px !important; }
         html.mobile-landscape #start-social .social-btn { padding: 3px 6px !important; }
         html.mobile-landscape #start-social .social-main { font-size: 11px !important; }
         html.mobile-landscape #start-social .social-sub { font-size: 9px !important; }
         html.mobile-landscape #btn-play { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 15px !important; }
+
+        /* ==================== CONTROLS HELP (GTA style, top-left) ==================== */
+        #controls-help { position: absolute; left: 0; top: 0; z-index: 11; max-width: 300px; padding: 8px 11px; border-radius: 12px;
+                         border-color: rgba(255,255,255,.22); font-size: 11.5px; line-height: 1.55; color: #e9d5ff; }
+        #controls-help .ch-title { font-weight: 800; color: #fde047; font-size: 12px; margin-bottom: 2px; }
+        #controls-help kbd { display: inline-block; min-width: 18px; padding: 0 5px; margin-right: 3px; border-radius: 5px; background: rgba(255,255,255,.16);
+                             border: 1px solid rgba(255,255,255,.3); color: #fff; font: 700 10.5px/1.5 Arial, sans-serif; text-align: center; }
+        #controls-help .ch-foot { margin-top: 3px; font-size: 10px; color: rgba(255,255,255,.55); }
+        html.mobile-landscape #controls-help { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); max-width: 46%; font-size: 10px; padding: 5px 8px; }
+        html.mobile-landscape #btn-mouselock { display: none !important; }
+        #btn-mouselock.locked { background: rgba(16,185,129,.45); border-color: #6ee7b7; }
+
+        /* ==================== MOBILE JOYSTICK + translucent buttons ==================== */
+        #touch-controls .t-btn { background: rgba(18, 9, 38, 0.42); border-color: rgba(255,255,255,0.24); opacity: .82; }
+        #touch-controls .t-btn:active, #touch-controls .t-btn.active { background: rgba(255, 0, 110, 0.55); opacity: 1; }
+        #dpad.has-joystick { display: block !important; position: relative; width: 156px !important; height: 156px !important; }
+        #dpad.has-joystick > :not(.joy-base) { display: none !important; }
+        .joy-base { position: absolute; inset: 0; border-radius: 999px; background: radial-gradient(circle, rgba(255,255,255,.10), rgba(255,255,255,.04));
+                    border: 2px solid rgba(255,255,255,.28); opacity: .72; touch-action: none; transition: opacity .15s; }
+        .joy-base.active { opacity: 1; border-color: rgba(253,224,71,.8); }
+        .joy-base::before, .joy-base::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(255,255,255,.18); transform: translate(-50%, -50%); }
+        .joy-base::before { width: 2px; height: 70%; } .joy-base::after { width: 70%; height: 2px; }
+        .joy-knob { position: absolute; left: 50%; top: 50%; width: 40%; height: 40%; margin: -20% 0 0 -20%; border-radius: 999px;
+                    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.75), rgba(255,255,255,.32)); border: 2px solid rgba(255,255,255,.6);
+                    box-shadow: 0 2px 10px rgba(0,0,0,.35); pointer-events: none; }
+        html.mobile-landscape #dpad.has-joystick { width: 146px !important; height: 146px !important; }
+        html.mobile-landscape #action-pad .t-btn { height: 42px !important; font-size: 12px !important; }
+        html.mobile-landscape #action-pad #t-attack { width: 62px !important; height: 62px !important; font-size: 22px !important; }
+
+        /* ==================== DISCO MUSIC DECK: small, out of the way ==================== */
+        #dj-deck-hud { position: fixed; right: 14px; bottom: 150px; width: 270px; z-index: 20; padding: 7px 10px !important; }
+        #dj-deck-hud #dj-song-title { font-size: 12px; }
+        html.mobile-landscape #dj-deck-hud { left: 6px; right: auto; top: 184px; bottom: auto; width: 200px; padding: 4px 8px !important; }
+        html.mobile-landscape #dj-controls-row { display: none !important; }
     </style>
 </head>
 <body class="text-white">
@@ -326,6 +359,9 @@
                 <div id="mission-dist" class="text-[10px] text-cyan-300 font-bold mt-1">দূরত্ব: -- মি</div>
             </div>
 
+            <!-- GTA-style controls help (top-left, under the mission card) -->
+            <div id="controls-help" class="glass-hud hidden pointer-events-none"></div>
+
             <!-- Top-Center: Quick Action Bar -->
             <div id="hud-actions" class="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 pointer-events-auto max-w-[46%] sm:max-w-none">
                 <button id="btn-tp-disco" title="সরাসরি ডিস্কো ক্লাবে যান" class="glass-hud hover:bg-fuchsia-600/40 border-fuchsia-400/60 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-fuchsia-200 transition">
@@ -354,6 +390,12 @@
                 </button>
                 <button id="btn-touch-toggle" title="মোবাইল টাচ কন্ট্রোল চালু/বন্ধ" class="glass-hud hover:bg-cyan-500/30 border-cyan-400/50 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl text-cyan-200 transition">
                     📱 <span class="hidden md:inline">টাচ কন্ট্রোল</span>
+                </button>
+                <button id="btn-help" title="কন্ট্রোল গাইড দেখান/লুকান (I)" class="glass-hud hover:bg-white/20 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl transition">
+                    ❓ <span class="hidden md:inline">কন্ট্রোল</span>
+                </button>
+                <button id="btn-mouselock" title="মাউস লক: ক্লিক ছাড়াই মাউস নাড়িয়ে ক্যামেরা ঘোরান (L)" class="glass-hud hover:bg-white/20 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl transition">
+                    🖱️ <span id="mouselock-label" class="hidden md:inline">মাউস লক</span>
                 </button>
                 <button id="btn-cam" title="ক্যামেরা পরিবর্তন (C)" class="glass-hud hover:bg-white/20 text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl transition">
                     📷
@@ -435,7 +477,7 @@
             </div>
 
             <!-- Floating Disco DJ Music Player Deck -->
-            <div id="dj-deck-hud" class="hidden glass-hud rounded-2xl px-3.5 py-2 border-fuchsia-400/70 pointer-events-auto absolute top-14 sm:top-16 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-20">
+            <div id="dj-deck-hud" class="hidden glass-hud rounded-2xl border-fuchsia-400/70 pointer-events-auto">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="text-lg animate-spin">💿</span>
@@ -547,9 +589,9 @@
             <div data-visitor-wrap hidden class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] sm:text-xs font-bold text-emerald-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 👀 মোট ভিজিটর: <span data-visitor-count class="text-emerald-300 text-sm"></span> জন
             </div>
-            <a id="start-wa-contact" class="wa-btn wa-pulse w-full flex-col mt-3 px-3 py-2.5" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">
-                <span class="text-sm sm:text-base">💬 বিলবোর্ডে আপনার অ্যাড দিন — যোগাযোগ করুন</span>
-                <span class="text-lg sm:text-2xl font-extrabold text-yellow-200 tracking-wide leading-tight">WhatsApp: ০১৯৭৪৩৩৭৪২৪ <span class="text-white text-sm sm:text-lg font-bold">— Araf's Tech</span></span>
+            <a id="start-wa-contact" class="wa-btn wa-pulse w-full mt-3 px-3 py-2.5" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">
+                <svg class="wa-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3z"/><path fill="#25D366" d="M12.2 9.6c-.3-.7-.6-.7-.9-.7h-.8c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.4 3.6 1.5 3.8c.2.3 2.7 4.3 6.6 5.8 3.3 1.3 4 1 4.7 1 .7-.1 2.3-.9 2.6-1.9.3-.9.3-1.7.2-1.9-.1-.2-.3-.3-.7-.5l-2.3-1.1c-.3-.1-.6-.2-.8.2-.2.4-.9 1.1-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.2-.4.4-.7.1-.3 0-.5 0-.7l-1-2.4z"/></svg>
+                <span class="flex flex-col text-left leading-tight"><span class="text-sm sm:text-base">বিলবোর্ডে আপনার অ্যাড দিন</span><span class="text-base sm:text-xl font-extrabold text-yellow-200">WhatsApp-এ যোগাযোগ করুন <span class="text-white text-xs sm:text-sm font-bold">— Araf's Tech</span></span></span>
             </a>
             <div id="start-social" class="grid grid-cols-2 gap-2 mt-2">
                 <a id="start-yt-subscribe" class="yt-btn social-btn" href="https://www.youtube.com/@nahidul_arafat?sub_confirmation=1" target="_blank" rel="noopener">
@@ -2550,7 +2592,27 @@
         particles.push({ mesh: m, vx: (Math.random() - 0.5) * spread, vy: 1.5 + Math.random() * 3, vz: (Math.random() - 0.5) * spread, life, maxLife: life });
     }
 
+    // Road centre lines (x or z) of the city grid: -150, -90, -30, 30, 90, 150
+    const ROAD_LINES = Array.from({ length: CONFIG.gridBlocks + 1 }, (_, k) => GRID_ORIGIN + k * CELL);
+    // A point on a road, inside the map, between minD and maxD from (px, pz). Police never spawn outside the city.
+    function roadPointNear(px, pz, minD = 40, maxD = 90) {
+        const lim = CONFIG.worldHalf - 9;
+        for (let tries = 0; tries < 60; tries++) {
+            const r = Math.max(-lim, Math.min(lim, ROAD_LINES[Math.floor(Math.random() * ROAD_LINES.length)]));
+            const along = (Math.random() * 2 - 1) * lim;
+            const vertical = Math.random() < 0.5;
+            const x = vertical ? r : along, z = vertical ? along : r;
+            const d = Math.hypot(x - px, z - pz);
+            if (d >= minD && d <= maxD) return { x, z };
+        }
+        const a = Math.random() * Math.PI * 2;
+        return { x: Math.max(-lim, Math.min(lim, px + Math.cos(a) * minD)), z: Math.max(-lim, Math.min(lim, pz + Math.sin(a) * minD)) };
+    }
+
+    let policeHijacksThisChase = 0;
+
     function addWanted(n = 1) {
+        if (player.wanted <= 0) policeHijacksThisChase = 0;   // a new chase starts
         if (inDisco) return;
         const d = getDiff();
         player.wanted = Math.min(5, player.wanted + n);
@@ -2563,8 +2625,8 @@
         // Medium adds 1 extra police car per chase, hard adds 2 (DIFFICULTY_SETTINGS.extraCops)
         const maxSpawn = Math.min(d.maxPolice, Math.max(1, Math.ceil(player.wanted * (currentDifficulty === 'hard' ? 1.0 : 0.7))) + (d.extraCops || 0));
         for (let i = active; i < maxSpawn; i++) {
-            const a = Math.random() * Math.PI * 2;
-            const cop = createVehicleObj(player.x + Math.cos(a) * 95, player.z + Math.sin(a) * 95, 0, 'police', 0x1e3a8a, true);
+            const sp = roadPointNear(player.x, player.z, 45, 90);
+            const cop = createVehicleObj(sp.x, sp.z, 0, 'police', 0x1e3a8a, true);
             cop.isFakeCop = Math.random() < 0.25;
             cop.stallTimer = 0;
             vehicles.push(cop);
@@ -2963,6 +3025,15 @@
                     const dx = player.x - v.x, dz = player.z - v.z, dist = Math.hypot(dx, dz);
                     if (dist < 48) copNearby = true;
 
+                    // Stuck behind buildings (no pathfinding): if a cop makes no progress, bring it back onto a road nearby
+                    if (dist > 30 && !(v.stallTimer > 0)) {
+                        if (dist < (v.bestDist || 1e9) - 1) { v.bestDist = dist; v.stuckT = 0; }
+                        else if ((v.stuckT = (v.stuckT || 0) + dt) > 3.5) {
+                            const sp = roadPointNear(player.x, player.z, 32, 55);
+                            v.x = sp.x; v.z = sp.z; v.bestDist = 1e9; v.stuckT = 0;
+                        }
+                    } else { v.bestDist = dist; v.stuckT = 0; }
+
                     if (v.stallTimer > 0) {
                         v.stallTimer -= dt;
                     } else {
@@ -3226,6 +3297,16 @@
             let best = null, bd = 6.5;
             vehicles.forEach(v => { const d = Math.hypot(v.x - player.x, v.z - player.z); if (d < bd) { bd = d; best = v; } });
             if (best) {
+                if (best.isPolice && best.hasAIDriver) {
+                    if (policeHijacksThisChase >= 1) {
+                        showSubtitle('পুলিশ কনস্টেবল', 'চোরের উপর বাটপারি? পুলিশকে গাড়ি থেকে বের করা এত সহজ না!', best, true);
+                        showToast('🚓 এই ধাওয়ায় একজন পুলিশকে আগেই নামিয়েছো — বাকিদের গাড়ি থেকে নামানো যাবে না!', 'text-rose-400');
+                        addWanted(1);
+                        return;
+                    }
+                    policeHijacksThisChase++;
+                    showToast('🚓 একজন পুলিশকে নামালে! এই ধাওয়ায় আর কোনো পুলিশকে নামানো যাবে না।', 'text-amber-300');
+                }
                 if (best.hasAIDriver) {
                     best.hasAIDriver = false;
                     const ejectedPed = ejectDriverFromVehicle(best);
@@ -3419,6 +3500,11 @@
         canvas.addEventListener('mousedown', e => { if (e.button === 0) { isDragging = true; dragMoved = false; lastMouseX = e.clientX; lastMouseY = e.clientY; } });
         window.addEventListener('mouseup', () => { if (isDragging && !dragMoved) performAttack(); isDragging = false; });
         window.addEventListener('mousemove', e => {
+            if (document.pointerLockElement === canvas) {
+                camYaw -= (e.movementX || 0) * 0.0032;
+                camPitchOffset = Math.max(-2, Math.min(8, camPitchOffset + (e.movementY || 0) * 0.012));
+                return;
+            }
             if (!isDragging) return;
             let dx = e.clientX - lastMouseX, dy = e.clientY - lastMouseY;
             if (isRotatedView()) { const ox = dx; dx = dy; dy = -ox; }
@@ -3437,6 +3523,7 @@
             if (touchUIEnabled) document.getElementById('touch-controls').classList.remove('hidden');
             gameStarted = true;
             document.getElementById('araf-credit').classList.remove('hidden');
+            setTimeout(() => ControlsHelp.show(20), 300);
             showSubtitle('ডিপজল মামা', 'আহো ভাতিজা আহো! সস্তা মোবাইল গ্যালারিতে গোপন পেনড্রাইভ আর নায়িকা ময়ূরী আটকা পড়ছে—চালে চালে উদ্ধার কর!', null, true);
             showToast(`💾 মিশন ১: সস্তা মোবাইল গ্যালারি থেকে পেনড্রাইভ চুরি ও ময়ূরী উদ্ধার! (${d.icon} ${d.label})`, 'text-pink-300');
         });
@@ -3587,6 +3674,8 @@
             camera.lookAt(0, 6, -20);
         }
         AdSystem.update(elapsed);
+        ControlsHelp.update();
+        if (isPaused && document.pointerLockElement) document.exitPointerLock();
         renderer.render(scene, camera);
     }
 
@@ -3718,8 +3807,8 @@
             ctx.fillStyle = g; ctx.fillRect(0, 0, AD_W, AD_H);
             ctx.strokeStyle = '#86efac'; ctx.lineWidth = 10; ctx.setLineDash([26, 16]); ctx.strokeRect(10, 10, AD_W - 20, AD_H - 20); ctx.setLineDash([]);
             adText(ctx, '📢 এই বিলবোর্ডে আপনার অ্যাড দিন!', AD_W / 2, 62, 960, 58, '#ffffff', { weight: '900', stroke: '#052e16', strokeW: 8 });
-            adText(ctx, "💬 WhatsApp: ০১৯৭৪৩৩৭৪২৪ — Araf's Tech", AD_W / 2, 140, 980, 66, '#fde047', { weight: '900', stroke: '#052e16', strokeW: 9 });
-            adText(ctx, 'দোকান, ব্যবসা, পেজ — সবকিছুর অ্যাড দেওয়া যায়', AD_W / 2, 208, 960, 32, '#dcfce7');
+            adText(ctx, "💬 WhatsApp-এ যোগাযোগ করুন — Araf's Tech", AD_W / 2, 140, 980, 66, '#fde047', { weight: '900', stroke: '#052e16', strokeW: 9 });
+            adText(ctx, 'গেমের শুরুর স্ক্রিনে সবুজ WhatsApp বাটন চাপুন', AD_W / 2, 208, 960, 32, '#dcfce7');
         } },
         { key: 'araf-beforeafter', label: 'আগে বনাম পরে', draw(ctx) {
             ctx.fillStyle = '#3f3f46'; ctx.fillRect(0, 0, AD_W / 2, AD_H);
@@ -4600,6 +4689,120 @@
         }
     };
 
+
+    // ==================== CONTROLS HELP (top-left, GTA style) ====================
+    const ControlsHelp = {
+        pinned: false, hideAt: 0, lastMode: '',
+        isTouch() { return document.documentElement.classList.contains('mobile-landscape') || (window.matchMedia && matchMedia('(pointer: coarse)').matches); },
+        mode() { return inDisco ? 'disco' : (player.inVehicle ? 'car' : 'foot'); },
+        html(mode) {
+            const k = t => `<kbd>${t}</kbd>`;
+            if (this.isTouch()) {
+                const rows = {
+                    car: ['🕹️ জয়স্টিক উপরে/নিচে = গ্যাস/ব্রেক, ডানে/বামে = স্টিয়ারিং', '⚡ নাইট্রো • 🚗 নামুন • 👊 গুলি/আঘাত', '🎯 মিশন/E — মিশনের জায়গায় চাপুন'],
+                    foot: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • স্ক্রিনে আঙুল টেনে ক্যামেরা', '🚗 উঠুন — কাছের গাড়িতে ওঠা/হাইজ্যাক • 👊 আঘাত', '🔄 অস্ত্র বদলান • 💃 নাচুন • 🎯 মিশন/E'],
+                    disco: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • 💃 নাচুন', '👊 গুন্ডাদের মারুন • 🎯 E — কথা বলুন/বের হন']
+                };
+                return `<div class="ch-title">🎮 কন্ট্রোল</div>${rows[mode].join('<br>')}<div class="ch-foot">❓ বাটন চাপলে গাইড দেখাবে/লুকাবে</div>`;
+            }
+            const rows = {
+                car: [`${k('W')}${k('S')} গ্যাস / ব্রেক-রিভার্স`, `${k('A')}${k('D')} স্টিয়ারিং`, `${k('Shift')} নাইট্রো • ${k('F')} গাড়ি থেকে নামুন`,
+                      `${k('G')} / ক্লিক গুলি • ${k('1')}–${k('4')} অস্ত্র`, `${k('E')} মিশন • ${k('C')} ক্যামেরা • ${k('B')} শপ`],
+                foot: [`${k('W')}${k('A')}${k('S')}${k('D')} হাঁটা • ${k('Shift')} দৌড়`, `${k('F')} গাড়িতে ওঠা / হাইজ্যাক`,
+                       `ক্লিক / ${k('G')} আঘাত • ${k('1')}–${k('4')} অস্ত্র`, `${k('E')} মিশন • ${k('H')} মামার চা • ${k('V')} নাচ`,
+                       `মাউস টেনে ক্যামেরা • ${k('L')} মাউস লক`],
+                disco: [`${k('W')}${k('A')}${k('S')}${k('D')} হাঁটা • ${k('V')} নাচ বদলান`, `ক্লিক / ${k('G')} গুন্ডাদের আঘাত`, `${k('E')} কথা বলুন / দরজায় বের হন`]
+            };
+            return `<div class="ch-title">🎮 কন্ট্রোল — ${mode === 'car' ? 'গাড়ি চালানো' : mode === 'disco' ? 'ডিস্কো ক্লাব' : 'পায়ে হাঁটা'}</div>${rows[mode].join('<br>')}<div class="ch-foot">${k('I')} বা ❓ চাপলে গাইড দেখাবে/লুকাবে</div>`;
+        },
+        place() {
+            const el = document.getElementById('controls-help'), mp = document.getElementById('mission-panel');
+            if (!el || !mp || this.isTouch()) return;
+            el.style.left = mp.offsetLeft + 'px';
+            el.style.top = (mp.offsetTop + mp.offsetHeight + 8) + 'px';
+        },
+        show(seconds) {
+            const el = document.getElementById('controls-help');
+            el.innerHTML = this.html(this.mode());
+            el.classList.remove('hidden');
+            this.place();
+            this.hideAt = seconds ? performance.now() + seconds * 1000 : 0;
+        },
+        hide() { document.getElementById('controls-help').classList.add('hidden'); },
+        toggle() { this.pinned = !this.pinned; if (this.pinned) this.show(0); else this.hide(); },
+        update() {
+            if (!gameStarted) return;
+            const mode = this.mode();
+            if (mode !== this.lastMode) { this.lastMode = mode; if (this.pinned || this.hideAt) this.show(this.pinned ? 0 : 8); else this.show(8); }
+            if (!this.pinned && this.hideAt && performance.now() > this.hideAt) { this.hideAt = 0; this.hide(); }
+        }
+    };
+
+    // ==================== MOUSE LOCK (desktop) ====================
+    const MouseLock = {
+        get locked() { return document.pointerLockElement === document.getElementById('three-canvas'); },
+        toggle() {
+            const c = document.getElementById('three-canvas');
+            if (this.locked) document.exitPointerLock();
+            else if (c.requestPointerLock && gameStarted) { const r = c.requestPointerLock(); if (r && r.catch) r.catch(() => {}); }
+        },
+        onChange() {
+            const on = this.locked;
+            document.getElementById('btn-mouselock').classList.toggle('locked', on);
+            document.getElementById('mouselock-label').textContent = on ? 'মাউস আনলক' : 'মাউস লক';
+            showToast(on ? '🖱️ মাউস লক চালু — মাউস নাড়ালেই ক্যামেরা ঘুরবে, ক্লিক = আঘাত। ছাড়তে L বা Esc' : '🖱️ মাউস আনলক', 'text-cyan-300');
+        }
+    };
+
+    // ==================== MOBILE JOYSTICK ====================
+    function setupJoystick() {
+        const pad = document.getElementById('dpad');
+        if (!pad) return;
+        pad.classList.add('has-joystick');
+        const base = document.createElement('div'); base.className = 'joy-base';
+        const knob = document.createElement('div'); knob.className = 'joy-knob';
+        base.appendChild(knob); pad.appendChild(base);
+        let touchId = null;
+        const setDir = (x, y) => {   // x, y in -1..1 (game view axes)
+            touchState.left = x < -0.32; touchState.right = x > 0.32;
+            touchState.up = y < -0.3; touchState.down = y > 0.38;
+        };
+        const move = (cx, cy) => {
+            const r = base.getBoundingClientRect();
+            let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+            if (isRotatedView()) { const ox = dx; dx = dy; dy = -ox; }
+            const max = base.offsetWidth * 0.34, len = Math.hypot(dx, dy) || 1, k = Math.min(1, max / len);
+            dx *= k; dy *= k;
+            knob.style.transform = `translate(${dx}px, ${dy}px)`;
+            setDir(dx / max, dy / max);
+        };
+        const end = () => { touchId = null; knob.style.transform = ''; base.classList.remove('active'); setDir(0, 0); };
+        base.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; touchId = t.identifier; base.classList.add('active'); move(t.clientX, t.clientY); }, { passive: false });
+        base.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === touchId) move(t.clientX, t.clientY); }, { passive: false });
+        base.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === touchId) end(); });
+        base.addEventListener('touchcancel', end);
+        base.addEventListener('mousedown', e => {
+            base.classList.add('active'); move(e.clientX, e.clientY);
+            const mm = ev => move(ev.clientX, ev.clientY);
+            const mu = () => { end(); window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
+            window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
+        });
+    }
+
+    function setupGameplayExtras() {
+        setupJoystick();
+        document.getElementById('btn-help').addEventListener('click', () => ControlsHelp.toggle());
+        document.getElementById('btn-mouselock').addEventListener('click', () => MouseLock.toggle());
+        document.addEventListener('pointerlockchange', () => MouseLock.onChange());
+        window.addEventListener('keydown', e => {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (!gameStarted || document.querySelector('.studio-modal.open')) return;
+            if (e.code === 'KeyI') ControlsHelp.toggle();
+            if (e.code === 'KeyL') MouseLock.toggle();
+        });
+        window.addEventListener('resize', () => ControlsHelp.place());
+    }
+
     // ==================== LOADING SCREEN + BOOT ====================
     const LoadingScreen = {
         set(pct, msg) {
@@ -4668,6 +4871,7 @@
             initScene();
             setupEvents();
             setupArafExtras();
+            setupGameplayExtras();
             LoadingScreen.set(55, '📢 Araf\'s Tech বিলবোর্ড লাগানো হচ্ছে...');
             await AdSystem.init();
             LoadingScreen.set(72, '🎙️ ভয়েস লোড হচ্ছে...');
