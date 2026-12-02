@@ -1763,7 +1763,8 @@
         }
     }
 
-    function getGroundElevation(x, z) {
+    // curY = the object's current height. Someone far below a bridge deck is walking/driving UNDER it, not on it.
+    function getGroundElevation(x, z, curY) {
         if (inDisco) return 0;
         for (let i = 0; i < ramps.length; i++) {
             const r = ramps[i], ox = x - r.x, oz = z - r.z;
@@ -1773,9 +1774,11 @@
         for (let i = 0; i < bridges.length; i++) {
             const b = bridges[i];
             if (z >= b.zMin && z <= b.zMax && x >= b.xStart && x <= b.xEnd) {
-                if (x < b.xFlatStart) return ((x - b.xStart) / (b.xFlatStart - b.xStart)) * b.height;
-                if (x > b.xFlatEnd) return ((b.xEnd - x) / (b.xEnd - b.xFlatEnd)) * b.height;
-                return b.height;
+                let h = b.height;
+                if (x < b.xFlatStart) h = ((x - b.xStart) / (b.xFlatStart - b.xStart)) * b.height;
+                else if (x > b.xFlatEnd) h = ((b.xEnd - x) / (b.xEnd - b.xFlatEnd)) * b.height;
+                if (curY !== undefined && curY < h - 1.6) continue;   // under the deck → stay on the ground
+                return h;
             }
         }
         return 0;
@@ -2890,7 +2893,7 @@
             spawnParticle(v.x + Math.sin(v.rot) * 1.6, v.y + 1.4, v.z + Math.cos(v.rot) * 1.6, v.hp < v.maxHp * 0.15 ? 0xff6a00 : 0x3f3f46, 0.35, 3);
         }
         // ---- gravity: ramps and bridges launch the car, it falls back down ----
-        const ground = getGroundElevation(v.x, v.z);
+        const ground = getGroundElevation(v.x, v.z, v.y || 0);
         if (v.vy === undefined) { v.vy = 0; v.airT = 0; }
         if (v.y > ground + 0.08) {
             v.vy -= BALANCE.physics.gravity * dt;
@@ -2969,7 +2972,7 @@
         if (player.punchAnim > 0) { player.punchAnim -= dt; player.mesh.userData.rightArm.rotation.x = -1.6; }
 
         resolveBuildingCollision(player, 0.8);
-        player.y = getGroundElevation(player.x, player.z);
+        player.y = getGroundElevation(player.x, player.z, player.y || 0);
         // jump with gravity
         if (player.jumpH > 0 || player.jumpV > 0) {
             player.jumpV -= BALANCE.physics.gravity * dt;
@@ -3262,7 +3265,7 @@
                     triggerDialogue('busConductor', v);
                 }
             }
-            v.y = getGroundElevation(v.x, v.z);
+            v.y = getGroundElevation(v.x, v.z, v.y || 0);
             v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
         });
 
@@ -3270,7 +3273,7 @@
             if (p.state === 'down') {
                 p.downTimer -= dt; p.x += p.vx * dt; p.z += p.vz * dt;
                 p.vx *= 0.9; p.vz *= 0.9; p.mesh.rotation.x = Math.PI / 2;
-                p.mesh.position.set(p.x, getGroundElevation(p.x, p.z) + 0.35, p.z);
+                p.mesh.position.set(p.x, getGroundElevation(p.x, p.z, p.mesh.position.y - 0.35) + 0.35, p.z);
                 if (p.downTimer <= 0) { p.state = 'walk'; p.mesh.rotation.x = 0; }
                 return;
             }
@@ -3279,7 +3282,7 @@
             const spd = isPanic ? 8.2 : 3.2;
             p.x += Math.sin(p.rot) * spd * dt; p.z += Math.cos(p.rot) * spd * dt;
             if (resolveBuildingCollision(p, 0.7)) p.rot += Math.PI * 0.7;
-            p.mesh.position.set(p.x, getGroundElevation(p.x, p.z) + 0.35, p.z);
+            p.mesh.position.set(p.x, getGroundElevation(p.x, p.z, p.mesh.position.y - 0.35) + 0.35, p.z);
             p.mesh.rotation.y = p.rot;
 
             const sw = Math.sin(elapsed * (isPanic ? 15 : 7) + (p.walkPhase || 0)) * (isPanic ? 0.85 : 0.45);
