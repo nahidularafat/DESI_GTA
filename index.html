@@ -2419,7 +2419,7 @@
         const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.07, 16), new THREE.MeshPhongMaterial({ color: 0x3f2a1d, shininess: 50 }));
         belt.scale.set(1.08, 1, 0.72); belt.position.y = Y(0.86, 0.2); g.add(belt);
         [-1, 1].forEach(side => {
-            const sh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), shirtMat);
+            const sh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), shirtMat);
             sh.position.set(side * (isFemale ? 0.31 : 0.37), Y(1.6, 0.9), 0); sh.scale.set(1, 0.9, 0.9); g.add(sh);
         });
         if (isFemale) {
@@ -2512,6 +2512,10 @@
 
         g.userData = { leftArm: la, rightArm: ra, leftLeg: ll, rightLeg: rl, pistol, launcher };
         g.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) { o.castShadow = true; o.receiveShadow = true; } });
+        // same height as the original characters (2.22): shrink the body inside, outer scale stays free for bosses/riders
+        const inner = new THREE.Group(); inner.scale.setScalar(0.96);
+        [...g.children].forEach(c => inner.add(c));
+        g.add(inner);
         return g;
     }
 
@@ -2590,7 +2594,7 @@
             glow.rotation.x = -Math.PI / 2;
         }
         const seatY = sup ? 0.35 : 0.5, seatZ = cabZ + (sup ? 0.05 : 0.15);
-        return { bw, bl, roofTop, seats: { driver: [-bw * 0.2, seatY, seatZ], passenger: [bw * 0.2, seatY, seatZ] }, riderScale: sup ? 0.88 : 0.95 };
+        return { bw, bl, roofTop, seats: { driver: [-bw * 0.2, seatY, seatZ], passenger: [bw * 0.2, seatY, seatZ] }, riderScale: sup ? 0.8 : 0.86 };
     }
 
     function createVehicleObj(x, z, rot, type = 'car', color = 0xff006e, isPolice = false) {
@@ -3276,6 +3280,41 @@
     // The low parts of the bridge ramps are solid for anyone on the ground below them.
     // Under the high deck there is head-room, so you can still pass beneath the middle of the bridge.
     const BRIDGE_HEADROOM = 3.2;
+    // Push overlapping vehicles apart (police / traffic / parked). Each car = two circles (front + back),
+    // which follows its long shape, so cars parked at an angle no longer poke into each other.
+    function vehicleCircles(v) {
+        const half = v.type === 'bus' ? 2.8 : (v.type === 'rickshaw' || v.type === 'auto' || v.type === 'cng') ? 0.9 : 1.25;
+        const r = v.type === 'bus' ? 1.6 : (v.type === 'rickshaw' || v.type === 'auto' || v.type === 'cng') ? 1.0 : 1.25;
+        const fx = Math.sin(v.rot), fz = Math.cos(v.rot);
+        return [[v.x + fx * half, v.z + fz * half, r], [v.x - fx * half, v.z - fz * half, r]];
+    }
+    function separateVehicles() {
+        for (let pass = 0; pass < 4; pass++) {
+            for (let i = 0; i < vehicles.length; i++) {
+                const a = vehicles[i];
+                for (let j = i + 1; j < vehicles.length; j++) {
+                    const b = vehicles[j];
+                    if (Math.abs(b.x - a.x) > 8 || Math.abs(b.z - a.z) > 8) continue;
+                    const aFixed = a === player.vehicle, bFixed = b === player.vehicle;
+                    if (aFixed && bFixed) continue;
+                    const ka = aFixed ? 0 : bFixed ? 1 : 0.5, kb = 1 - ka;
+                    const ca = vehicleCircles(a), cb = vehicleCircles(b);
+                    let px = 0, pz = 0;
+                    ca.forEach(([ax, az, ar]) => cb.forEach(([bx, bz, br]) => {
+                        const dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz), need = ar + br;
+                        if (d >= need) return;
+                        const nx = d > 0.01 ? dx / d : 1, nz = d > 0.01 ? dz / d : 0;
+                        px += nx * (need - d); pz += nz * (need - d);
+                    }));
+                    if (!px && !pz) continue;
+                    a.x -= px * ka * 0.5; a.z -= pz * ka * 0.5;
+                    b.x += px * kb * 0.5; b.z += pz * kb * 0.5;
+                }
+            }
+        }
+        vehicles.forEach(v => { if (v !== player.vehicle) v.mesh.position.set(v.x, v.y, v.z); });
+    }
+
     function blockUnderBridge(e, r) {
         const curY = e.y || 0;
         let hit = false;
@@ -3809,6 +3848,7 @@
             v.y = getGroundElevation(v.x, v.z, v.y || 0);
             v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
         });
+        separateVehicles();
 
         pedestrians.forEach(p => {
             if (p.state === 'down') {
