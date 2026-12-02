@@ -1086,14 +1086,16 @@
         subtitleTimer = setTimeout(() => bar.classList.add('hidden'), Math.max(4200, text.length * 85));
         if (worldTarget) spawnComicBubble(worldTarget, text);
         VoiceBank.register(speaker, text, 'live');
-        VoiceBank.say(text, true, false, speaker);   // every dialogue is voiced
+        // every dialogue is voiced; random street chatter never cuts off a line that is still being said
+        if (speak === 'ambient' && VoiceBank.isBusy()) return;
+        VoiceBank.say(text, true, false, speaker);
     }
 
     function triggerDialogue(cat, worldTarget = null) {
         const pool = DIALOGUES[cat];
         if (!pool) return;
         const item = pool[Math.floor(Math.random() * pool.length)];
-        showSubtitle(item.s, item.t, worldTarget, true);
+        showSubtitle(item.s, item.t, worldTarget, 'ambient');
     }
 
     function spawnComicBubble(targetObj, text) {
@@ -4502,7 +4504,7 @@
             const extras = connectVoiceEffect(ctx, fx, src, out);
             src.onended = () => setTimeout(() => extras.forEach(o => { try { o.stop(); } catch (e) {} }), 3000);
             src.start();
-            this.current = { src, extras };
+            this.current = { src, extras, endsAt: performance.now() + buf.duration / src.playbackRate.value * 1000 };
         },
         // Fallback for folder voices when the game is opened as a file (no fetch): pitch-only effect.
         playElement(url, fx) {
@@ -4527,8 +4529,8 @@
         },
         banglaVoices() {
             const all = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('bn'));
-            const isF = v => /nabanita|tanishaa|female|woman/i.test(v.name);
-            const isM = v => /pradeep|bashkar|male|man\b/i.test(v.name) && !isF(v);
+            const isF = v => /nabanita|tanishaa|female|woman|নবনীতা|তানিশা/i.test(v.name);
+            const isM = v => /pradeep|bashkar|male|man\b|প্রদ্বীপ|প্রদীপ|ভাস্কর/i.test(v.name) && !isF(v);
             const rank = v => (/natural|online|neural/i.test(v.name) ? 0 : 1) + (v.lang === 'bn-BD' ? 0 : 0.5);
             all.sort((a, b) => rank(a) - rank(b));
             return { any: all[0], female: all.find(isF) || all[0], male: all.find(isM) || all.find(v => !isF(v)) || all[0] };
@@ -4551,8 +4553,17 @@
                 const t = (VOICE_EFFECTS[fx] || VOICE_EFFECTS.none).tts;
                 u.rate = fx === 'none' ? pr.rate : t.rate;
                 u.pitch = fx === 'none' ? pr.pitch : t.pitch;
-                window.speechSynthesis.speak(u);
+                // Chrome/Edge drop an utterance spoken right after cancel() and can get stuck paused: resume + short delay
+                const token = this.token;
+                setTimeout(() => {
+                    if (token !== this.token) return;
+                    try { window.speechSynthesis.resume(); window.speechSynthesis.speak(u); } catch (e) {}
+                }, 80);
             } catch (e) {}
+        },
+        isBusy() {
+            if (this.current && this.current.src && this.current.endsAt > performance.now()) return true;
+            try { return !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); } catch (e) { return false; }
         },
         async say(text, allowTTS = true, force = false, speaker = '') {
             if (SoundFX.muted && !force) return;
