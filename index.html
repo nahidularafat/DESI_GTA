@@ -708,6 +708,10 @@
                     <span>🏎️ নিয়ন স্পোর্টস কার স্পন</span>
                     <span class="text-pink-300 font-bold">৳৮,০০০</span>
                 </button>
+                <button data-buy="supercar" class="shop-item w-full flex justify-between items-center p-3 rounded-xl bg-white/10 hover:bg-yellow-600/30 border border-yellow-400/40 transition cursor-pointer">
+                    <span>🏎️ সুপারকার "চিতা" (সবচেয়ে দ্রুত)</span>
+                    <span class="text-yellow-300 font-bold">৳২০,০০০</span>
+                </button>
                 <button id="buy-pataka-btn" data-buy="pataka" class="shop-item w-full flex justify-between items-center p-3 rounded-xl bg-white/10 hover:bg-amber-600/30 border border-amber-400/40 transition cursor-pointer">
                     <span>🚀 দেশি পটকা লঞ্চার আনলক</span>
                     <span class="text-amber-300 font-bold">৳১২,০০০</span>
@@ -903,7 +907,7 @@
         police: { ramHitFoot: 10, ramHitCar: 6, ramEverySec: 1.0, stuckCheckSec: 2.5, stuckMinMove: 4, rerouteCooldownSec: 6 },
         // Player's car: crash damage = (speed - wallSafeSpeed) × wallDmgPerSpeed; car explodes at 0 HP
         car: { wallSafeSpeed: 12, wallDmgPerSpeed: 1.1, trafficBase: 8, trafficPerSpeed: 0.4, policeRamPerSec: 9, blastPlayerDmg: 25, hitCooldownMs: 500 },
-        prices: { heal: 1000, car: 8000, pataka: 12000 }
+        prices: { heal: 1000, car: 8000, pataka: 12000, supercar: 20000 }
     };
     const bribeCost = () => Math.round(BALANCE.bribePerStar * Math.max(1, player.wanted) * (getDiff().bribeMult || 1) / 100) * 100;
     const fmtTaka = n => toBn(Math.round(n).toLocaleString('en-US'));
@@ -2511,12 +2515,92 @@
         return g;
     }
 
+
+    // ==================== DETAILED CAR BODIES (car / sports / police / supercar) ====================
+    // Returns seat positions so the driver and a passenger sit side by side and can be seen through the glass.
+    function buildDetailedCar(g, type, color, isPolice) {
+        const sup = type === 'supercar', sport = type === 'sports';
+        const bw = sup ? 2.5 : 2.3, bl = sup ? 4.9 : (isPolice ? 4.8 : 4.6);
+        const baseY = sup ? 0.5 : 0.55, chH = sup ? 0.5 : 0.6;
+        const paint = new THREE.MeshPhongMaterial({ color: isPolice ? 0x1e3a8a : color, shininess: 140, specular: 0x9999aa });
+        const dark = new THREE.MeshPhongMaterial({ color: 0x111827, shininess: 40 });
+        const chrome = new THREE.MeshPhongMaterial({ color: 0xd1d5db, shininess: 200, specular: 0xffffff });
+        const glass = new THREE.MeshPhongMaterial({ color: 0x1e293b, transparent: true, opacity: 0.22, shininess: 200, specular: 0xbfdbfe, depthWrite: false });
+        const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+
+        // chassis + shoulder line
+        add(new THREE.BoxGeometry(bw, chH, bl), paint, 0, baseY + chH / 2, 0);
+        const shoulder = add(new THREE.BoxGeometry(bw * 0.97, 0.22, bl * 0.96), paint, 0, baseY + chH + 0.11, 0);
+        // cabin with sloped windscreen and rear window (top vertices pulled together)
+        const cabH = sup ? 0.55 : 0.78, cabL = bl * (sup ? 0.42 : 0.5), cabZ = sup ? -0.35 : -0.15;
+        const cabGeo = new THREE.BoxGeometry(bw * 0.86, cabH, cabL);
+        const pos = cabGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0) { pos.setZ(i, pos.getZ(i) * (sup ? 0.45 : 0.62)); pos.setX(i, pos.getX(i) * 0.93); }
+        cabGeo.computeVertexNormals();
+        const cabY = baseY + chH + 0.22 + cabH / 2;
+        add(cabGeo, glass, 0, cabY, cabZ);
+        const roofTop = cabY + cabH / 2;
+        // thin painted roof rails + glass sunroof (the chase camera looks down: riders stay visible)
+        [-1, 1].forEach(sd => add(new THREE.BoxGeometry(0.12, 0.07, cabL * (sup ? 0.45 : 0.62)), paint, sd * bw * 0.36, roofTop + 0.03, cabZ));
+        // bumpers, grille, plate
+        [1, -1].forEach(sd => add(new THREE.BoxGeometry(bw * 1.02, 0.26, 0.24), dark, 0, baseY + 0.14, sd * (bl / 2 + 0.06)));
+        add(new THREE.BoxGeometry(bw * 0.46, 0.2, 0.06), dark, 0, baseY + 0.42, bl / 2 + 0.01);
+        [1, -1].forEach(sd => add(new THREE.BoxGeometry(0.62, 0.16, 0.03), new THREE.MeshBasicMaterial({ color: 0xf8fafc }), 0, baseY + 0.16, sd * (bl / 2 + 0.19)));
+        // lights
+        const hl = new THREE.MeshBasicMaterial({ color: 0xfff7c2 }), tl = new THREE.MeshBasicMaterial({ color: 0xff1133 });
+        [-1, 1].forEach(sd => {
+            add(new THREE.BoxGeometry(sup ? 0.55 : 0.42, 0.14, 0.06), hl, sd * bw * 0.33, baseY + chH * 0.75, bl / 2 + 0.02);
+            add(new THREE.BoxGeometry(sport || sup ? 0.7 : 0.42, 0.14, 0.06), tl, sd * bw * 0.3, baseY + chH * 0.75, -bl / 2 - 0.02);
+            const mirror = add(new THREE.BoxGeometry(0.18, 0.13, 0.22), paint, sd * (bw * 0.47 + 0.1), cabY - cabH * 0.15, cabZ + cabL * 0.32);
+            mirror.rotation.y = sd * 0.2;
+        });
+        // door lines + handles
+        [-1, 1].forEach(sd => {
+            add(new THREE.BoxGeometry(0.02, chH * 0.8, 0.03), dark, sd * (bw / 2 + 0.005), baseY + chH / 2 + 0.05, cabZ + 0.05);
+            add(new THREE.BoxGeometry(0.04, 0.05, 0.22), chrome, sd * (bw / 2 + 0.02), baseY + chH * 0.8, cabZ + 0.45);
+        });
+        // wheels: tyre + chrome rim + hub
+        const wr = sup ? 0.47 : 0.42, ww = sup ? 0.42 : 0.32;
+        const tyre = new THREE.CylinderGeometry(wr, wr, ww, 18), rim = new THREE.CylinderGeometry(wr * 0.62, wr * 0.62, ww + 0.02, 12), hub = new THREE.CylinderGeometry(wr * 0.18, wr * 0.18, ww + 0.05, 8);
+        const tyreMat = new THREE.MeshPhongMaterial({ color: 0x0b0b0b, shininess: 10 });
+        const rimMat = sup ? new THREE.MeshPhongMaterial({ color: 0xfacc15, shininess: 200, specular: 0xffffff }) : chrome;
+        [[-1, 0.31], [1, 0.31], [-1, -0.31], [1, -0.31]].forEach(([sx, zf]) => {
+            [[tyre, tyreMat], [rim, rimMat], [hub, dark]].forEach(([geo, mat]) => {
+                const w = add(geo, mat, sx * (bw / 2 - ww * 0.35), wr, zf * bl);
+                w.rotation.z = Math.PI / 2;
+            });
+        });
+        // style extras
+        if (sport) {
+            [-0.28, 0.28].forEach(x => add(new THREE.BoxGeometry(0.16, 0.02, bl * 0.98), new THREE.MeshBasicMaterial({ color: 0xffffff }), x, baseY + chH + 0.23, 0));
+            const wing = add(new THREE.BoxGeometry(bw * 0.9, 0.06, 0.4), dark, 0, baseY + chH + 0.5, -bl / 2 + 0.25);
+            [-0.7, 0.7].forEach(x => add(new THREE.BoxGeometry(0.08, 0.3, 0.12), dark, x, baseY + chH + 0.33, -bl / 2 + 0.25));
+        }
+        if (isPolice) {
+            [-1, 1].forEach(sd => add(new THREE.BoxGeometry(0.03, 0.22, bl * 0.9), new THREE.MeshBasicMaterial({ color: 0xffffff }), sd * (bw / 2 + 0.01), baseY + chH * 0.55, 0));
+            add(new THREE.BoxGeometry(1.3, 0.12, 0.4), dark, 0, roofTop + 0.12, cabZ);
+        }
+        if (sup) {
+            // big rear wing, side intakes, exhausts, neon underglow
+            add(new THREE.BoxGeometry(bw * 1.02, 0.08, 0.55), dark, 0, baseY + chH + 0.75, -bl / 2 + 0.3);
+            [-0.8, 0.8].forEach(x => add(new THREE.BoxGeometry(0.08, 0.55, 0.16), dark, x, baseY + chH + 0.45, -bl / 2 + 0.3));
+            [-1, 1].forEach(sd => add(new THREE.BoxGeometry(0.05, 0.3, 0.9), dark, sd * (bw / 2 + 0.01), baseY + chH * 0.55, -0.6));
+            [-0.4, 0.4].forEach(x => { const ex = add(new THREE.CylinderGeometry(0.09, 0.09, 0.25, 10), chrome, x, baseY + 0.12, -bl / 2 - 0.1); ex.rotation.x = Math.PI / 2; });
+            const glow = add(new THREE.PlaneGeometry(bw * 1.15, bl * 1.05), new THREE.MeshBasicMaterial({ color: 0x00f5d4, transparent: true, opacity: 0.55, depthWrite: false }), 0, 0.06, 0);
+            glow.rotation.x = -Math.PI / 2;
+        }
+        const seatY = sup ? 0.35 : 0.5, seatZ = cabZ + (sup ? 0.05 : 0.15);
+        return { bw, bl, roofTop, seats: { driver: [-bw * 0.2, seatY, seatZ], passenger: [bw * 0.2, seatY, seatZ] }, riderScale: sup ? 0.88 : 0.95 };
+    }
+
     function createVehicleObj(x, z, rot, type = 'car', color = 0xff006e, isPolice = false) {
         const g = new THREE.Group();
         const isBus = type === 'bus';
         const isCng = type === 'cng';
         const isAuto = type === 'auto';
         const isRickshaw = type === 'rickshaw';
+        const detailed = !isBus && !isCng && !isAuto && !isRickshaw;   // car, sports, police, supercar
+        let carInfo = null;
 
         const bw = isBus ? 2.9 : (isRickshaw ? 1.55 : (isAuto ? 1.85 : (isCng ? 1.8 : 2.3)));
         const bh = isBus ? 2.45 : (isRickshaw ? 1.25 : (isAuto ? 1.65 : (isCng ? 1.5 : 1.0)));
@@ -2542,6 +2626,8 @@
             });
             const glass = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.72, 0.1), new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 }));
             glass.position.set(0, 1.65, 1.32); g.add(glass);
+        } else if (detailed) {
+            carInfo = buildDetailedCar(g, type, color, isPolice);
         } else {
             const body = new THREE.Mesh(
                 new THREE.BoxGeometry(bw, bh, bl),
@@ -2568,7 +2654,7 @@
 
         const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
         const tlMat = new THREE.MeshBasicMaterial({ color: 0xff0033 });
-        [-bw * 0.34, bw * 0.34].forEach(lx => {
+        if (!detailed) [-bw * 0.34, bw * 0.34].forEach(lx => {
             const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.1), hlMat);
             hl.position.set(lx, 0.92, bl / 2 + 0.04); g.add(hl);
             const tl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.1), tlMat);
@@ -2576,7 +2662,13 @@
         });
 
         const driverMesh = createHumanMesh(isPolice ? 0x1e40af : (isRickshaw ? 0x06b6d4 : 0xffbe0b), 0x111827, 0xf4c29f, true);
-        driverMesh.position.set(0, isRickshaw ? 0.55 : 0.65, isRickshaw ? 0.55 : (isBus ? 2.4 : 0.15));
+        // seats: driver + one passenger (used to show who is riding)
+        const seats = carInfo ? carInfo.seats : {
+            driver: [0, isRickshaw ? 0.55 : 0.65, isRickshaw ? 0.55 : (isBus ? 2.4 : 0.15)],
+            passenger: isRickshaw ? [0, 0.85, -0.55] : isBus ? [0.75, 0.65, 1.2] : [0, 0.65, -0.95]
+        };
+        const riderScale = carInfo ? carInfo.riderScale : 1;
+        driverMesh.position.set(...seats.driver); driverMesh.scale.setScalar(riderScale);
         g.add(driverMesh);
 
         const wGeo = new THREE.CylinderGeometry(isRickshaw ? 0.46 : 0.42, isRickshaw ? 0.46 : 0.42, isRickshaw ? 0.14 : 0.35, 12);
@@ -2584,7 +2676,7 @@
         const wheelCoords = (isRickshaw || isAuto || isCng)
             ? [[0, bl * 0.36], [-bw / 2, -bl * 0.30], [bw / 2, -bl * 0.30]]
             : [[-bw / 2, bl * 0.32], [bw / 2, bl * 0.32], [-bw / 2, -bl * 0.32], [bw / 2, -bl * 0.32]];
-        wheelCoords.forEach(([wx, wz]) => {
+        if (!detailed) wheelCoords.forEach(([wx, wz]) => {
             const w = new THREE.Mesh(wGeo, wMat);
             w.rotation.z = Math.PI / 2; w.position.set(wx, 0.42, wz); g.add(w);
         });
@@ -2592,9 +2684,9 @@
         let lightRed = null, lightBlue = null;
         if (isPolice) {
             lightRed = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.25, 0.35), new THREE.MeshBasicMaterial({ color: 0xff0033 }));
-            lightRed.position.set(-0.45, bh + 1.15, 0);
+            lightRed.position.set(-0.45, carInfo ? carInfo.roofTop + 0.3 : bh + 1.15, carInfo ? -0.15 : 0);
             lightBlue = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.25, 0.35), new THREE.MeshBasicMaterial({ color: 0x00ccff }));
-            lightBlue.position.set(0.45, bh + 1.15, 0);
+            lightBlue.position.set(0.45, carInfo ? carInfo.roofTop + 0.3 : bh + 1.15, carInfo ? -0.15 : 0);
             g.add(lightRed, lightBlue);
         }
 
@@ -2604,6 +2696,7 @@
 
         const labels = {
             sports: 'নিয়ন স্পোর্টস কার',
+            supercar: 'সুপারকার "চিতা"',
             rickshaw: 'দেশি রিকশা',
             auto: 'ব্যাটারি অটো',
             cng: 'দেশি সিএনজি',
@@ -2613,10 +2706,10 @@
         };
         g.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) { o.castShadow = true; o.receiveShadow = true; } });
         return {
-            mesh: g, driverMesh, lightRed, lightBlue, type,
+            mesh: g, driverMesh, lightRed, lightBlue, type, seats, riderScale,
             x, y: 0, z, rot, speed: 0, hp: isBus ? 220 : 120, maxHp: isBus ? 220 : 120, lastHitAt: 0,
-            maxSpeed: type === 'sports' ? 48 : (isRickshaw ? 21 : (isAuto ? 26 : (isBus ? 27 : (isCng ? 31 : 39)))),
-            aiSpeed: isRickshaw ? 8.5 : (isAuto ? 11.5 : (isBus ? 12 : (isCng ? 14 : 16.5))),
+            maxSpeed: type === 'supercar' ? 58 : type === 'sports' ? 48 : (isRickshaw ? 21 : (isAuto ? 26 : (isBus ? 27 : (isCng ? 31 : 39)))),
+            aiSpeed: type === 'supercar' ? 19 : isRickshaw ? 8.5 : (isAuto ? 11.5 : (isBus ? 12 : (isCng ? 14 : 16.5))),
             isPolice, isFakeCop: false, stallTimer: 0, hasAIDriver: true, turnCooldown: 0,
             label: labels[type] || 'প্রাইভেট কার'
         };
@@ -2646,6 +2739,10 @@
         const heroCar = createVehicleObj(-30, 14, Math.PI, 'sports', 0xff006e, false);
         heroCar.hasAIDriver = false;
         vehicles.push(heroCar);
+        // a parked supercar right next to the start
+        const parkedSuper = createVehicleObj(-36.5, 6, Math.PI, 'supercar', 0xfacc15, false);
+        parkedSuper.hasAIDriver = false; parkedSuper.driverMesh.visible = false;
+        vehicles.push(parkedSuper);
         player.vehicle = heroCar;
         player.inVehicle = true;
         player.x = -30; player.z = 14;
@@ -2656,7 +2753,7 @@
         cityMayuriNPC.visible = false;
         cityGroup.add(cityMayuriNPC);
 
-        const types = ['rickshaw', 'auto', 'bus', 'cng', 'car', 'rickshaw', 'auto', 'bus', 'car'];
+        const types = ['rickshaw', 'auto', 'bus', 'cng', 'car', 'rickshaw', 'auto', 'supercar', 'car', 'bus'];
         const colors = [0x10b981, 0x0284c7, 0x15803d, 0x22c55e, 0xef4444, 0xf59e0b, 0x8b5cf6, 0xdc2626, 0x3b82f6];
         for (let i = 0; i < CONFIG.trafficCount + 4; i++) {
             const roadIdx = i % (CONFIG.gridBlocks + 1);
@@ -3482,7 +3579,72 @@
         SoundFX.update(0, false, false, elapsed);
     }
 
+
+    // ==================== RIDERS: show everyone in the car ====================
+    const RIDER_STYLES = {
+        hero: [0x00f5d4, 0x1e1b4b, 0xf4c29f, { shades: true }],
+        mayuri: [0xff006e, 0x4c1d95, 0xf6d0b1, { female: true, hairColor: 0x27120b }],
+        mama: [0xf59e0b, 0x78350f, 0xe0ac69, { shades: true }]
+    };
+    function makeRider(kind, seated) {
+        const [sh, pa, sk, op] = RIDER_STYLES[kind];
+        const m = createHumanMesh(sh, pa, sk, seated, op);
+        m.userData.kind = kind;
+        return m;
+    }
+    function companionKind() { return player.escortingMayuri ? 'mayuri' : player.escortingMama ? 'mama' : null; }
+    let companionWalker = null;
+    function updateRiders(dt, elapsed) {
+        const want = companionKind();
+        for (let i = 0; i < vehicles.length; i++) {
+            const v = vehicles[i];
+            if (!v.seats) continue;
+            const mine = player.inVehicle && v === player.vehicle;
+            // the hero sits in the driver's seat of the car he drives
+            if (mine && !v.heroSeat) {
+                v.heroSeat = makeRider('hero', true);
+                v.heroSeat.position.set(...v.seats.driver); v.heroSeat.scale.setScalar(v.riderScale || 1);
+                v.mesh.add(v.heroSeat);
+            }
+            if (v.heroSeat) v.heroSeat.visible = mine;
+            if (mine && v.driverMesh) v.driverMesh.visible = false;
+            // passenger seat: Mayuri / Mama when you are escorting them
+            const pk = mine ? want : null;
+            if (v.passKind !== pk) {
+                if (v.passMesh) { v.mesh.remove(v.passMesh); v.passMesh = null; }
+                if (pk) {
+                    v.passMesh = makeRider(pk, true);
+                    v.passMesh.position.set(...v.seats.passenger); v.passMesh.scale.setScalar(v.riderScale || 1);
+                    v.mesh.add(v.passMesh);
+                }
+                v.passKind = pk;
+            }
+        }
+        // on foot: the companion walks behind you
+        const walk = want && !player.inVehicle && !inDisco && gameStarted;
+        if (walk && (!companionWalker || companionWalker.userData.kind !== want)) {
+            if (companionWalker) cityGroup.remove(companionWalker);
+            companionWalker = makeRider(want, false);
+            companionWalker.position.set(player.x - Math.sin(player.rot) * 2, 0.35, player.z - Math.cos(player.rot) * 2);
+            cityGroup.add(companionWalker);
+        }
+        if (companionWalker) {
+            companionWalker.visible = !!walk;
+            if (walk) {
+                const tx = player.x - Math.sin(player.rot) * 2.2 + Math.cos(player.rot) * 0.9;
+                const tz = player.z - Math.cos(player.rot) * 2.2 - Math.sin(player.rot) * 0.9;
+                const cw = companionWalker.position, dx = tx - cw.x, dz = tz - cw.z, d = Math.hypot(dx, dz);
+                const moving = d > 0.3;
+                if (moving) { const k = Math.min(1, dt * 5); cw.x += dx * k; cw.z += dz * k; companionWalker.rotation.y = Math.atan2(dx, dz); }
+                cw.y = (player.y || 0) + 0.35;
+                const sw = moving ? Math.sin(elapsed * 10) * 0.6 : 0, ud = companionWalker.userData;
+                ud.leftLeg.rotation.x = sw; ud.rightLeg.rotation.x = -sw; ud.leftArm.rotation.x = -sw; ud.rightArm.rotation.x = sw;
+            }
+        }
+    }
+
     function updateCityWorld(dt, elapsed) {
+        updateRiders(dt, elapsed);
         waterMeshes.forEach(w => { w.material.emissiveIntensity = 0.75 + Math.sin(elapsed * 3) * 0.25; });
 
         if (cityMayuriNPC) {
@@ -4202,7 +4364,7 @@
     function handleShopBuy(type) {
         if (type === 'bribe' && player.wanted <= 0) { showToast('এখন তো পুলিশ পিছনে নেই মামা!', 'text-cyan-300'); return; }
         if (type === 'pataka' && player.patakaUnlocked) { showToast('পটকা লঞ্চার আগেই আনলক করা আছে!', 'text-amber-300'); return; }
-        const costs = { heal: BALANCE.prices.heal, bribe: bribeCost(), car: BALANCE.prices.car, pataka: BALANCE.prices.pataka };
+        const costs = { heal: BALANCE.prices.heal, bribe: bribeCost(), car: BALANCE.prices.car, pataka: BALANCE.prices.pataka, supercar: BALANCE.prices.supercar };
         if (player.cash < costs[type]) { showToast('টাকা কম আছে মামা! মিশন বা ডাকাতি করো!', 'text-rose-400'); return; }
         player.cash -= costs[type]; SoundFX.playChime();
         if (type === 'heal') {
@@ -4214,7 +4376,13 @@
         else if (type === 'car') {
             if (inDisco) exitDiscoClub();
             vehicles.push(createVehicleObj(player.x + 4, player.z + 4, player.rot, 'sports', 0x00f5d4, false));
-            showToast('নিয়ন স্পোর্টস কার হাজির!', 'text-pink-400');
+            showToast('নিয়ন স্পোর্টস কার হাজির!', 'text-pink-400');
+        } else if (type === 'supercar') {
+            if (inDisco) exitDiscoClub();
+            const sc = createVehicleObj(player.x + 4, player.z + 4, player.rot, 'supercar', 0xfacc15, false);
+            sc.hasAIDriver = false; sc.driverMesh.visible = false; enableShadows(sc.mesh);
+            vehicles.push(sc);
+            showToast('🏎️ সুপারকার "চিতা" হাজির! [F] চেপে উঠে পড়ো', 'text-yellow-300');
         } else if (type === 'pataka') {
             player.patakaUnlocked = true; setWeapon(4);
             document.getElementById('buy-pataka-btn').innerHTML = '<span>🚀 দেশি পটকা লঞ্চার (আনলকড)</span><span class="text-emerald-400 font-bold">✓</span>';
