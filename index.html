@@ -1646,6 +1646,7 @@
         }
         buildGardenPoolAndBridge();
         buildSkyline();
+        buildCityWall();
         AdSystem.createFeaturedScreen(cityGroup);
         AdSystem.createSpawnHoarding(cityGroup);
         buildStreetLightsAndTrees();
@@ -1695,7 +1696,8 @@
                 if (cheb - hd < SKYLINE_CLEAR) { const k = (SKYLINE_CLEAR + hd) / cheb; x *= k; z *= k; }
                 if (blocked(x, z)) continue;
                 const h = [40, 60, 80][ring] + rnd() * [60, 85, 95][ring];   // landmarks stay the tallest
-                const glass = rnd() < 0.25;
+                const glassRoll = rnd() < 0.25;
+                const glass = ring > 0 && glassRoll;   // the ring next to the city always has windows
                 const mat = glass ? glassMat : mats[Math.floor(rnd() * mats.length)];
                 const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
                 if (!glass) b.userData.uvRepeat = [Math.max(1, Math.round(w / 12)), Math.max(1, Math.round(h / 26))];
@@ -1843,6 +1845,105 @@
         addBlinker(group, x, (H + 21) * scale, z);
     }
 
+
+    // ==================== CITY WALL + LOCKED MYSTERY GATE ====================
+    const CITY_WALL = 158.8;
+    const MYSTERY_GATE = { x: -30, z: -CITY_WALL };   // end of the starting road, towards the Eiffel tower
+    function buildCityWall() {
+        const g = new THREE.Group(); g.name = 'cityWall';
+        const wallMat = new THREE.MeshLambertMaterial({ color: 0x4b4560 });
+        const capMat = new THREE.MeshLambertMaterial({ color: 0x6b6385 });
+        const neonMat = new THREE.MeshBasicMaterial({ color: 0xff2a85 });
+        const H = 2.2, T = 1.0, gateHalf = 9;
+        const L = CITY_WALL;
+        // one side = segments along x at z = ±L, or along z at x = ±L; leave a gap for the gate
+        const side = (fixed, isZ, gapAt) => {
+            const pieces = gapAt === null ? [[-L, L]] : [[-L, gapAt - gateHalf], [gapAt + gateHalf, L]];
+            pieces.forEach(([a, b]) => {
+                const len = b - a, mid = (a + b) / 2;
+                const geo = isZ ? [len + T, H, T] : [T, H, len + T];
+                const pos = isZ ? [mid, H / 2, fixed] : [fixed, H / 2, mid];
+                const w = new THREE.Mesh(new THREE.BoxGeometry(...geo), wallMat); w.position.set(...pos); g.add(w);
+                const cap = new THREE.Mesh(new THREE.BoxGeometry(geo[0] + 0.4, 0.3, geo[2] + 0.4), capMat); cap.position.set(pos[0], H + 0.15, pos[2]); g.add(cap);
+                const strip = new THREE.Mesh(new THREE.BoxGeometry(isZ ? len : T + 0.05, 0.18, isZ ? T + 0.05 : len), neonMat);
+                strip.position.set(pos[0], H * 0.62, pos[2]); g.add(strip);
+                for (let t = a; t <= b; t += 12) {     // posts with lamps
+                    const post = new THREE.Mesh(new THREE.BoxGeometry(1.5, H + 1.2, 1.5), capMat);
+                    post.position.set(isZ ? t : fixed, (H + 1.2) / 2, isZ ? fixed : t); g.add(post);
+                    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+                    lamp.position.set(isZ ? t : fixed, H + 1.5, isZ ? fixed : t); g.add(lamp);
+                }
+            });
+        };
+        side(-L, true, MYSTERY_GATE.x);   // north (gate)
+        side(L, true, null);              // south
+        side(-L, false, null);            // west
+        side(L, false, null);             // east
+        mergeStatic(g, new Set());
+        cityGroup.add(g);
+        buildMysteryGate();
+    }
+
+    function buildMysteryGate() {
+        const { x, z } = MYSTERY_GATE;
+        const gate = new THREE.Group(); gate.position.set(x, 0, z); gate.name = 'mysteryGate';
+        const stone = new THREE.MeshLambertMaterial({ color: 0x3f3a52 });
+        const iron = new THREE.MeshPhongMaterial({ color: 0x1f2937, shininess: 70, specular: 0x555555 });
+        const gold = new THREE.MeshPhongMaterial({ color: 0xd4a017, shininess: 120, specular: 0xffffff });
+        [-9.6, 9.6].forEach(px => {
+            const pil = new THREE.Mesh(new THREE.BoxGeometry(2.4, 11, 2.4), stone); pil.position.set(px, 5.5, 0); gate.add(pil);
+            const top = new THREE.Mesh(new THREE.ConeGeometry(1.9, 2.2, 4), stone); top.position.set(px, 12.1, 0); top.rotation.y = Math.PI / 4; gate.add(top);
+            const fire = new THREE.Mesh(new THREE.SphereGeometry(0.7, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff6a00 })); fire.position.set(px, 13.6, 0); gate.add(fire);
+        });
+        const arch = new THREE.Mesh(new THREE.BoxGeometry(21.6, 1.4, 2.2), stone); arch.position.set(0, 10.4, 0); gate.add(arch);
+        // two closed iron doors: vertical bars + cross bars
+        [-1, 1].forEach(sd => {
+            for (let i = 0; i < 9; i++) {
+                const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 9.4, 6), iron);
+                bar.position.set(sd * (0.45 + i * 0.95), 4.9, 0); gate.add(bar);
+                const spike = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.7, 6), gold);
+                spike.position.set(sd * (0.45 + i * 0.95), 9.9, 0); gate.add(spike);
+            }
+            [1.2, 4.9, 8.6].forEach(y => {
+                const cross = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.35, 0.35), iron);
+                cross.position.set(sd * 4.3, y, 0); gate.add(cross);
+            });
+        });
+        // chain + padlock in the middle
+        for (let i = 0; i < 7; i++) {
+            const link = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 6, 10), gold);
+            link.position.set(-1.6 + i * 0.53, 5.2 + Math.sin(i / 6 * Math.PI) * -0.6, 0.35); link.rotation.y = i % 2 ? Math.PI / 2 : 0; gate.add(link);
+        }
+        const lock = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 0.5), gold); lock.position.set(0, 4.2, 0.45); gate.add(lock);
+        const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.12, 8, 14, Math.PI), gold); shackle.position.set(0, 4.75, 0.45); gate.add(shackle);
+
+        // sign over the gate (both sides)
+        const c = newAdCanvas(), ctx = c.getContext('2d');
+        const gr = ctx.createLinearGradient(0, 0, AD_W, 0); gr.addColorStop(0, '#1e0533'); gr.addColorStop(1, '#3b0764');
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, AD_W, AD_H);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 10; ctx.strokeRect(6, 6, AD_W - 12, AD_H - 12);
+        adText(ctx, '🔒 রহস্যময় বন্ধ দরজা 🔒', AD_W / 2, 58, 960, 62, '#facc15', { weight: '900', glow: '#f59e0b' });
+        adText(ctx, 'এই দরজার পেছনে কী আছে? কেউ জানে না...', AD_W / 2, 132, 960, 44, '#ffffff');
+        adText(ctx, 'দরজা বন্ধের রহস্য জানতে সাথেই থাকুন — পরের পর্বে খুলবে! 🤫', AD_W / 2, 200, 980, 36, '#f0abfc');
+        const tex = new THREE.CanvasTexture(c);
+        [[0, 1.25, 0], [0, -1.25, Math.PI]].forEach(([sx, sz, ry]) => {
+            const sign = new THREE.Mesh(new THREE.PlaneGeometry(18, 4.5), new THREE.MeshBasicMaterial({ map: tex }));
+            sign.position.set(sx, 13.6, sz); sign.rotation.y = ry; gate.add(sign);
+        });
+        cityGroup.add(gate);
+    }
+
+    // Walking or driving up to the gate: the teaser line (at most every 25 s)
+    let lastGateTease = -1e9;
+    function updateMysteryGate() {
+        if (!gameStarted || inDisco || isPaused) return;
+        if (Math.hypot(player.x - MYSTERY_GATE.x, player.z - MYSTERY_GATE.z) > 16) return;
+        if (performance.now() - lastGateTease < 25000) return;
+        lastGateTease = performance.now();
+        showSubtitle('ডিপজল মামা', 'ভাতিজা, এই দরজা এখন খুলিস না! এর পেছনে বড় রহস্য আছে... জানতে সাথেই থাক—পরের পর্বে খুলবো!', null, true);
+        showToast('🔒 রহস্যময় দরজা — পরের পর্বে খুলবে!', 'text-yellow-300');
+    }
+
     // ==================== CENTRAL GARDEN, SWIMMING POOL & HATIRJHEEL BRIDGE ====================
     function buildGardenPoolAndBridge() {
         const lawn = new THREE.Mesh(new THREE.BoxGeometry(44, 0.36, 44), new THREE.MeshLambertMaterial({ color: 0x22c55e }));
@@ -1963,7 +2064,7 @@
     function cityEdgeToast() {
         if (performance.now() - lastEdgeToast < 6000) return;
         lastEdgeToast = performance.now();
-        showToast('🚧 শহরের সীমানা — দূরের টাওয়ারগুলো শুধু দেখা যায়, যাওয়া যায় না!', 'text-amber-300');
+        showToast('🧱 শহরের সীমানা — দেয়ালের বাইরে যাওয়া যাবে না!', 'text-amber-300');
     }
 
     function getGroundElevation(x, z, curY) {
@@ -3832,6 +3933,7 @@
             ctx.beginPath(); ctx.moveTo(toX(r), toY(GRID_ORIGIN)); ctx.lineTo(toX(r), toY(-GRID_ORIGIN)); ctx.stroke();
         }
         shops.forEach(s => { ctx.fillStyle = '#ffd700'; ctx.fillRect(toX(s.x) - 3, toY(s.z) - 3, 6, 6); });
+        ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🔒', toX(MYSTERY_GATE.x), toY(MYSTERY_GATE.z + 4));
         ctx.fillStyle = 'rgba(34, 197, 94, 0.45)'; ctx.fillRect(toX(-22), toY(-22), 44 * sc, 44 * sc);
         ctx.fillStyle = 'rgba(6, 182, 212, 0.75)'; ctx.fillRect(toX(-18), toY(-16), 16 * sc, 12 * sc);
         ctx.fillStyle = '#ff006e'; ctx.fillRect(toX(-34), toY(27), 68 * sc, 6 * sc);
@@ -4099,6 +4201,7 @@
         }
         AdSystem.update(elapsed);
         updateSunShadow();
+        updateMysteryGate();
         for (let i = 0; i < skylineBlinkers.length; i++) { const b = skylineBlinkers[i]; b.m.visible = Math.sin(elapsed * 3 + b.phase) > 0.2; }
         ControlsHelp.update();
         updateDriveMode();
