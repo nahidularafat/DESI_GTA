@@ -1490,8 +1490,8 @@
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x3a184d, 0.0036);
-        camera = new THREE.PerspectiveCamera(62, viewW() / viewH(), 0.5, 650);
+        scene.fog = new THREE.FogExp2(0x3a184d, 0.0026);
+        camera = new THREE.PerspectiveCamera(62, viewW() / viewH(), 0.5, 900);
         clock = new THREE.Clock();
 
         cityGroup = new THREE.Group();
@@ -1528,6 +1528,8 @@
         applyWeather(0);
         updateMissionHUD();
         enableShadows(cityGroup);
+        const sky = cityGroup.getObjectByName('skyline');   // far scenery: no shadow cost
+        if (sky) sky.traverse(o => { o.castShadow = false; o.receiveShadow = false; });
         vehicles.forEach(v => enableShadows(v.mesh));
         pedestrians.forEach(pd => pd.mesh && enableShadows(pd.mesh));
         if (player.mesh) enableShadows(player.mesh);
@@ -1643,6 +1645,7 @@
             }
         }
         buildGardenPoolAndBridge();
+        buildSkyline();
         AdSystem.createFeaturedScreen(cityGroup);
         AdSystem.createSpawnHoarding(cityGroup);
         buildStreetLightsAndTrees();
@@ -1651,6 +1654,189 @@
         addStuntRamp(90, 0, 0, 1);
         addStuntRamp(-90, 60, 0, -1);
         addStuntRamp(30, 120, 0, 1);
+    }
+
+
+    // ==================== DISTANT SKYLINE (scenery only, unreachable) ====================
+    // Tall buildings, an Eiffel-style tower, a TV needle tower and a red-white mobile tower far beyond the city edge.
+    const skylineBlinkers = [];
+    function buildSkyline() {
+        const group = new THREE.Group(); group.name = 'skyline';
+        // outer ground so the city doesn't end in a void
+        const outer = new THREE.Mesh(new THREE.RingGeometry(250, 520, 48), new THREE.MeshLambertMaterial({ color: 0x1b1926, side: THREE.DoubleSide }));
+        outer.rotation.x = -Math.PI / 2; outer.position.y = -0.05; group.add(outer);
+
+        const winTex = [['#2a2440', '#ffd166'], ['#1e293b', '#7dd3fc'], ['#3b0d4d', '#ff6ec7'], ['#18222f', '#ffe9b8']].map(([b, n]) => {
+            const t = createBuildingTex(b, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+        });
+        const mats = winTex.map(t => new THREE.MeshLambertMaterial({ map: t, emissive: 0x15101f }));
+        const glassMat = new THREE.MeshPhongMaterial({ color: 0x1e3a5f, emissive: 0x0b1b33, shininess: 120, specular: 0x88aaff });
+        const neonCols = [0xff006e, 0x00f5d4, 0xffd166, 0xa855f7, 0x38bdf8];
+        const rnd = (() => { let x = 1234567; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();   // same skyline every load
+
+        // landmarks: [x, z]; nothing is built in the line of sight between the city and them
+        const LANDMARKS = [[-40, -285], [265, 90], [-255, 160], [215, -215]];
+        const blocked = (x, z) => LANDMARKS.some(([lx, lz]) => {
+            const la = Math.atan2(lz, lx), a2 = Math.atan2(z, x);
+            let d = Math.abs(a2 - la); if (d > Math.PI) d = 2 * Math.PI - d;
+            const lr = Math.hypot(lx, lz), r2 = Math.hypot(x, z);
+            return (d < 0.16 && r2 < lr + 20) || Math.hypot(x - lx, z - lz) < 42;
+        });
+        for (let ring = 0; ring < 3; ring++) {
+            const radius = 205 + ring * 85, count = 40 + ring * 12;
+            for (let i = 0; i < count; i++) {
+                const a = (i / count) * Math.PI * 2 + rnd() * 0.08;
+                const r = radius + (rnd() - 0.5) * 40;
+                const x = Math.cos(a) * r, z = Math.sin(a) * r;
+                if (blocked(x, z)) continue;
+                const w = 16 + rnd() * 18, d = 16 + rnd() * 18;
+                const h = [40, 60, 80][ring] + rnd() * [60, 85, 95][ring];   // landmarks stay the tallest
+                const glass = rnd() < 0.25;
+                const mat = glass ? glassMat : mats[Math.floor(rnd() * mats.length)];
+                const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                if (!glass) b.userData.uvRepeat = [Math.max(1, Math.round(w / 12)), Math.max(1, Math.round(h / 26))];
+                b.position.set(x, h / 2, z); b.rotation.y = rnd() * Math.PI; group.add(b);
+                if (rnd() < 0.45) {   // neon crown / setback
+                    const crown = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, 6 + rnd() * 10, d * 0.7), new THREE.MeshBasicMaterial({ color: neonCols[Math.floor(rnd() * neonCols.length)] }));
+                    crown.position.set(x, h + crown.geometry.parameters.height / 2, z); crown.rotation.y = b.rotation.y; group.add(crown);
+                }
+                if (h > 150) addBlinker(group, x, h + 3, z);
+            }
+        }
+
+        buildEiffelTower(group, ...LANDMARKS[0]);
+        buildTvTower(group, ...LANDMARKS[1]);
+        buildMobileTower(group, ...LANDMARKS[2]);
+        buildMobileTower(group, ...LANDMARKS[3], 0.85);
+        mergeStatic(group, new Set(skylineBlinkers.map(b => b.m)));   // hundreds of pieces → one draw call per material
+        cityGroup.add(group);
+    }
+
+    // Merge every static mesh of a group into one mesh per material (big speed-up on phones)
+    function mergeStatic(group, keep) {
+        group.updateMatrixWorld(true);
+        const buckets = new Map(), done = [];
+        group.traverse(o => {
+            if (!o.isMesh || keep.has(o)) return;
+            const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+            const rp = o.userData.uvRepeat;
+            if (rp && g.attributes.uv) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rp[0], uv.getY(i) * rp[1]); }
+            g.applyMatrix4(o.matrixWorld);
+            if (!buckets.has(o.material)) buckets.set(o.material, []);
+            buckets.get(o.material).push(g);
+            done.push(o);
+        });
+        done.forEach(o => { o.parent.remove(o); o.geometry.dispose(); });
+        buckets.forEach((geos, mat) => {
+            let n = 0; geos.forEach(g => { n += g.attributes.position.count; });
+            const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+            let off = 0;
+            geos.forEach(g => {
+                pos.set(g.attributes.position.array, off * 3);
+                if (g.attributes.normal) nor.set(g.attributes.normal.array, off * 3);
+                if (g.attributes.uv) uv.set(g.attributes.uv.array, off * 2);
+                off += g.attributes.position.count; g.dispose();
+            });
+            const mg = new THREE.BufferGeometry();
+            mg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            mg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+            mg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+            mg.computeBoundingSphere();
+            const m = new THREE.Mesh(mg, mat); m.matrixAutoUpdate = false; group.add(m);
+        });
+    }
+
+    function addBlinker(group, x, y, z) {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(1.4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2020, fog: false }));
+        m.position.set(x, y, z); group.add(m);
+        skylineBlinkers.push({ m, phase: skylineBlinkers.length * 0.37 });
+    }
+
+    // a beam between two points (used for lattice towers)
+    function beam(group, a, b, thick, mat) {
+        const dir = new THREE.Vector3().subVectors(b, a), len = dir.length();
+        const m = new THREE.Mesh(new THREE.BoxGeometry(thick, len, thick), mat);
+        m.position.copy(a).addScaledVector(dir, 0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        group.add(m);
+    }
+
+    function buildEiffelTower(group, x, z) {
+        const iron = new THREE.MeshLambertMaterial({ color: 0x8a6a3e, emissive: 0x2a1a08 });
+        const t = new THREE.Group(); t.position.set(x, 0, z);
+        const V = (px, py, pz) => new THREE.Vector3(px, py, pz);
+        // half-width of the tower at each level (curved Eiffel profile)
+        const levels = [[0, 34], [28, 21], [58, 12], [100, 6], [150, 3.2], [185, 1.6]];
+        for (let i = 0; i < levels.length - 1; i++) {
+            const [y0, w0] = levels[i], [y1, w1] = levels[i + 1];
+            [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], k, arr) => {
+                beam(t, V(sx * w0, y0, sz * w0), V(sx * w1, y1, sz * w1), i < 2 ? 3.2 : 2, iron);          // corner legs
+                const [nx, nz] = arr[(k + 1) % 4];
+                beam(t, V(sx * w0, y0, sz * w0), V(nx * w1, y1, nz * w1), 0.8, iron);                     // X-bracing
+                beam(t, V(nx * w0, y0, nz * w0), V(sx * w1, y1, sz * w1), 0.8, iron);
+                beam(t, V(sx * w1, y1, sz * w1), V(nx * w1, y1, nz * w1), 1.0, iron);                     // ring at each level
+            });
+        }
+        // the arch at the base and two viewing platforms
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(22, 1.6, 8, 24, Math.PI), iron);
+        arch.position.set(0, 4, 31); t.add(arch);
+        const arch2 = arch.clone(); arch2.rotation.y = Math.PI / 2; arch2.position.set(31, 4, 0); t.add(arch2);
+        const arch3 = arch.clone(); arch3.position.set(0, 4, -31); t.add(arch3);
+        const arch4 = arch2.clone(); arch4.position.set(-31, 4, 0); t.add(arch4);
+        [[28, 25], [58, 15], [150, 4.5]].forEach(([y, w]) => {
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(w * 2, 2.5, w * 2), iron);
+            deck.position.y = y; t.add(deck);
+            const glow = new THREE.Mesh(new THREE.BoxGeometry(w * 2 + 0.4, 0.6, w * 2 + 0.4), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+            glow.position.y = y + 1.5; t.add(glow);
+        });
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 1.4, 25, 8), iron);
+        spire.position.y = 197; t.add(spire);
+        group.add(t);
+        addBlinker(group, x, 211, z);
+    }
+
+    function buildTvTower(group, x, z) {
+        const concrete = new THREE.MeshPhongMaterial({ color: 0xd4d4d8, shininess: 30 });
+        const t = new THREE.Group(); t.position.set(x, 0, z);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 7, 170, 16), concrete); shaft.position.y = 85; t.add(shaft);
+        const pod = new THREE.Mesh(new THREE.SphereGeometry(13, 24, 16), new THREE.MeshPhongMaterial({ color: 0x7c3aed, emissive: 0x2e1065, shininess: 90 }));
+        pod.scale.set(1, 0.7, 1); pod.position.y = 150; t.add(pod);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(13.5, 1.1, 8, 32), new THREE.MeshBasicMaterial({ color: 0x00f5d4 }));
+        ring.rotation.x = Math.PI / 2; ring.position.y = 150; t.add(ring);
+        const pod2 = new THREE.Mesh(new THREE.SphereGeometry(6, 16, 12), concrete); pod2.position.y = 182; t.add(pod2);
+        const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.6, 50, 8), new THREE.MeshPhongMaterial({ color: 0xef4444 }));
+        antenna.position.y = 210; t.add(antenna);
+        group.add(t);
+        addBlinker(group, x, 236, z);
+    }
+
+    function buildMobileTower(group, x, z, scale = 1) {
+        const red = new THREE.MeshLambertMaterial({ color: 0xdc2626 }), white = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+        const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(scale);
+        const V = (px, py, pz) => new THREE.Vector3(px, py, pz);
+        const H = 150, seg = 10;
+        for (let i = 0; i < seg; i++) {
+            const y0 = (i / seg) * H, y1 = ((i + 1) / seg) * H;
+            const w0 = 9 - (i / seg) * 6, w1 = 9 - ((i + 1) / seg) * 6;
+            const mat = i % 2 ? white : red;
+            [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], k, arr) => {
+                const [nx, nz] = arr[(k + 1) % 4];
+                beam(t, V(sx * w0, y0, sz * w0), V(sx * w1, y1, sz * w1), 1.4, mat);
+                beam(t, V(sx * w0, y0, sz * w0), V(nx * w1, y1, nz * w1), 0.5, mat);
+                beam(t, V(sx * w1, y1, sz * w1), V(nx * w1, y1, nz * w1), 0.6, mat);
+            });
+        }
+        // antenna panels and dishes near the top
+        for (let k = 0; k < 4; k++) {
+            const a = k * Math.PI / 2;
+            const panel = new THREE.Mesh(new THREE.BoxGeometry(1.6, 9, 0.8), white);
+            panel.position.set(Math.sin(a) * 4.5, H - 12, Math.cos(a) * 4.5); panel.rotation.y = a; t.add(panel);
+            const dish = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.8, 16), white);
+            dish.rotation.x = Math.PI / 2; dish.rotation.z = a; dish.position.set(Math.sin(a + 0.8) * 5, H - 30, Math.cos(a + 0.8) * 5); t.add(dish);
+        }
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.6, 20, 6), red); mast.position.y = H + 10; t.add(mast);
+        group.add(t);
+        addBlinker(group, x, (H + 21) * scale, z);
     }
 
     // ==================== CENTRAL GARDEN, SWIMMING POOL & HATIRJHEEL BRIDGE ====================
@@ -1764,6 +1950,18 @@
     }
 
     // curY = the object's current height. Someone far below a bridge deck is walking/driving UNDER it, not on it.
+    const CITY_LIMIT = CONFIG.worldHalf - 0.3;   // just inside the existing 155 edge
+    function clampToCity(o) {
+        const cx = Math.max(-CITY_LIMIT, Math.min(CITY_LIMIT, o.x)), cz = Math.max(-CITY_LIMIT, Math.min(CITY_LIMIT, o.z));
+        const hit = cx !== o.x || cz !== o.z; o.x = cx; o.z = cz; return hit;
+    }
+    let lastEdgeToast = 0;
+    function cityEdgeToast() {
+        if (performance.now() - lastEdgeToast < 6000) return;
+        lastEdgeToast = performance.now();
+        showToast('🚧 শহরের সীমানা — দূরের টাওয়ারগুলো শুধু দেখা যায়, যাওয়া যায় না!', 'text-amber-300');
+    }
+
     function getGroundElevation(x, z, curY) {
         if (inDisco) return 0;
         for (let i = 0; i < ramps.length; i++) {
@@ -2897,6 +3095,7 @@
         if (v.maxHp && v.hp < v.maxHp * 0.4 && Math.random() < (v.hp < v.maxHp * 0.15 ? 0.6 : 0.25)) {
             spawnParticle(v.x + Math.sin(v.rot) * 1.6, v.y + 1.4, v.z + Math.cos(v.rot) * 1.6, v.hp < v.maxHp * 0.15 ? 0xff6a00 : 0x3f3f46, 0.35, 3);
         }
+        if (clampToCity(v)) { v.speed *= 0.3; cityEdgeToast(); }
         // ---- gravity: ramps and bridges launch the car, it falls back down ----
         const ground = getGroundElevation(v.x, v.z, v.y || 0);
         if (v.vy === undefined) { v.vy = 0; v.airT = 0; }
@@ -2977,6 +3176,7 @@
         if (player.punchAnim > 0) { player.punchAnim -= dt; player.mesh.userData.rightArm.rotation.x = -1.6; }
 
         resolveBuildingCollision(player, 0.8);
+        if (!inDisco && clampToCity(player)) cityEdgeToast();
         player.y = getGroundElevation(player.x, player.z, player.y || 0);
         // jump with gravity
         if (player.jumpH > 0 || player.jumpV > 0) {
@@ -3868,6 +4068,7 @@
         }
         AdSystem.update(elapsed);
         updateSunShadow();
+        for (let i = 0; i < skylineBlinkers.length; i++) { const b = skylineBlinkers[i]; b.m.visible = Math.sin(elapsed * 3 + b.phase) > 0.2; }
         ControlsHelp.update();
         updateDriveMode();
         if (isPaused && document.pointerLockElement) document.exitPointerLock();
