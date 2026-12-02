@@ -1777,7 +1777,12 @@
                 let h = b.height;
                 if (x < b.xFlatStart) h = ((x - b.xStart) / (b.xFlatStart - b.xStart)) * b.height;
                 else if (x > b.xFlatEnd) h = ((b.xEnd - x) / (b.xEnd - b.xFlatEnd)) * b.height;
-                if (curY !== undefined && curY < h - 1.6) continue;   // under the deck → stay on the ground
+                if (curY !== undefined) {
+                    // From the ground you can only drive onto the bridge at its two ends; from the side or a corner you stay below
+                    const atEnd = x < b.xStart + 2.5 || x > b.xEnd - 2.5;
+                    if (curY < 0.3 && !atEnd) continue;
+                    if (curY < h - 0.6) continue;               // well below the deck → under it
+                }
                 return h;
             }
         }
