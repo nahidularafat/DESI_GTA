@@ -3023,8 +3023,35 @@
                 hit = true;
             }
         }
+        if (blockUnderBridge(e, r)) hit = true;
         e.x = Math.max(-CONFIG.worldHalf, Math.min(CONFIG.worldHalf, e.x));
         e.z = Math.max(-CONFIG.worldHalf, Math.min(CONFIG.worldHalf, e.z));
+        return hit;
+    }
+
+    // The low parts of the bridge ramps are solid for anyone on the ground below them.
+    // Under the high deck there is head-room, so you can still pass beneath the middle of the bridge.
+    const BRIDGE_HEADROOM = 3.2;
+    function blockUnderBridge(e, r) {
+        const curY = e.y || 0;
+        let hit = false;
+        for (let i = 0; i < bridges.length; i++) {
+            const b = bridges[i];
+            if (e.z < b.zMin - r || e.z > b.zMax + r || e.x < b.xStart || e.x > b.xEnd) continue;
+            const left = e.x < b.xFlatStart, right = e.x > b.xFlatEnd;
+            if (!left && !right) continue;                                 // under the high deck: free
+            const h = left ? ((e.x - b.xStart) / (b.xFlatStart - b.xStart)) * b.height
+                           : ((b.xEnd - e.x) / (b.xEnd - b.xFlatEnd)) * b.height;
+            if (h <= 0.6 || h >= BRIDGE_HEADROOM || curY >= h - 0.6) continue;   // ramp mouth / enough room / on the ramp
+            // push out by the shortest way: sideways off the ramp, or back under the high deck
+            const clearX = left ? b.xStart + (BRIDGE_HEADROOM / b.height) * (b.xFlatStart - b.xStart)
+                                : b.xEnd - (BRIDGE_HEADROOM / b.height) * (b.xEnd - b.xFlatEnd);
+            const dx = clearX - e.x;
+            const dz1 = (b.zMin - r) - e.z, dz2 = (b.zMax + r) - e.z;
+            const dz = Math.abs(dz1) < Math.abs(dz2) ? dz1 : dz2;
+            if (Math.abs(dx) < Math.abs(dz)) e.x += dx; else e.z += dz;
+            hit = true;
+        }
         return hit;
     }
 
