@@ -3523,7 +3523,7 @@
             if (touchUIEnabled) document.getElementById('touch-controls').classList.remove('hidden');
             gameStarted = true;
             document.getElementById('araf-credit').classList.remove('hidden');
-            setTimeout(() => ControlsHelp.show(20), 300);
+            setTimeout(() => ControlsHelp.start(), 300);
             showSubtitle('ডিপজল মামা', 'আহো ভাতিজা আহো! সস্তা মোবাইল গ্যালারিতে গোপন পেনড্রাইভ আর নায়িকা ময়ূরী আটকা পড়ছে—চালে চালে উদ্ধার কর!', null, true);
             showToast(`💾 মিশন ১: সস্তা মোবাইল গ্যালারি থেকে পেনড্রাইভ চুরি ও ময়ূরী উদ্ধার! (${d.icon} ${d.label})`, 'text-pink-300');
         });
@@ -4729,6 +4729,11 @@
             this.hideAt = seconds ? performance.now() + seconds * 1000 : 0;
         },
         hide() { document.getElementById('controls-help').classList.add('hidden'); },
+        // PC: the guide stays on screen all the time. Phones: shown for a while, then tucked away (small screen).
+        start() {
+            if (this.isTouch()) { this.pinned = false; this.show(20); }
+            else { this.pinned = true; this.show(0); }
+        },
         toggle() { this.pinned = !this.pinned; if (this.pinned) this.show(0); else this.hide(); },
         update() {
             if (!gameStarted) return;
