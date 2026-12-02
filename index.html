@@ -590,6 +590,7 @@
 
         <div id="action-pad" class="pointer-events-auto flex flex-col items-end gap-2">
             <div class="flex gap-1.5">
+                <button id="t-jump" class="t-btn px-2.5 h-11 rounded-2xl text-xs font-bold text-sky-300 flex items-center justify-center">⤴ লাফ</button>
                 <button id="t-dance" class="t-btn px-2.5 h-11 rounded-2xl text-xs font-bold text-fuchsia-300 flex items-center justify-center">💃 নাচুন</button>
                 <button id="t-weap" class="t-btn px-2.5 h-11 rounded-2xl text-xs font-bold text-cyan-300 flex items-center justify-center">🔄 অস্ত্র</button>
                 <button id="t-hijack" class="t-btn px-2.5 h-11 rounded-2xl text-xs font-bold text-emerald-300 flex items-center justify-center">🚗 উঠুন/নামুন</button>
@@ -897,6 +898,8 @@
         teaPrice: 400, teaHeal: 45,
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
         // Police rams: each cop hits the hero once per ramEverySec (× difficulty enemyDmgMult); the car shields a bit
+        // gravity (units/s²), landing harder than hardLanding (fall speed) damages the car
+        physics: { gravity: 30, hardLanding: 13, landingDmg: 2.2, maxLaunch: 22, jumpSpeed: 9 },
         police: { ramHitFoot: 10, ramHitCar: 6, ramEverySec: 1.0, stuckCheckSec: 2.5, stuckMinMove: 4, rerouteCooldownSec: 6 },
         // Player's car: crash damage = (speed - wallSafeSpeed) × wallDmgPerSpeed; car explodes at 0 HP
         car: { wallSafeSpeed: 12, wallDmgPerSpeed: 1.1, trafficBase: 8, trafficPerSpeed: 0.4, policeRamPerSec: 9, blastPlayerDmg: 25, hitCooldownMs: 500 },
@@ -1080,10 +1083,10 @@
         document.getElementById('sub-text').textContent = text;
         bar.classList.remove('hidden');
         if (subtitleTimer) clearTimeout(subtitleTimer);
-        subtitleTimer = setTimeout(() => bar.classList.add('hidden'), 4200);
+        subtitleTimer = setTimeout(() => bar.classList.add('hidden'), Math.max(4200, text.length * 85));
         if (worldTarget) spawnComicBubble(worldTarget, text);
         VoiceBank.register(speaker, text, 'live');
-        if (speak || VoiceBank.hasCustom(text)) VoiceBank.say(text, speak);
+        VoiceBank.say(text, true, false, speaker);   // every dialogue is voiced
     }
 
     function triggerDialogue(cat, worldTarget = null) {
@@ -1102,6 +1105,7 @@
         speechBubbles.push({ el, target: targetObj, life: 2.8 });
     }
 
+    if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => speechSynthesis.getVoices()); } catch (e) {} }
     function speakBangla(text) { VoiceBank.say(text, true); }
 
     // ==================== PROCEDURAL WEB AUDIO + STATIC & INDEXEDDB MP3 ENGINE ====================
@@ -1479,6 +1483,9 @@
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
         renderer.setSize(viewW(), viewH());
+        // WebGL soft shadows (smaller shadow map on phones)
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x3a184d, 0.0036);
@@ -1501,7 +1508,13 @@
         scene.add(hemiLight);
         sunLight = new THREE.DirectionalLight(0xffae66, 1.15);
         sunLight.position.set(110, 140, -90);
+        sunLight.castShadow = true;
+        const isPhone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+        sunLight.shadow.mapSize.set(isPhone ? 1024 : 2048, isPhone ? 1024 : 2048);
+        Object.assign(sunLight.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 360 });
+        sunLight.shadow.bias = -0.0006;
         scene.add(sunLight);
+        scene.add(sunLight.target);
 
         buildRain();
         buildCity();
@@ -1512,6 +1525,27 @@
         spawnPedestrians();
         applyWeather(0);
         updateMissionHUD();
+        enableShadows(cityGroup);
+        vehicles.forEach(v => enableShadows(v.mesh));
+        pedestrians.forEach(pd => pd.mesh && enableShadows(pd.mesh));
+        if (player.mesh) enableShadows(player.mesh);
+    }
+
+    // Lit city meshes cast and receive shadows; flat unlit signs and the sky do not take part.
+    function enableShadows(root) {
+        if (!root) return;
+        root.traverse(o => {
+            if (!o.isMesh || !o.material || o.material.isMeshBasicMaterial) return;
+            o.castShadow = true; o.receiveShadow = true;
+        });
+    }
+    // Sun follows the player so shadows stay sharp around the action
+    function updateSunShadow() {
+        if (!sunLight) return;
+        const tx = player.x, tz = player.z;
+        sunLight.position.set(tx + 70, 110, tz - 55);
+        sunLight.target.position.set(tx, 0, tz);
+        sunLight.target.updateMatrixWorld();
     }
 
     function buildRain() {
@@ -1610,8 +1644,11 @@
         AdSystem.createFeaturedScreen(cityGroup);
         AdSystem.createSpawnHoarding(cityGroup);
         buildStreetLightsAndTrees();
-        addStuntRamp(60, 0, 1, 0);
-        addStuntRamp(-60, 60, 0, 1);
+        // Stunt ramps on straight road sections (mid-block, away from crossings)
+        addStuntRamp(-30, -60, 0, -1);   // straight ahead of the starting point
+        addStuntRamp(90, 0, 0, 1);
+        addStuntRamp(-90, 60, 0, -1);
+        addStuntRamp(30, 120, 0, 1);
     }
 
     // ==================== CENTRAL GARDEN, SWIMMING POOL & HATIRJHEEL BRIDGE ====================
@@ -1726,6 +1763,11 @@
 
     function getGroundElevation(x, z) {
         if (inDisco) return 0;
+        for (let i = 0; i < ramps.length; i++) {
+            const r = ramps[i], ox = x - r.x, oz = z - r.z;
+            const along = ox * r.ux + oz * r.uz, side = -ox * r.uz + oz * r.ux;
+            if (Math.abs(along) <= r.halfL && Math.abs(side) <= r.halfW) return Math.max(0, r.cy + along * r.slope);
+        }
         for (let i = 0; i < bridges.length; i++) {
             const b = bridges[i];
             if (z >= b.zMin && z <= b.zMax && x >= b.xStart && x <= b.xEnd) {
@@ -1741,7 +1783,8 @@
         const m = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5, 11), new THREE.MeshLambertMaterial({ color: 0xff007f, emissive: 0x440022 }));
         m.position.set(x, 1.4, z); m.rotation.y = Math.atan2(dx, dz); m.rotation.x = -0.27;
         cityGroup.add(m);
-        ramps.push({ x, z, width: 7, length: 11, height: 3.2 });
+        const len = Math.hypot(dx, dz) || 1;
+        ramps.push({ x, z, ux: dx / len, uz: dz / len, halfW: 3.5, halfL: 5.5, cy: 1.4 + 0.25, slope: Math.sin(0.27) });
     }
 
     function buildShops() {
@@ -2000,51 +2043,84 @@
         const isFemale = !!opts.female;
         const hasShades = !!opts.shades;
         const hairColor = opts.hairColor || 0x18181b;
+        const Y = (stand, sit) => (seated ? sit : stand);
 
-        const skinMat = new THREE.MeshPhongMaterial({ color: skin, shininess: 20 });
-        const shirtMat = new THREE.MeshPhongMaterial({ color: shirt, shininess: 15 });
-        const pantsMat = new THREE.MeshLambertMaterial({ color: pants });
-        const shoeMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
+        const skinMat = new THREE.MeshPhongMaterial({ color: skin, shininess: 25, specular: 0x222222 });
+        const shirtMat = new THREE.MeshPhongMaterial({ color: shirt, shininess: 18 });
+        const pantsMat = new THREE.MeshPhongMaterial({ color: pants, shininess: 8 });
+        const shoeMat = new THREE.MeshPhongMaterial({ color: 0x111827, shininess: 60 });
+        const hairMat = new THREE.MeshPhongMaterial({ color: hairColor, shininess: 40 });
+        const darkMat = new THREE.MeshBasicMaterial({ color: 0x141414 });
 
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(isFemale ? 0.28 : 0.34, isFemale ? 0.24 : 0.28, 0.84, 10), shirtMat);
-        torso.scale.set(1.15, 1, 0.72);
-        torso.position.y = seated ? 0.56 : 1.24; g.add(torso);
-
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.16, 8), skinMat);
-        neck.position.y = seated ? 1.04 : 1.72; g.add(neck);
-
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), skinMat);
-        head.scale.set(0.95, 1.08, 0.98);
-        head.position.y = seated ? 1.26 : 1.94; g.add(head);
-
-        const hair = new THREE.Mesh(
-            new THREE.SphereGeometry(0.255, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
-            new THREE.MeshLambertMaterial({ color: hairColor })
-        );
-        hair.position.set(0, (seated ? 1.28 : 1.96), -0.02); g.add(hair);
+        // torso: chest + waist + hips, rounded shoulders
+        const chest = new THREE.Mesh(new THREE.CylinderGeometry(isFemale ? 0.27 : 0.33, isFemale ? 0.22 : 0.27, 0.5, 16), shirtMat);
+        chest.scale.set(1.12, 1, 0.68); chest.position.y = Y(1.42, 0.74); g.add(chest);
+        const waist = new THREE.Mesh(new THREE.CylinderGeometry(isFemale ? 0.22 : 0.27, isFemale ? 0.26 : 0.26, 0.34, 16), shirtMat);
+        waist.scale.set(1.08, 1, 0.7); waist.position.y = Y(1.02, 0.36); g.add(waist);
+        const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.07, 16), new THREE.MeshPhongMaterial({ color: 0x3f2a1d, shininess: 50 }));
+        belt.scale.set(1.08, 1, 0.72); belt.position.y = Y(0.86, 0.2); g.add(belt);
+        [-1, 1].forEach(side => {
+            const sh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), shirtMat);
+            sh.position.set(side * (isFemale ? 0.31 : 0.37), Y(1.6, 0.9), 0); sh.scale.set(1, 0.9, 0.9); g.add(sh);
+        });
         if (isFemale) {
-            const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.45, 10), new THREE.MeshLambertMaterial({ color: hairColor }));
-            backHair.position.set(0, seated ? 1.12 : 1.8, -0.14); g.add(backHair);
+            const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.4, 0.42, 16), pantsMat);
+            skirt.scale.set(1, 1, 0.8); skirt.position.y = Y(0.66, 0.1); g.add(skirt);
+        }
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.17, 12), skinMat);
+        neck.position.y = Y(1.74, 1.06); g.add(neck);
+
+        // head with face
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.235, 20, 16), skinMat);
+        head.scale.set(0.93, 1.1, 0.98); head.position.y = Y(1.96, 1.28); g.add(head);
+        const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), skinMat);
+        jaw.scale.set(1, 0.7, 1); jaw.position.set(0, Y(1.84, 1.16), 0.04); g.add(jaw);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 8), skinMat);
+        nose.rotation.x = Math.PI / 2; nose.position.set(0, Y(1.93, 1.25), 0.24); g.add(nose);
+        [-1, 1].forEach(side => {
+            const ear = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), skinMat);
+            ear.scale.set(0.5, 1, 0.8); ear.position.set(side * 0.22, Y(1.95, 1.27), 0); g.add(ear);
+        });
+        const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.018, 0.02), new THREE.MeshBasicMaterial({ color: 0x7f1d1d }));
+        mouth.position.set(0, Y(1.85, 1.17), 0.215); g.add(mouth);
+
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+        hair.scale.set(0.97, 1.08, 1.02); hair.position.set(0, Y(1.99, 1.31), -0.02); g.add(hair);
+        if (isFemale) {
+            const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.55, 14), hairMat);
+            backHair.position.set(0, Y(1.76, 1.08), -0.13); g.add(backHair);
+            const bun = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), hairMat);
+            bun.position.set(0, Y(2.08, 1.4), -0.2); g.add(bun);
         }
 
         if (hasShades) {
-            const shades = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.08), new THREE.MeshPhongMaterial({ color: 0x09090b, shininess: 140 }));
-            shades.position.set(0, seated ? 1.28 : 1.96, 0.21); g.add(shades);
+            const shades = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.085, 0.06), new THREE.MeshPhongMaterial({ color: 0x09090b, shininess: 160, specular: 0x666666 }));
+            shades.position.set(0, Y(1.98, 1.3), 0.215); g.add(shades);
         } else {
-            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+            const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
             [-0.08, 0.08].forEach(ex => {
-                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), eyeMat);
-                eye.position.set(ex, seated ? 1.28 : 1.96, 0.21); g.add(eye);
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), white);
+                eye.scale.set(1, 0.75, 0.5); eye.position.set(ex, Y(1.98, 1.3), 0.205); g.add(eye);
+                const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), darkMat);
+                pupil.position.set(ex, Y(1.98, 1.3), 0.222); g.add(pupil);
+                const brow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.016, 0.02), hairMat);
+                brow.position.set(ex, Y(2.04, 1.36), 0.21); g.add(brow);
             });
         }
 
+        // arms: sleeve + forearm + hand, pivot at the shoulder (userData.leftArm / rightArm)
         const makeArm = (side) => {
             const armGroup = new THREE.Group();
-            armGroup.position.set(side * 0.44, seated ? 0.85 : 1.56, 0);
-            const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.085, 0.68, 8), shirtMat);
-            limb.position.y = -0.32; armGroup.add(limb);
-            const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), skinMat);
-            hand.position.y = -0.68; armGroup.add(hand);
+            armGroup.position.set(side * (isFemale ? 0.36 : 0.43), Y(1.58, 0.88), 0);
+            const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.09, 0.36, 12), shirtMat);
+            upper.position.y = -0.18; armGroup.add(upper);
+            const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skinMat);
+            elbow.position.y = -0.37; armGroup.add(elbow);
+            const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.065, 0.3, 12), skinMat);
+            fore.position.y = -0.52; armGroup.add(fore);
+            const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skinMat);
+            hand.scale.set(0.85, 1.15, 0.7); hand.position.y = -0.7; armGroup.add(hand);
             if (seated) armGroup.rotation.x = -1.15;
             return armGroup;
         };
@@ -2053,17 +2129,22 @@
         g.add(la, ra);
 
         const pistol = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.15, 0.46), new THREE.MeshPhongMaterial({ color: 0x1f2937, shininess: 90 }));
-        pistol.position.set(0, -0.66, 0.25); pistol.visible = false; ra.add(pistol);
-        const launcher = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.95, 8), new THREE.MeshPhongMaterial({ color: 0xdc2626 }));
-        launcher.rotation.x = Math.PI / 2; launcher.position.set(0, -0.58, 0.3); launcher.visible = false; ra.add(launcher);
+        pistol.position.set(0, -0.68, 0.25); pistol.visible = false; ra.add(pistol);
+        const launcher = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.95, 10), new THREE.MeshPhongMaterial({ color: 0xdc2626 }));
+        launcher.rotation.x = Math.PI / 2; launcher.position.set(0, -0.6, 0.3); launcher.visible = false; ra.add(launcher);
 
+        // legs: thigh + knee + shin + rounded shoe, pivot at the hip (userData.leftLeg / rightLeg)
         const makeLeg = (side) => {
             const legGroup = new THREE.Group();
-            legGroup.position.set(side * 0.17, seated ? 0.35 : 0.82, 0);
-            const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.10, 0.76, 8), pantsMat);
-            limb.position.y = -0.38; legGroup.add(limb);
-            const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.12, 0.32), shoeMat);
-            shoe.position.set(0, -0.77, 0.06); legGroup.add(shoe);
+            legGroup.position.set(side * 0.16, Y(0.84, 0.35), 0);
+            const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.4, 12), pantsMat);
+            thigh.position.y = -0.2; legGroup.add(thigh);
+            const knee = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), pantsMat);
+            knee.position.y = -0.41; legGroup.add(knee);
+            const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.36, 12), isFemale ? skinMat : pantsMat);
+            shin.position.y = -0.6; legGroup.add(shin);
+            const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), shoeMat);
+            shoe.scale.set(0.85, 0.55, 1.45); shoe.position.set(0, -0.8, 0.07); legGroup.add(shoe);
             return legGroup;
         };
         const ll = makeLeg(-1);
@@ -2071,6 +2152,7 @@
         if (!seated) g.add(ll, rl);
 
         g.userData = { leftArm: la, rightArm: ra, leftLeg: ll, rightLeg: rl, pistol, launcher };
+        g.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) { o.castShadow = true; o.receiveShadow = true; } });
         return g;
     }
 
@@ -2174,6 +2256,7 @@
             police: 'নকল BD পুলিশ ভ্যান',
             car: 'প্রাইভেট কার'
         };
+        g.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) { o.castShadow = true; o.receiveShadow = true; } });
         return {
             mesh: g, driverMesh, lightRed, lightBlue, type,
             x, y: 0, z, rot, speed: 0, hp: isBus ? 220 : 120, maxHp: isBus ? 220 : 120, lastHitAt: 0,
@@ -2767,7 +2850,8 @@
     function updatePlayerVehicle(dt) {
         const v = player.vehicle;
         const accel = (keys['KeyW'] || keys['ArrowUp'] || touchState.up ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] || touchState.down ? 1 : 0);
-        const steer = (keys['KeyA'] || keys['ArrowLeft'] || touchState.left ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] || touchState.right ? 1 : 0);
+        let steer = (keys['KeyA'] || keys['ArrowLeft'] || touchState.left ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] || touchState.right ? 1 : 0);
+        if (steer === 0 && Tilt.on) steer = Tilt.value;   // phone tilted like a steering wheel
         const nitroActive = (keys['ShiftLeft'] || keys['ShiftRight'] || touchState.boost) && player.nitro > 2 && accel > 0;
 
         const maxSp = v.maxSpeed * (nitroActive ? 1.45 : 1);
@@ -2803,8 +2887,37 @@
         if (v.maxHp && v.hp < v.maxHp * 0.4 && Math.random() < (v.hp < v.maxHp * 0.15 ? 0.6 : 0.25)) {
             spawnParticle(v.x + Math.sin(v.rot) * 1.6, v.y + 1.4, v.z + Math.cos(v.rot) * 1.6, v.hp < v.maxHp * 0.15 ? 0xff6a00 : 0x3f3f46, 0.35, 3);
         }
-        v.y = getGroundElevation(v.x, v.z);
-        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
+        // ---- gravity: ramps and bridges launch the car, it falls back down ----
+        const ground = getGroundElevation(v.x, v.z);
+        if (v.vy === undefined) { v.vy = 0; v.airT = 0; }
+        if (v.y > ground + 0.08) {
+            v.vy -= BALANCE.physics.gravity * dt;
+            v.y += v.vy * dt;
+            v.airT += dt;
+            if (v.y <= ground) {
+                const impact = -v.vy;
+                v.y = ground; v.vy = 0;
+                if (impact > BALANCE.physics.hardLanding) {
+                    SoundFX.playCrash(Math.min(1.6, impact / 12)); screenShake = Math.max(screenShake, 0.6);
+                    damagePlayerVehicle((impact - BALANCE.physics.hardLanding) * BALANCE.physics.landingDmg);
+                }
+                if (v.airT > 0.9 && player.inVehicle) {
+                    const bonus = Math.round(v.airT * 150 / 50) * 50;
+                    player.cash += bonus;
+                    showToast(`🚀 স্টান্ট! ${toBn(v.airT.toFixed(1))} সে. হাওয়ায় — +৳${toBn(bonus)}`, 'text-cyan-300');
+                }
+                v.airT = 0;
+                if (!player.inVehicle) return;
+            }
+        } else {
+            // on the ground: climbing speed becomes take-off speed when the slope ends
+            v.vy = Math.min(BALANCE.physics.maxLaunch, Math.max(0, (ground - v.y) / Math.max(dt, 0.001)));
+            v.y = ground; v.airT = 0;
+        }
+        v.mesh.position.set(v.x, v.y, v.z);
+        v.mesh.rotation.order = 'YXZ';
+        v.mesh.rotation.y = v.rot;
+        v.mesh.rotation.x = Math.max(-0.35, Math.min(0.35, -v.vy * 0.03));
         player.x = v.x; player.y = v.y; player.z = v.z; player.rot = v.rot;
         camYaw = v.rot;
     }
@@ -2855,7 +2968,15 @@
 
         resolveBuildingCollision(player, 0.8);
         player.y = getGroundElevation(player.x, player.z);
-        player.mesh.position.set(player.x, inDisco ? (player.dancing && player.danceMove === 1 ? Math.abs(Math.sin(elapsed * 10)) * 0.42 : 0) : (player.y + 0.35), player.z);
+        // jump with gravity
+        if (player.jumpH > 0 || player.jumpV > 0) {
+            player.jumpV -= BALANCE.physics.gravity * dt;
+            player.jumpH = Math.max(0, (player.jumpH || 0) + player.jumpV * dt);
+            if (player.jumpH === 0) player.jumpV = 0;
+            player.mesh.userData.leftLeg.rotation.x = -0.6; player.mesh.userData.rightLeg.rotation.x = 0.3;
+        }
+        const baseY = inDisco ? (player.dancing && player.danceMove === 1 ? Math.abs(Math.sin(elapsed * 10)) * 0.42 : 0) : (player.y + 0.35);
+        player.mesh.position.set(player.x, baseY + (player.jumpH || 0), player.z);
         player.mesh.rotation.y = player.rot;
     }
 
@@ -3338,6 +3459,13 @@
         document.getElementById('mission-dist').textContent = `দূরত্ব: ${toBn(dist)} মি • ${dirHint}`;
     }
 
+    function playerJump() {
+        if (!gameStarted || isPaused || isGameOver || player.inVehicle) return;
+        if ((player.jumpH || 0) > 0.01) return;
+        player.jumpH = 0.001; player.jumpV = BALANCE.physics.jumpSpeed;
+        player.dancing = false;
+    }
+
     function toggleEnterExitVehicle() {
         if (!gameStarted || isPaused || isGameOver || inDisco) return;
         if (player.inVehicle) {
@@ -3520,6 +3648,7 @@
             if (document.querySelector('.studio-modal.open')) { if (e.code === 'Escape') closeStudioModal(document.querySelector('.studio-modal.open').id); return; }
             keys[e.code] = true;
             if (e.code === 'KeyF') toggleEnterExitVehicle();
+            if (e.code === 'Space') { e.preventDefault(); playerJump(); }
             if (e.code === 'KeyE') handleInteract();
             if (e.code === 'KeyH') handleShopSpecialService();
             if (e.code === 'KeyV') toggleOrSwitchDance();
@@ -3671,6 +3800,7 @@
         bindTap('t-hijack', toggleEnterExitVehicle);
         bindTap('t-attack', performAttack);
         bindTap('t-dance', toggleOrSwitchDance);
+        bindTap('t-jump', playerJump);
         bindTap('t-interact', handleInteract);
         bindTap('t-weap', () => setWeapon((player.weapon % (player.patakaUnlocked ? 4 : 3)) + 1));
     }
@@ -3727,6 +3857,7 @@
             camera.lookAt(0, 6, -20);
         }
         AdSystem.update(elapsed);
+        updateSunShadow();
         ControlsHelp.update();
         updateDriveMode();
         if (isPaused && document.pointerLockElement) document.exitPointerLock();
@@ -4382,21 +4513,48 @@
             el.play().catch(() => {});
             this.current = { el };
         },
-        tts(text, fx) {
+        // Character voices: each speaker gets a fitting voice (male/female) and pitch/speed
+        profileFor(speaker) {
+            const sp = speaker || '';
+            if (/ময়ূরী|ময়ূরী|নায়িকা|নায়িকা/.test(sp)) return { female: true, pitch: 1.2, rate: 1.05 };
+            if (/মামা/.test(sp)) return { pitch: 0.82, rate: 0.95 };
+            if (/জব্বার|গার্ড|গুন্ডা|নকল পুলিশ/.test(sp)) return { pitch: 0.6, rate: 0.92 };
+            if (/OC|পুলিশ|কনস্টেবল/.test(sp)) return { pitch: 0.92, rate: 1.04 };
+            if (/আবিদ/.test(sp)) return { pitch: 1.08, rate: 1.14 };
+            if (/DJ|বাউন্সার/.test(sp)) return { pitch: 1.1, rate: 1.15 };
+            if (/কন্ডাক্টর|রিকশা|অটো/.test(sp)) return { pitch: 1.05, rate: 1.2 };
+            return { pitch: 1.0, rate: 1.08 };
+        },
+        banglaVoices() {
+            const all = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('bn'));
+            const isF = v => /nabanita|tanishaa|female|woman/i.test(v.name);
+            const isM = v => /pradeep|bashkar|male|man\b/i.test(v.name) && !isF(v);
+            const rank = v => (/natural|online|neural/i.test(v.name) ? 0 : 1) + (v.lang === 'bn-BD' ? 0 : 0.5);
+            all.sort((a, b) => rank(a) - rank(b));
+            return { any: all[0], female: all.find(isF) || all[0], male: all.find(isM) || all.find(v => !isF(v)) || all[0] };
+        },
+        tts(text, fx, speaker = '') {
             if (!('speechSynthesis' in window)) return;
             try {
                 const u = new SpeechSynthesisUtterance(text);
-                const voices = window.speechSynthesis.getVoices();
-                const bn = voices.find(v => v.lang && v.lang.startsWith('bn'));
-                if (bn) u.voice = bn;
-                u.lang = bn ? bn.lang : 'bn-BD';
+                const pr = this.profileFor(speaker);
+                const vs = this.banglaVoices();
+                const voice = pr.female ? vs.female : vs.male;
+                if (voice) { u.voice = voice; u.lang = voice.lang; }
+                else {
+                    u.lang = 'bn-BD';
+                    if (!this.warnedNoVoice && gameStarted) {
+                        this.warnedNoVoice = true;
+                        showToast('🔇 এই ব্রাউজারে বাংলা ভয়েস নেই — Microsoft Edge বা Android Chrome-এ খেললে ডায়ালগ শোনা যাবে', 'text-amber-300');
+                    }
+                }
                 const t = (VOICE_EFFECTS[fx] || VOICE_EFFECTS.none).tts;
-                u.rate = t.rate;
-                u.pitch = fx === 'none' ? 0.95 + Math.random() * 0.25 : t.pitch;
+                u.rate = fx === 'none' ? pr.rate : t.rate;
+                u.pitch = fx === 'none' ? pr.pitch : t.pitch;
                 window.speechSynthesis.speak(u);
             } catch (e) {}
         },
-        async say(text, allowTTS = true, force = false) {
+        async say(text, allowTTS = true, force = false, speaker = '') {
             if (SoundFX.muted && !force) return;
             this.stop();
             const token = this.token;
@@ -4416,7 +4574,7 @@
                     return;
                 }
             }
-            if (allowTTS || force) this.tts(raw, fx);
+            if (allowTTS || force) this.tts(raw, fx, speaker || (this.lines.get(text) || {}).speaker || '');
         }
     };
 
@@ -4753,8 +4911,8 @@
             const k = t => `<kbd>${t}</kbd>`;
             if (this.isTouch()) {
                 const rows = {
-                    car: ['◀ ▶ স্টিয়ারিং • ⬆ গ্যাস • ⬇ ব্রেক/রিভার্স', '⚡ নাইট্রো • 🚗 নামুন • 👊 গুলি/আঘাত', '🎯 মিশন/E — মিশনের জায়গায় চাপুন'],
-                    foot: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • স্ক্রিনে আঙুল টেনে ক্যামেরা', '🚗 উঠুন — কাছের গাড়িতে ওঠা/হাইজ্যাক • 👊 আঘাত', '🔄 অস্ত্র বদলান • 💃 নাচুন • 🎯 মিশন/E'],
+                    car: ['◀ ▶ স্টিয়ারিং (বা 📱 টিল্ট চালু করে ফোন ঘোরান) • ⬆ গ্যাস • ⬇ ব্রেক', '⚡ নাইট্রো • 🚗 নামুন • 👊 গুলি/আঘাত', '🎯 মিশন/E — মিশনের জায়গায় চাপুন'],
+                    foot: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • ⤴ লাফ • স্ক্রিনে আঙুল টেনে ক্যামেরা', '🚗 উঠুন — কাছের গাড়িতে ওঠা/হাইজ্যাক • 👊 আঘাত', '🔄 অস্ত্র বদলান • 💃 নাচুন • 🎯 মিশন/E'],
                     disco: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • 💃 নাচুন', '👊 গুন্ডাদের মারুন • 🎯 E — কথা বলুন/বের হন']
                 };
                 return `<div class="ch-title">🎮 কন্ট্রোল</div>${rows[mode].join('<br>')}<div class="ch-foot">❓ বাটন চাপলে গাইড দেখাবে/লুকাবে</div>`;
@@ -4762,7 +4920,7 @@
             const rows = {
                 car: [`${k('W')}${k('S')} গ্যাস / ব্রেক-রিভার্স`, `${k('A')}${k('D')} স্টিয়ারিং`, `${k('Shift')} নাইট্রো • ${k('F')} গাড়ি থেকে নামুন`,
                       `${k('G')} / ক্লিক গুলি • ${k('1')}–${k('4')} অস্ত্র`, `${k('E')} মিশন • ${k('C')} ক্যামেরা • ${k('B')} শপ`],
-                foot: [`${k('W')}${k('A')}${k('S')}${k('D')} হাঁটা • ${k('Shift')} দৌড়`, `${k('F')} গাড়িতে ওঠা / হাইজ্যাক`,
+                foot: [`${k('W')}${k('A')}${k('S')}${k('D')} হাঁটা • ${k('Shift')} দৌড় • ${k('Space')} লাফ`, `${k('F')} গাড়িতে ওঠা / হাইজ্যাক`,
                        `ক্লিক / ${k('G')} আঘাত • ${k('1')}–${k('4')} অস্ত্র`, `${k('E')} মিশন • ${k('H')} মামার চা • ${k('V')} নাচ`,
                        `মাউস টেনে ক্যামেরা • ${k('L')} মাউস লক`],
                 disco: [`${k('W')}${k('A')}${k('S')}${k('D')} হাঁটা • ${k('V')} নাচ বদলান`, `ক্লিক / ${k('G')} গুন্ডাদের আঘাত`, `${k('E')} কথা বলুন / দরজায় বের হন`]
@@ -4849,6 +5007,40 @@
     }
 
 
+
+    // ==================== GYROSCOPE / TILT STEERING ====================
+    // Uses the gravity direction on the screen: tilting the phone like a steering wheel turns the car.
+    const Tilt = {
+        on: false, value: 0, zero: null, angle: null,
+        handler(e) {
+            const g = e.accelerationIncludingGravity;
+            if (!g || g.x == null) return;
+            const a = Math.atan2(g.x, g.y);
+            Tilt.angle = a;
+            if (Tilt.zero === null) Tilt.zero = a;
+            let d = a - Tilt.zero;
+            if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+            const v = -d / 0.42;                       // ~24° tilt = full lock
+            Tilt.value = Math.abs(v) < 0.08 ? 0 : Math.max(-1, Math.min(1, v));
+        },
+        async toggle() {
+            if (this.on) { this.stop(); return; }
+            try {
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    if (await DeviceMotionEvent.requestPermission() !== 'granted') throw new Error('denied');
+                }
+                if (!window.isSecureContext) showToast('⚠️ টিল্ট স্টিয়ারিং শুধু https সাইটে চলে (যেমন GitHub Pages)', 'text-amber-300');
+                window.addEventListener('devicemotion', this.handler);
+                this.on = true; this.zero = null; this.value = 0;
+                showToast('📱 টিল্ট স্টিয়ারিং চালু — ফোনটা স্টিয়ারিংয়ের মতো ঘোরাও', 'text-cyan-300');
+            } catch (e) { showToast('⚠️ গাইরোস্কোপ পারমিশন পাওয়া যায়নি', 'text-rose-400'); }
+            this.sync();
+        },
+        stop() { window.removeEventListener('devicemotion', this.handler); this.on = false; this.value = 0; this.sync(); },
+        recenter() { this.zero = this.angle; },
+        sync() { document.querySelectorAll('[data-tap=tilt]').forEach(b => { b.classList.toggle('active', this.on); b.textContent = this.on ? '📱 টিল্ট: চালু' : '📱 টিল্ট'; }); }
+    };
+
     // ==================== ROBLOX-STYLE DRIVING CONTROLS ====================
     // On foot: the joystick. In a car: ◀ ▶ steering on the left, gas / brake pedals + nitro / exit / E / attack on the right.
     function setupDrivePad() {
@@ -4864,6 +5056,7 @@
                 <button type="button" class="drive-btn small" data-hold="boost">⚡ নাইট্রো</button>
                 <button type="button" class="drive-btn small" data-tap="exit">🚗 নামুন</button>
                 <button type="button" class="drive-btn small" data-tap="interact">🎯 E</button>
+                <button type="button" class="drive-btn small" data-tap="tilt">📱 টিল্ট</button>
             </div>
             <div class="drive-row">
                 <button type="button" class="drive-btn round" data-tap="attack">👊</button>
@@ -4880,7 +5073,7 @@
                 el.addEventListener('touchend', off); el.addEventListener('touchcancel', off);
                 el.addEventListener('mousedown', on); el.addEventListener('mouseup', off); el.addEventListener('mouseleave', () => off());
             });
-            const actions = { exit: () => toggleEnterExitVehicle(), interact: () => handleInteract(), attack: () => performAttack() };
+            const actions = { exit: () => toggleEnterExitVehicle(), interact: () => handleInteract(), attack: () => performAttack(), tilt: () => Tilt.toggle() };
             box.querySelectorAll('[data-tap]').forEach(el => {
                 const fn = actions[el.dataset.tap];
                 el.addEventListener('touchstart', e => { e.preventDefault(); el.classList.add('active'); fn(); }, { passive: false });
@@ -4895,6 +5088,7 @@
         if (inCar === lastDriveMode) return;
         lastDriveMode = inCar;
         document.documentElement.classList.toggle('in-car', inCar);
+        if (inCar && Tilt.on) Tilt.recenter();
         // switching controls: release everything that might still be held
         ['up', 'down', 'left', 'right', 'boost'].forEach(k => { touchState[k] = false; });
         document.querySelectorAll('.drive-btn.active, .joy-base.active').forEach(el => el.classList.remove('active'));
