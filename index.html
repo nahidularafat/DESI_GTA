@@ -1660,6 +1660,7 @@
     // ==================== DISTANT SKYLINE (scenery only, unreachable) ====================
     // Tall buildings, an Eiffel-style tower, a TV needle tower and a red-white mobile tower far beyond the city edge.
     const skylineBlinkers = [];
+    const SKYLINE_CLEAR = 172;   // city roads end at ±158; scenery starts beyond this
     function buildSkyline() {
         const group = new THREE.Group(); group.name = 'skyline';
         // outer ground so the city doesn't end in a void
@@ -1687,9 +1688,12 @@
             for (let i = 0; i < count; i++) {
                 const a = (i / count) * Math.PI * 2 + rnd() * 0.08;
                 const r = radius + (rnd() - 0.5) * 40;
-                const x = Math.cos(a) * r, z = Math.sin(a) * r;
-                if (blocked(x, z)) continue;
+                let x = Math.cos(a) * r, z = Math.sin(a) * r;
                 const w = 16 + rnd() * 18, d = 16 + rnd() * 18;
+                // the city is square: keep the whole footprint (any rotation) outside the city edge
+                const hd = Math.hypot(w, d) / 2, cheb = Math.max(Math.abs(x), Math.abs(z));
+                if (cheb - hd < SKYLINE_CLEAR) { const k = (SKYLINE_CLEAR + hd) / cheb; x *= k; z *= k; }
+                if (blocked(x, z)) continue;
                 const h = [40, 60, 80][ring] + rnd() * [60, 85, 95][ring];   // landmarks stay the tallest
                 const glass = rnd() < 0.25;
                 const mat = glass ? glassMat : mats[Math.floor(rnd() * mats.length)];
