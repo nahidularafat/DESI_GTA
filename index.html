@@ -846,21 +846,21 @@
             label: 'সহজ', icon: '🟢',
             desc: 'সহজ: ধীরগতির পুলিশ, কম ড্যামেজ, শুরুতে বেশি ক্যাশ ও ১০০% বর্ম (মিশনের পুরস্কার কম)।',
             policeSpeedMult: 0.72, enemyDmgMult: 0.55, enemyHpMult: 0.7,
-            maxPolice: 2, extraCops: 0, wantedClearTime: 9, rewardMult: 0.85, bribeMult: 0.7, carDmgMult: 0.6,
+            maxPolice: 2, extraCops: 0, wantedClearTime: 9, rewardMult: 0.85, bribeMult: 0.7, carDmgMult: 0.6, evadeBase: 8,
             startCash: 1500, startArmor: 100
         },
         medium: {
             label: 'মাঝারি', icon: '🟡',
             desc: 'মাঝারি: প্রতি স্টারে ১টা বাড়তি পুলিশের গাড়ি (সর্বোচ্চ ৫টা), ব্যালেন্সড শত্রু ও পুরস্কার।',
             policeSpeedMult: 1.0, enemyDmgMult: 1.0, enemyHpMult: 0.92,
-            maxPolice: 5, extraCops: 1, wantedClearTime: 14, rewardMult: 1.0, bribeMult: 1.0, carDmgMult: 1.0,
+            maxPolice: 5, extraCops: 1, wantedClearTime: 14, rewardMult: 1.0, bribeMult: 1.0, carDmgMult: 1.0, evadeBase: 12,
             startCash: 500, startArmor: 50
         },
         hard: {
             label: 'কঠিন', icon: '🔴',
             desc: 'কঠিন: প্রতি স্টারে ২টা বাড়তি ও দ্রুত পুলিশ, ভয়ংকর বস — তবে মিশনের পুরস্কার ১.৩ গুণ!',
             policeSpeedMult: 1.55, enemyDmgMult: 1.55, enemyHpMult: 1.45,
-            maxPolice: 7, extraCops: 2, wantedClearTime: 20, rewardMult: 1.3, bribeMult: 2.0, carDmgMult: 1.3,
+            maxPolice: 7, extraCops: 2, wantedClearTime: 20, rewardMult: 1.3, bribeMult: 2.0, carDmgMult: 1.3, evadeBase: 16,
             startCash: 300, startArmor: 25
         }
     };
@@ -871,6 +871,8 @@
         teaPrice: 400, teaHeal: 45,
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
         // Police rams: each cop hits the hero once per ramEverySec (× difficulty enemyDmgMult); the car shields a bit
+        // Survive a chase without being caught (rammed) for evadeBase + evadePerStar × stars seconds → police lose you
+        evadePerStar: 2,
         police: { ramHitFoot: 10, ramHitCar: 6, ramEverySec: 1.0, stuckCheckSec: 2.5, stuckMinMove: 4, rerouteCooldownSec: 6 },
         // Player's car: crash damage = (speed - wallSafeSpeed) × wallDmgPerSpeed; car explodes at 0 HP
         car: { wallSafeSpeed: 12, wallDmgPerSpeed: 1.1, trafficBase: 8, trafficPerSpeed: 0.4, policeRamPerSec: 9, blastPlayerDmg: 25, hitCooldownMs: 500 },
@@ -2615,6 +2617,7 @@
 
     function addWanted(n = 1) {
         if (player.wanted <= 0) policeHijacksThisChase = 0;   // a new chase starts
+        player.evadeT = 0;                                   // a new crime restarts the "not caught" clock
         if (inDisco) return;
         const d = getDiff();
         player.wanted = Math.min(5, player.wanted + n);
@@ -3064,6 +3067,7 @@
                         }
                         if (dist < 4.5) {
                             v.ramCd = (v.ramCd || 0) - dt;
+                            player.evadeT = 0;   // caught: the escape clock starts again
                             if (v.ramCd <= 0) {
                                 v.ramCd = BALANCE.police.ramEverySec;
                                 damagePlayer((player.inVehicle ? BALANCE.police.ramHitCar : BALANCE.police.ramHitFoot) * d.enemyDmgMult);
@@ -3149,7 +3153,14 @@
 
         const escapeEl = document.getElementById('escape-status');
         if (player.wanted > 0) {
-            if (!copNearby) {
+            // Rule 2: police chasing but can't catch you for long enough → they lose you
+            player.evadeT = (player.evadeT || 0) + dt;
+            const evadeNeed = (getDiff().evadeBase || 12) + BALANCE.evadePerStar * player.wanted;
+            if (player.evadeT >= evadeNeed) {
+                player.wanted = 0; player.evadeT = 0;
+                if (escapeEl) escapeEl.classList.add('hidden');
+                showToast('😎 পুলিশ ধরতে পারেনি — চোখ ফাঁকি দিয়ে পালিয়েছো!', 'text-emerald-300');
+            } else if (!copNearby) {
                 player.wantedTimer -= dt * 1.35;
                 if (escapeEl) {
                     escapeEl.textContent = `🕵️ পুলিশের চোখ এড়িয়েছো! পালাও (${toBn(Math.max(1, Math.ceil(player.wantedTimer)))} সে.)`;
@@ -3162,7 +3173,10 @@
                 }
             } else {
                 player.wantedTimer = Math.min(getDiff().wantedClearTime, player.wantedTimer + dt * 0.4);
-                if (escapeEl) escapeEl.classList.add('hidden');
+                if (escapeEl) {
+                    escapeEl.textContent = `🚨 পুলিশ ধাওয়া করছে! আরও ${toBn(Math.max(1, Math.ceil(evadeNeed - player.evadeT)))} সে. ধরা না পড়লে পালাবে`;
+                    escapeEl.classList.remove('hidden');
+                }
             }
         } else if (escapeEl) {
             escapeEl.classList.add('hidden');
@@ -4711,7 +4725,7 @@
             const k = t => `<kbd>${t}</kbd>`;
             if (this.isTouch()) {
                 const rows = {
-                    car: ['🕹️ জয়স্টিক উপরে/নিচে = গ্যাস/ব্রেক, ডানে/বামে = স্টিয়ারিং', '⚡ নাইট্রো • 🚗 নামুন • 👊 গুলি/আঘাত', '🎯 মিশন/E — মিশনের জায়গায় চাপুন'],
+                    car: ['🕹️ জয়স্টিক উপরে/নিচে = গ্যাস/ব্রেক, ডানে/বামে = স্টিয়ারিং', '⚡ নাইট্রো • 🚗 নামুন • 👊 গুলি/আঘাত', '🎯 মিশন/E — মিশনের জায়গায় চাপুন', '🚨 পুলিশ: কিছুক্ষণ ধরা না পড়লেই পালাবে'],
                     foot: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • স্ক্রিনে আঙুল টেনে ক্যামেরা', '🚗 উঠুন — কাছের গাড়িতে ওঠা/হাইজ্যাক • 👊 আঘাত', '🔄 অস্ত্র বদলান • 💃 নাচুন • 🎯 মিশন/E'],
                     disco: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • 💃 নাচুন', '👊 গুন্ডাদের মারুন • 🎯 E — কথা বলুন/বের হন']
                 };
@@ -4719,7 +4733,8 @@
             }
             const rows = {
                 car: [`${k('W')}${k('S')} গ্যাস / ব্রেক-রিভার্স`, `${k('A')}${k('D')} স্টিয়ারিং`, `${k('Shift')} নাইট্রো • ${k('F')} গাড়ি থেকে নামুন`,
-                      `${k('G')} / ক্লিক গুলি • ${k('1')}–${k('4')} অস্ত্র`, `${k('E')} মিশন • ${k('C')} ক্যামেরা • ${k('B')} শপ`],
+                      `${k('G')} / ক্লিক গুলি • ${k('1')}–${k('4')} অস্ত্র`, `${k('E')} মিশন • ${k('C')} ক্যামেরা • ${k('B')} শপ`,
+                      `🚨 পুলিশ: চোখের আড়ালে যাও, বা কিছুক্ষণ ধরা না পড়লেই পালাবে`],
                 foot: [`${k('W')}${k('A')}${k('S')}${k('D')} হাঁটা • ${k('Shift')} দৌড়`, `${k('F')} গাড়িতে ওঠা / হাইজ্যাক`,
                        `ক্লিক / ${k('G')} আঘাত • ${k('1')}–${k('4')} অস্ত্র`, `${k('E')} মিশন • ${k('H')} মামার চা • ${k('V')} নাচ`,
                        `মাউস টেনে ক্যামেরা • ${k('L')} মাউস লক`],
