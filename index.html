@@ -2131,7 +2131,7 @@
             auto: 'ব্যাটারি অটো',
             cng: 'দেশি সিএনজি',
             bus: 'ঢাকার লোকাল বাস',
-            police: 'বাংলাদেশ পুলিশ ভ্যান',
+            police: 'নকল BD পুলিশ ভ্যান',
             car: 'প্রাইভেট কার'
         };
         return {
@@ -3217,7 +3217,7 @@
                                 for (let k = 0; k < 8; k++) spawnParticle(v.x, v.y + 1.5, v.z, k % 2 ? 0xff4500 : 0xffd700, 0.7, 9);
                                 screenShake = 0.9;
                                 v.hp = 120; v.x = (Math.random() - 0.5) * 200; v.z = (Math.random() - 0.5) * 200;
-                                showToast(`${v.label} ব্লাস্ট! +৳৫০০`, 'text-orange-400');
+                                showToast(v.isPolice ? '🚨 নকল BD পুলিশ ভ্যান ব্লাস্ট! (জব্বারের ভাড়াটে গুন্ডা) +৳৫০০' : `${v.label} ব্লাস্ট! +৳৫০০`, 'text-orange-400');
                                 player.cash += 500; addWanted(2);
                             }
                             hit = true; break;
