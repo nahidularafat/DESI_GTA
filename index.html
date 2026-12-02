@@ -871,7 +871,7 @@
         teaPrice: 400, teaHeal: 45,
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
         // Police rams: each cop hits the hero once per ramEverySec (× difficulty enemyDmgMult); the car shields a bit
-        police: { ramHitFoot: 12, ramHitCar: 8, ramEverySec: 0.9 },
+        police: { ramHitFoot: 10, ramHitCar: 6, ramEverySec: 1.0, stuckCheckSec: 2.5, stuckMinMove: 4, rerouteCooldownSec: 6 },
         // Player's car: crash damage = (speed - wallSafeSpeed) × wallDmgPerSpeed; car explodes at 0 HP
         car: { wallSafeSpeed: 12, wallDmgPerSpeed: 1.1, trafficBase: 8, trafficPerSpeed: 0.4, policeRamPerSec: 9, blastPlayerDmg: 25, hitCooldownMs: 500 },
         prices: { heal: 1000, car: 8000, pataka: 12000 }
@@ -3027,14 +3027,18 @@
                     const dx = player.x - v.x, dz = player.z - v.z, dist = Math.hypot(dx, dz);
                     if (dist < 48) copNearby = true;
 
-                    // Stuck behind buildings (no pathfinding): if a cop makes no progress, bring it back onto a road nearby
-                    if (dist > 30 && !(v.stallTimer > 0)) {
-                        if (dist < (v.bestDist || 1e9) - 1) { v.bestDist = dist; v.stuckT = 0; }
-                        else if ((v.stuckT = (v.stuckT || 0) + dt) > 3.5) {
-                            const sp = roadPointNear(player.x, player.z, 32, 55);
-                            v.x = sp.x; v.z = sp.z; v.bestDist = 1e9; v.stuckT = 0;
+                    // Stuck behind a building (the cop itself can't move — not just "the player is faster"):
+                    // move it to a road out of sight (60-90 away), at most once every few seconds per cop.
+                    v.stuckWin = (v.stuckWin || 0) + dt;
+                    v.rerouteCd = Math.max(0, (v.rerouteCd || 0) - dt);
+                    if (v.stuckWin >= BALANCE.police.stuckCheckSec) {
+                        const moved = Math.hypot(v.x - (v.checkX ?? v.x), v.z - (v.checkZ ?? v.z));
+                        if (moved < BALANCE.police.stuckMinMove && dist > 48 && !(v.stallTimer > 0) && v.rerouteCd <= 0) {
+                            const sp = roadPointNear(player.x, player.z, 60, 90);
+                            v.x = sp.x; v.z = sp.z; v.rerouteCd = BALANCE.police.rerouteCooldownSec;
                         }
-                    } else { v.bestDist = dist; v.stuckT = 0; }
+                        v.checkX = v.x; v.checkZ = v.z; v.stuckWin = 0;
+                    }
 
                     if (v.stallTimer > 0) {
                         v.stallTimer -= dt;
