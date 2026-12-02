@@ -278,6 +278,32 @@
         #dj-deck-hud #dj-song-title { font-size: 12px; }
         html.mobile-landscape #dj-deck-hud { left: 6px; right: auto; top: 184px; bottom: auto; width: 200px; padding: 4px 8px !important; }
         html.mobile-landscape #dj-controls-row { display: none !important; }
+
+        /* ==================== ROBLOX-STYLE DRIVING CONTROLS (phones, in a car) ==================== */
+        #steer-pad, #drive-right { display: none; }
+        html.in-car #touch-controls #dpad, html.in-car #touch-controls #action-pad { display: none !important; }
+        html.in-car #steer-pad { display: flex; gap: 12px; align-items: flex-end; }
+        html.in-car #drive-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+        .drive-row { display: flex; gap: 8px; align-items: flex-end; }
+        .drive-btn { touch-action: none; -webkit-user-select: none; user-select: none; color: #fff; font-weight: 800; border-radius: 16px;
+                     background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.35); backdrop-filter: blur(4px);
+                     opacity: .85; transition: transform .06s ease, background .1s ease; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+        .drive-btn.active { transform: scale(.93); background: rgba(255,255,255,.34); opacity: 1; }
+        .drive-btn.steer { width: 84px; height: 84px; font-size: 34px; border-radius: 22px; }
+        .drive-btn.small { height: 38px; padding: 0 12px; font-size: 12px; }
+        .drive-btn.round { width: 62px; height: 62px; border-radius: 999px; font-size: 24px; }
+        .drive-btn.pedal { width: 74px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; }
+        .drive-btn.pedal span { font-size: 24px; line-height: 1; }
+        .drive-btn.gas { height: 112px; background: rgba(34,197,94,.30); border-color: rgba(134,239,172,.75); }
+        .drive-btn.gas.active { background: rgba(34,197,94,.6); }
+        .drive-btn.brake { height: 84px; background: rgba(239,68,68,.28); border-color: rgba(252,165,165,.75); }
+        .drive-btn.brake.active { background: rgba(239,68,68,.6); }
+        html.mobile-landscape .drive-btn.steer { width: 76px; height: 76px; font-size: 30px; }
+        html.mobile-landscape .drive-btn.small { height: 32px; font-size: 11px; padding: 0 9px; }
+        html.mobile-landscape .drive-btn.gas { height: 92px; width: 68px; }
+        html.mobile-landscape.in-car #speed-wrap #mode-badge { display: none; }
+        html.mobile-landscape .drive-btn.brake { height: 76px; width: 68px; }
+        html.mobile-landscape .drive-btn.round { width: 56px; height: 56px; }
     </style>
 </head>
 <body class="text-white">
@@ -3687,6 +3713,7 @@
         }
         AdSystem.update(elapsed);
         ControlsHelp.update();
+        updateDriveMode();
         if (isPaused && document.pointerLockElement) document.exitPointerLock();
         renderer.render(scene, camera);
     }
@@ -4711,7 +4738,7 @@
             const k = t => `<kbd>${t}</kbd>`;
             if (this.isTouch()) {
                 const rows = {
-                    car: ['🕹️ জয়স্টিক উপরে/নিচে = গ্যাস/ব্রেক, ডানে/বামে = স্টিয়ারিং', '⚡ নাইট্রো • 🚗 নামুন • 👊 গুলি/আঘাত', '🎯 মিশন/E — মিশনের জায়গায় চাপুন'],
+                    car: ['◀ ▶ স্টিয়ারিং • ⬆ গ্যাস • ⬇ ব্রেক/রিভার্স', '⚡ নাইট্রো • 🚗 নামুন • 👊 গুলি/আঘাত', '🎯 মিশন/E — মিশনের জায়গায় চাপুন'],
                     foot: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • স্ক্রিনে আঙুল টেনে ক্যামেরা', '🚗 উঠুন — কাছের গাড়িতে ওঠা/হাইজ্যাক • 👊 আঘাত', '🔄 অস্ত্র বদলান • 💃 নাচুন • 🎯 মিশন/E'],
                     disco: ['🕹️ জয়স্টিক দিয়ে হাঁটুন • 💃 নাচুন', '👊 গুন্ডাদের মারুন • 🎯 E — কথা বলুন/বের হন']
                 };
@@ -4806,8 +4833,62 @@
         });
     }
 
+
+    // ==================== ROBLOX-STYLE DRIVING CONTROLS ====================
+    // On foot: the joystick. In a car: ◀ ▶ steering on the left, gas / brake pedals + nitro / exit / E / attack on the right.
+    function setupDrivePad() {
+        const tc = document.getElementById('touch-controls');
+        if (!tc) return;
+        const steer = document.createElement('div');
+        steer.id = 'steer-pad'; steer.className = 'pointer-events-auto';
+        steer.innerHTML = '<button type="button" class="drive-btn steer" data-hold="left">◀</button><button type="button" class="drive-btn steer" data-hold="right">▶</button>';
+        const right = document.createElement('div');
+        right.id = 'drive-right'; right.className = 'pointer-events-auto';
+        right.innerHTML = `
+            <div class="drive-row">
+                <button type="button" class="drive-btn small" data-hold="boost">⚡ নাইট্রো</button>
+                <button type="button" class="drive-btn small" data-tap="exit">🚗 নামুন</button>
+                <button type="button" class="drive-btn small" data-tap="interact">🎯 E</button>
+            </div>
+            <div class="drive-row">
+                <button type="button" class="drive-btn round" data-tap="attack">👊</button>
+                <button type="button" class="drive-btn pedal brake" data-hold="down"><span>⬇</span>ব্রেক</button>
+                <button type="button" class="drive-btn pedal gas" data-hold="up"><span>⬆</span>গ্যাস</button>
+            </div>`;
+        tc.appendChild(steer); tc.appendChild(right);
+        [steer, right].forEach(box => {
+            box.querySelectorAll('[data-hold]').forEach(el => {
+                const key = el.dataset.hold;
+                const on = e => { e.preventDefault(); touchState[key] = true; el.classList.add('active'); };
+                const off = e => { if (e) e.preventDefault(); touchState[key] = false; el.classList.remove('active'); };
+                el.addEventListener('touchstart', on, { passive: false });
+                el.addEventListener('touchend', off); el.addEventListener('touchcancel', off);
+                el.addEventListener('mousedown', on); el.addEventListener('mouseup', off); el.addEventListener('mouseleave', () => off());
+            });
+            const actions = { exit: () => toggleEnterExitVehicle(), interact: () => handleInteract(), attack: () => performAttack() };
+            box.querySelectorAll('[data-tap]').forEach(el => {
+                const fn = actions[el.dataset.tap];
+                el.addEventListener('touchstart', e => { e.preventDefault(); el.classList.add('active'); fn(); }, { passive: false });
+                el.addEventListener('touchend', () => el.classList.remove('active'));
+                el.addEventListener('click', fn);
+            });
+        });
+    }
+    let lastDriveMode = null;
+    function updateDriveMode() {
+        const inCar = !!(gameStarted && player.inVehicle && !inDisco);
+        if (inCar === lastDriveMode) return;
+        lastDriveMode = inCar;
+        document.documentElement.classList.toggle('in-car', inCar);
+        // switching controls: release everything that might still be held
+        ['up', 'down', 'left', 'right', 'boost'].forEach(k => { touchState[k] = false; });
+        document.querySelectorAll('.drive-btn.active, .joy-base.active').forEach(el => el.classList.remove('active'));
+        const knob = document.querySelector('.joy-knob'); if (knob) knob.style.transform = '';
+    }
+
     function setupGameplayExtras() {
         setupJoystick();
+        setupDrivePad();
         document.getElementById('btn-help').addEventListener('click', () => ControlsHelp.toggle());
         document.getElementById('btn-mouselock').addEventListener('click', () => MouseLock.toggle());
         document.addEventListener('pointerlockchange', () => MouseLock.onChange());
