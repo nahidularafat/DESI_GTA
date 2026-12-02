@@ -870,6 +870,8 @@
         robberyCooldown: 90,       // seconds before the same shop can be robbed again
         teaPrice: 400, teaHeal: 45,
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
+        // Police rams: each cop hits the hero once per ramEverySec (× difficulty enemyDmgMult); the car shields a bit
+        police: { ramHitFoot: 12, ramHitCar: 8, ramEverySec: 0.9 },
         // Player's car: crash damage = (speed - wallSafeSpeed) × wallDmgPerSpeed; car explodes at 0 HP
         car: { wallSafeSpeed: 12, wallDmgPerSpeed: 1.1, trafficBase: 8, trafficPerSpeed: 0.4, policeRamPerSec: 9, blastPlayerDmg: 25, hitCooldownMs: 500 },
         prices: { heal: 1000, car: 8000, pataka: 12000 }
@@ -3057,7 +3059,13 @@
                             }
                         }
                         if (dist < 4.5) {
-                            damagePlayer(5.5 * d.enemyDmgMult * dt);
+                            v.ramCd = (v.ramCd || 0) - dt;
+                            if (v.ramCd <= 0) {
+                                v.ramCd = BALANCE.police.ramEverySec;
+                                damagePlayer((player.inVehicle ? BALANCE.police.ramHitCar : BALANCE.police.ramHitFoot) * d.enemyDmgMult);
+                                screenShake = Math.max(screenShake || 0, 0.45);
+                                SoundFX.playCrash(0.8);
+                            }
                             if (player.inVehicle) damagePlayerVehicle(BALANCE.car.policeRamPerSec * d.enemyDmgMult * dt, false);
                             if (dist > 0.1) {
                                 v.x -= (dx / dist) * 1.2;
