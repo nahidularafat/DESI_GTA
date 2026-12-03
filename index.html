@@ -45,6 +45,10 @@
             50% { transform: scale(1.25); filter: drop-shadow(0 0 14px #00e5ff); }
         }
         .star-active { animation: starPulse 0.55s infinite; color: #ffd700; }
+        #wanted-stars .star { opacity: .18; filter: grayscale(1); }
+        #wanted-stars .star.star-active { opacity: 1; filter: none; }
+        #lives-stars .life { color: #facc15; text-shadow: 0 0 6px rgba(250,204,21,.7); }
+        #lives-stars .life.lost { color: rgba(255,255,255,.18); text-shadow: none; }
 
         @keyframes shonibarFlash {
             0%, 100% { transform: scale(1) rotate(-1deg); background: linear-gradient(90deg, #ff006e, #ffbe0b, #fb5607); }
@@ -202,7 +206,7 @@
         html.mobile-landscape #hud-actions span { display: none !important; }
         html.mobile-landscape #stats-panel { min-width: 118px !important; padding: 4px 8px !important; gap: 2px !important; border-radius: 12px !important; }
         html.mobile-landscape #stats-panel .text-lg { font-size: 15px !important; }
-        html.mobile-landscape #wanted-stars { font-size: 11px !important; }
+        html.mobile-landscape #wanted-stars, html.mobile-landscape #lives-stars { font-size: 11px !important; }
         html.mobile-landscape #weapon-badge { font-size: 9px !important; padding: 1px 5px !important; }
         html.mobile-landscape #minimap-wrap { position: fixed; left: 6px; top: 98px; padding: 3px !important; }
         html.mobile-landscape #minimap { width: 74px !important; height: 74px !important; }
@@ -439,8 +443,13 @@
                         ৳<span id="cash-val">৫০০</span>
                     </div>
                 </div>
-                <div id="wanted-stars" class="flex items-center gap-0.5 text-sm sm:text-base text-white/20 leading-none">
-                    <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+                <div class="flex items-center gap-2 leading-none">
+                    <div id="lives-stars" title="জীবন — ৩টা শেষ হলে গেম নতুন করে শুরু" class="flex items-center gap-0.5 text-sm sm:text-base">
+                        <span class="text-[9px] sm:text-[10px] text-amber-200 font-bold mr-0.5">জীবন</span><span class="life">★</span><span class="life">★</span><span class="life">★</span>
+                    </div>
+                    <div id="wanted-stars" title="পুলিশ কতটা খুঁজছে" class="flex items-center gap-0.5 text-xs sm:text-sm leading-none">
+                        <span class="star">🚨</span><span class="star">🚨</span><span class="star">🚨</span>
+                    </div>
                 </div>
                 <div class="w-full flex items-center gap-1.5">
                     <span class="text-[9px] sm:text-[10px] text-rose-300 font-bold w-6">HP</span>
@@ -900,6 +909,9 @@
         bribePerStar: 1500,        // × wanted stars × difficulty bribeMult
         robberyCooldown: 90,       // seconds before the same shop can be robbed again
         teaPrice: 400, teaHeal: 45,
+        maxWanted: 3,              // police level shown as 3 🚨
+        lives: 3,                  // ⭐ lives; all gone → the game restarts
+        damageMult: 1.5,           // every hit on the hero hurts 1.5× (HP drains faster)
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
         // Police rams: each cop hits the hero once per ramEverySec (× difficulty enemyDmgMult); the car shields a bit
         // gravity (units/s²), landing harder than hardLanding (fall speed) damages the car
@@ -947,7 +959,7 @@
         mesh: null, x: -30, y: 0, z: 14, rot: Math.PI, speed: 0,
         inVehicle: true, vehicle: null,
         cash: 500, health: 100, armor: 50, nitro: 100,
-        wanted: 0, wantedTimer: 0,
+        wanted: 0, wantedTimer: 0, lives: 3,
         weapon: 1, patakaUnlocked: false, attackCooldown: 0, punchAnim: 0,
         dancing: false, danceMove: 0,
         robbingShop: null, robberyTimer: 0,
@@ -3197,7 +3209,7 @@
         if (player.wanted <= 0) policeHijacksThisChase = 0;   // a new chase starts
         if (inDisco) return;
         const d = getDiff();
-        player.wanted = Math.min(5, player.wanted + n);
+        player.wanted = Math.min(BALANCE.maxWanted, player.wanted + n);
         player.wantedTimer = d.wantedClearTime;
         if (performance.now() - lastPoliceDialogue > 4500) {
             lastPoliceDialogue = performance.now();
@@ -3244,10 +3256,20 @@
     }
 
     function damagePlayer(dmg) {
+        if (isGameOver) return;
+        dmg *= BALANCE.damageMult;
         if (player.armor > 0) { const abs = Math.min(player.armor, dmg * 0.7); player.armor -= abs; dmg -= abs; }
         player.health = Math.max(0, player.health - dmg);
         if (player.health <= 0) {
             isGameOver = true;
+            player.lives = Math.max(0, player.lives - 1);
+            const last = player.lives <= 0;
+            document.getElementById('gameover-title').textContent = last ? 'গেম ওভার! (GAME OVER)' : 'খেলা শেষ! (WASTED)';
+            document.getElementById('gameover-sub').textContent = last
+                ? '⭐ সব জীবন শেষ! গেম একদম নতুন করে শুরু হবে।'
+                : `⭐ একটা জীবন গেল — আর ${toBn(player.lives)}টা বাকি। হাসপাতাল বিল বাবদ ৳৫০০ কাটা হবে।`;
+            document.getElementById('btn-respawn').textContent = last ? '🔄 নতুন করে শুরু করুন' : 'আবার রাস্তায় নামুন';
+            updateHUD();
             document.getElementById('gameover-modal').classList.remove('hidden');
             document.getElementById('gameover-modal').classList.add('flex');
         }
@@ -4131,6 +4153,7 @@
         document.getElementById('health-bar').style.width = `${player.health}%`;
         document.getElementById('armor-bar').style.width = `${player.armor}%`;
         document.querySelectorAll('#wanted-stars .star').forEach((s, i) => s.classList.toggle('star-active', i < player.wanted));
+        document.querySelectorAll('#lives-stars .life').forEach((s, i) => s.classList.toggle('lost', i >= player.lives));
         const kmh = player.inVehicle && player.vehicle ? Math.round(Math.abs(player.vehicle.speed) * 3.4) : Math.round(player.speed * 3);
         document.getElementById('speed-val').textContent = toBn(kmh);
         document.getElementById('mode-badge').textContent = inDisco ? '🪩 ডিস্কো ক্লাব' : (player.inVehicle && player.vehicle ? player.vehicle.label : 'পায়ে হাঁটা');
@@ -4363,6 +4386,7 @@
 
         document.querySelectorAll('.shop-item').forEach(b => b.addEventListener('click', () => handleShopBuy(b.dataset.buy)));
         document.getElementById('btn-respawn').addEventListener('click', () => {
+            if (player.lives <= 0) { location.reload(); return; }   // all lives gone: fresh game
             isGameOver = false; player.health = 100; player.armor = getDiff().startArmor; player.wanted = 0;
             player.cash = Math.max(0, player.cash - 500);
             document.getElementById('gameover-modal').classList.add('hidden');
