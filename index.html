@@ -338,6 +338,7 @@
         html.mobile-landscape #gameover-modal .go-title { font-size: 54px; }
         html.mobile-landscape #gameover-modal .go-card { padding: 10px; }
         html.mobile-landscape #gameover-modal .go-sub { font-size: 12px; margin-bottom: 6px; }
+        #boost-bar.nitro-cool { background: linear-gradient(90deg, #7f1d1d, #ef4444) !important; opacity: .75; }
     </style>
 </head>
 <body class="text-white">
@@ -948,8 +949,10 @@
         teaPrice: 400, teaHeal: 45,
         maxWanted: 3,              // police level shown as 3 🚨
         lives: 5,                  // ⭐ hospital comebacks; all used → the game restarts
-        damageMult: 1.5,
-        hospitalBills: [500, 1000, 5000, 10000, 25000],   // 1st, 2nd, 3rd... death; can't pay → BROKE           // every hit on the hero hurts 1.5× (HP drains faster)
+        damageMult: 1.8,           // every hit on the hero hurts 1.8× (car HP is separate and unchanged)
+        hospitalBills: [500, 1000, 5000, 10000, 25000],   // 1st, 2nd, 3rd... death; can't pay → BROKE
+        // Nitro: burns out in ~2.5 s; when empty it overheats and stays locked until it refills to 100%
+        nitro: { drain: 40, sprintDrain: 22, recharge: 12, delay: 1.5 },
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
         // Police rams: each cop hits the hero once per ramEverySec (× difficulty enemyDmgMult); the car shields a bit
         // gravity (units/s²), landing harder than hardLanding (fall speed) damages the car
@@ -996,7 +999,7 @@
     const player = {
         mesh: null, x: -30, y: 0, z: 14, rot: Math.PI, speed: 0,
         inVehicle: true, vehicle: null,
-        cash: 500, health: 100, armor: 50, nitro: 100,
+        cash: 500, health: 100, armor: 50, nitro: 100, nitroLock: false, nitroIdle: 9,
         wanted: 0, wantedTimer: 0, lives: 5, deaths: 0,
         weapon: 1, patakaUnlocked: false, attackCooldown: 0, punchAnim: 0,
         dancing: false, danceMove: 0,
@@ -2969,7 +2972,7 @@
             if (player.cash < BALANCE.teaPrice) { showToast(`মালাই চায়ের জন্য ৳${fmtTaka(BALANCE.teaPrice)} লাগবে মামা!`, 'text-rose-400'); return; }
             player.cash -= BALANCE.teaPrice;
             player.health = Math.min(100, player.health + BALANCE.teaHeal);
-            player.nitro = 100;
+            player.nitro = 100; player.nitroLock = false;
             SoundFX.playChime();
             showSubtitle('ডিপজল মামা', 'আহো ভাতিজা আহো! স্পেশাল মালাই চা খা! গায়ের জোর আর নাইট্রো ফুল হয়ে যাবে!', mamaShop);
             showToast('☕ স্পেশাল মালাই চা! +৪৫ HP ও ১০০% নাইট্রো!', 'text-emerald-400');
@@ -3029,7 +3032,7 @@
             // Mission 2A: Meet Dipjol Mama at Tea Shop
             if (discoMission.stage === 2 && !player.visitedMamaM2 && sMama && Math.hypot(player.x - sMama.x, player.z - sMama.z) < 8) {
                 player.visitedMamaM2 = true;
-                player.health = 100; player.nitro = 100;
+                player.health = 100; player.nitro = 100; player.nitroLock = false;
                 showSubtitle('ডিপজল মামা', 'হুমম... পেনড্রাইভে পাসওয়ার্ড লক! (চায়ে চুমুক) শোন ভাতিজা, জব্বারের সব কালো টাকা লুকানো আছে বিকাশ এজেন্টের কাছে—চালে চালে লুট কইরা আন!', sMama, true);
                 showToast('☕ ডিপজল মামার চা! এবার বিকাশ এজেন্ট থেকে ফান্ড লুট করো!', 'text-amber-300');
                 return;
@@ -3469,12 +3472,32 @@
         drawMinimap(elapsed);
     }
 
+    // ==================== NITRO with overheat cooldown ====================
+    function nitroReady(min) { return !player.nitroLock && player.nitro > min; }
+    function burnNitro(rate, dt) {
+        player.nitroIdle = 0;
+        player.nitro = Math.max(0, player.nitro - rate * dt);
+        if (player.nitro <= 5 && !player.nitroLock) {       // burnt out (use stops at 2–5%, so lock here)
+            player.nitro = 0; player.nitroLock = true;
+            showToast('🔥 নাইট্রো গরম হয়ে গেছে! পুরো ঠান্ডা (১০০%) না হওয়া পর্যন্ত অপেক্ষা করো', 'text-orange-400');
+        }
+    }
+    function rechargeNitro(dt) {
+        player.nitroIdle += dt;
+        if (player.nitroIdle < BALANCE.nitro.delay) return;          // short pause after use before it refills
+        player.nitro = Math.min(100, player.nitro + BALANCE.nitro.recharge * dt);
+        if (player.nitroLock && player.nitro >= 100) {
+            player.nitroLock = false;
+            showToast('✅ নাইট্রো আবার রেডি!', 'text-cyan-300');
+        }
+    }
+
     function updatePlayerVehicle(dt) {
         const v = player.vehicle;
         const accel = (keys['KeyW'] || keys['ArrowUp'] || touchState.up ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] || touchState.down ? 1 : 0);
         let steer = (keys['KeyA'] || keys['ArrowLeft'] || touchState.left ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] || touchState.right ? 1 : 0);
         if (steer === 0 && Tilt.on) steer = Tilt.value;   // phone tilted like a steering wheel
-        const nitroActive = (keys['ShiftLeft'] || keys['ShiftRight'] || touchState.boost) && player.nitro > 2 && accel > 0;
+        const nitroActive = (keys['ShiftLeft'] || keys['ShiftRight'] || touchState.boost) && nitroReady(2) && accel > 0;
 
         const maxSp = v.maxSpeed * (nitroActive ? 1.45 : 1);
         if (accel !== 0) v.speed += accel * (nitroActive ? 54 : 36) * dt;
@@ -3482,13 +3505,13 @@
         v.speed = Math.max(-18, Math.min(maxSp, v.speed));
 
         if (nitroActive) {
-            player.nitro = Math.max(0, player.nitro - 32 * dt);
+            burnNitro(BALANCE.nitro.drain, dt);
             spawnParticle(v.x - Math.sin(v.rot) * 2.5, v.y + 0.5, v.z - Math.cos(v.rot) * 2.5, 0x00f5d4, 0.24);
             if (performance.now() - lastDipjolCall > 11000) {
                 lastDipjolCall = performance.now();
                 triggerDialogue('dipjol', v);
             }
-        } else player.nitro = Math.min(100, player.nitro + 16 * dt);
+        } else rechargeNitro(dt);
 
         if (Math.abs(v.speed) > 0.5) {
             const dir = v.speed >= 0 ? 1 : -1;
@@ -3549,7 +3572,7 @@
         const fwdInput = (keys['KeyW'] || keys['ArrowUp'] || touchState.up ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] || touchState.down ? 1 : 0);
         const rightInput = (keys['KeyD'] || keys['ArrowRight'] || touchState.right ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] || touchState.left ? 1 : 0);
 
-        const sprint = (keys['ShiftLeft'] || keys['ShiftRight'] || touchState.boost) && player.nitro > 5;
+        const sprint = (keys['ShiftLeft'] || keys['ShiftRight'] || touchState.boost) && nitroReady(5);
         const speed = sprint ? 15 : 9;
 
         if (fwdInput !== 0 || rightInput !== 0) {
@@ -3573,10 +3596,10 @@
             player.mesh.userData.leftLeg.rotation.x = sw; player.mesh.userData.rightLeg.rotation.x = -sw;
             player.mesh.userData.leftArm.rotation.x = -sw;
             if (player.punchAnim <= 0) player.mesh.userData.rightArm.rotation.x = player.weapon >= 3 ? -1.4 : sw;
-            if (sprint) player.nitro = Math.max(0, player.nitro - 22 * dt);
+            if (sprint) burnNitro(BALANCE.nitro.sprintDrain, dt); else rechargeNitro(dt);
         } else {
             player.speed = 0;
-            player.nitro = Math.min(100, player.nitro + 22 * dt);
+            rechargeNitro(dt);
 
             if (player.dancing) {
                 animatePlayerDance(elapsed, dt);
@@ -4240,8 +4263,10 @@
         const kmh = player.inVehicle && player.vehicle ? Math.round(Math.abs(player.vehicle.speed) * 3.4) : Math.round(player.speed * 3);
         document.getElementById('speed-val').textContent = toBn(kmh);
         document.getElementById('mode-badge').textContent = inDisco ? '🪩 ডিস্কো ক্লাব' : (player.inVehicle && player.vehicle ? player.vehicle.label : 'পায়ে হাঁটা');
-        document.getElementById('boost-pct').textContent = `${toBn(Math.round(player.nitro))}%`;
-        document.getElementById('boost-bar').style.width = `${player.nitro}%`;
+        document.getElementById('boost-pct').textContent = player.nitroLock ? `🔥 কুলডাউন ${toBn(Math.round(player.nitro))}%` : `${toBn(Math.round(player.nitro))}%`;
+        const bb = document.getElementById('boost-bar');
+        bb.style.width = `${player.nitro}%`;
+        bb.classList.toggle('nitro-cool', player.nitroLock);
         const pv = player.inVehicle && player.vehicle;
         document.getElementById('car-hp-row').style.display = pv && !inDisco ? '' : 'none';
         if (pv) {
