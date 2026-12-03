@@ -63,6 +63,16 @@ try {
     await sleep(500);
     console.log('button:', JSON.stringify(await ev(`(() => { const r = document.getElementById('ls-go').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), screenH: innerHeight, visible: r.bottom <= innerHeight && r.top >= 0 && r.height > 0 }; })()`)));
     await shot(path.join(os.tmpdir(), 'dg-loading.png'));
+  } else if (mode === 'onfoot') {
+    // phone in landscape: start the game, get out of the car, check the joystick
+    await send('Emulation.setDeviceMetricsOverride', { width: 891, height: 411, deviceScaleFactor: 2, mobile: true });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await open(pathToFileURL(path.join(ROOT, 'app', 'assets', 'game', 'index.html')).href + '?vc-test');
+    await startGame();
+    await ev(`(() => { SoundFX.muted = true; if (player.inVehicle) toggleEnterExitVehicle(); })()`); await sleep(1500);
+    console.log('joystick:', JSON.stringify(await ev(`(() => { const q = s => document.querySelector(s); const box = el => { if (!el) return null; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), display: cs.display, vis: cs.visibility, op: cs.opacity }; };
+      return { inVehicle: player.inVehicle, htmlClass: document.documentElement.className, touch: box(q('#touch-controls')), dpad: box(q('#dpad')), joy: box(q('.joy-base')), steer: box(q('#steer-pad')) }; })()`)));
+    await shot(path.join(os.tmpdir(), 'dg-onfoot.png'));
   } else if (mode === 'mobile') {
     // phone in landscape (Pixel-like 915×412, touch) → start screen check
     await send('Emulation.setDeviceMetricsOverride', { width: 915, height: 412, deviceScaleFactor: 2, mobile: true });
