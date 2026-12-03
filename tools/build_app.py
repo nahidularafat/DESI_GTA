@@ -59,6 +59,23 @@ RULES = [
     ('🎵 "আজ শনিবার" গান লোড হচ্ছে...', '🎵 ডিস্কো মিউজিক লোড হচ্ছে...', 1),
     # --- poster without the GTA-style logo ---
     ("assets/loading.jpg", "assets/app_splash.jpg", 3),
+    # --- phone app: no keyboard keys in the text, point at the touch buttons instead ---
+    ('bg-emerald-500/40 rounded text-white mx-1">H</span> চেপে মামার', 'bg-emerald-500/40 rounded text-white mx-1">☕ চা খান</span> বাটনে মামার', 1),
+    ('bg-cyan-500/40 rounded text-white mx-1">H</span> চেপে আবুল', 'bg-cyan-500/40 rounded text-white mx-1">🛡️ বর্ম কিনুন</span> বাটনে আবুল', 1),
+    ('mx-1">H</span> মালাই চা (৳৪০০)', 'mx-1">☕ চা খান</span> বাটন (৳৪০০)', 1),
+    ('mx-1">H</span> সোনালি বর্ম (৳৮০০)', 'mx-1">🛡️ বর্ম কিনুন</span> বাটন (৳৮০০)', 1),
+    ('mx-1">E</span> ডাকাতি (', 'mx-1">🎯 মিশন</span> চেপে ধরে রাখুন: ডাকাতি (', 1),
+    ('mx-1">E</span> চেপে', 'mx-1">🎯 মিশন</span> বাটন চেপে', 5),
+    (' [1-4]', '', 5),
+    ('[F] চেপে উঠে পড়ো', '🚗 উঠুন বাটন চেপে উঠে পড়ো', 1),
+    (' [F]', ' (🚗 বাটন)', 3),
+    ('শপ [B] থেকে', 'শপ 🛒 থেকে', 1),
+    ('[E]', '(🎯 মিশন বাটন)', 1),
+    ('নাচতে V চাপুন', 'নাচতে 💃 নাচুন বাটন চাপুন', 1),
+    ('🎯 মিশন/E', '🎯 মিশন', 1),
+    ('data-tap="interact">🎯 E<', 'data-tap="interact">🎯 মিশন<', 1),
+    ('🎯 E — ', '🎯 মিশন — ', 0),
+    ('মিশন/E', 'মিশন', 0),
     # --- the app speaks through the phone's text-to-speech ---
     ("▶ ট্যাপ করে শুরু করুন", "▶ ট্যাপ করে শুরু করুন (Tap to continue)", 1),
     ("<script src=\"assets/content.js\"", "<script>window.NATIVE_TTS = true; window.IS_APP = true;</script>\n    <script src=\"assets/content.js\"", 1),

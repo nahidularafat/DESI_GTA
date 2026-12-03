@@ -73,6 +73,27 @@ try {
     console.log('joystick:', JSON.stringify(await ev(`(() => { const q = s => document.querySelector(s); const box = el => { if (!el) return null; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), display: cs.display, vis: cs.visibility, op: cs.opacity }; };
       return { inVehicle: player.inVehicle, htmlClass: document.documentElement.className, touch: box(q('#touch-controls')), dpad: box(q('#dpad')), joy: box(q('.joy-base')), steer: box(q('#steer-pad')) }; })()`)));
     await shot(path.join(os.tmpdir(), 'dg-onfoot.png'));
+  } else if (mode === 'touchtest') {
+    // phone app: buy button next to Mama's shop, hold-to-rob with the touch E button, no PC buttons
+    await send('Emulation.setDeviceMetricsOverride', { width: 891, height: 411, deviceScaleFactor: 2, mobile: true });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await open(pathToFileURL(path.join(ROOT, 'app', 'assets', 'game', 'index.html')).href + '?vc-test');
+    await startGame();
+    const vis = id => `(() => { const e = document.getElementById('${id}'); if (!e) return 'missing'; const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' ? 'visible' : 'hidden'; })()`;
+    console.log('pc buttons:', JSON.stringify({ mouselock: await ev(vis('btn-mouselock')), touchToggle: await ev(vis('btn-touch-toggle')), isApp: await ev(`document.documentElement.classList.contains('is-app')`) }));
+    await ev(`(() => { SoundFX.muted = true; if (player.inVehicle) toggleEnterExitVehicle(); const s = shops[0]; player.x = s.x; player.z = s.z + 3; player.cash = 5000; })()`); await sleep(1200);
+    console.log('at Mama:', JSON.stringify({ buy: await ev(vis('t-buy')), label: await ev(`document.getElementById('t-buy').textContent`), prompt: await ev(`document.getElementById('interact-prompt').textContent.trim()`) }));
+    await shot(path.join(os.tmpdir(), 'dg-touch-mama.png'));
+    await ev(`(() => { const b = document.getElementById('t-buy'); b.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true })); })()`); await sleep(300);
+    console.log('after tea: cash', await ev('player.cash'));
+    // rob a normal shop by holding the touch E button
+    const robIdx = await ev(`(() => { discoMission.stage = 3; const i = shops.findIndex((s, k) => k >= 2 && s.cooldown <= 0); const s = shops[i]; player.x = s.x; player.z = s.z + 3; return i; })()`);
+    await sleep(800);
+    const before = await ev('player.cash');
+    await ev(`document.getElementById('t-interact').dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true }))`);
+    for (let i = 0; i < 4; i++) { await sleep(800); console.log('  hold', JSON.stringify(await ev(`({ E: keys['KeyE'], robbing: player.robbingShop && player.robbingShop.name, t: player.robberyTimer, paused: isPaused, near: shops.map(s => Math.round(Math.hypot(player.x - s.x, player.z - s.z))), inV: player.inVehicle })`))); }
+    await ev(`document.getElementById('t-interact').dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))`);
+    console.log('rob shop', robIdx, ': cash', before, '→', await ev('player.cash'), 'wanted', await ev('player.wanted'));
   } else if (mode === 'mobile') {
     // phone in landscape (Pixel-like 915×412, touch) → start screen check
     await send('Emulation.setDeviceMetricsOverride', { width: 915, height: 412, deviceScaleFactor: 2, mobile: true });

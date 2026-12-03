@@ -344,6 +344,9 @@
         #start-op { margin-top: 4px; font-size: clamp(24px, 5vw, 34px); font-weight: 700; line-height: 1.15;
             background: linear-gradient(180deg, #fff7d6 0%, #ffd166 45%, #ff8800 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
             filter: drop-shadow(0 2px 0 #1a0630) drop-shadow(0 0 14px rgba(255,190,11,.45)); }
+        /* Android app: nothing for keyboard / mouse / admins */
+        html.is-app #btn-touch-toggle, html.is-app #btn-mouselock, html.is-app #start-controls,
+        html.is-app [data-admin-only], html.is-app .studio-modal { display: none !important; }
     </style>
 </head>
 <body class="text-white">
@@ -655,6 +658,7 @@
                 <button id="t-dance" class="t-btn px-2.5 h-11 rounded-2xl text-xs font-bold text-fuchsia-300 flex items-center justify-center">💃 নাচুন</button>
                 <button id="t-weap" class="t-btn px-2.5 h-11 rounded-2xl text-xs font-bold text-cyan-300 flex items-center justify-center">🔄 অস্ত্র</button>
                 <button id="t-hijack" class="t-btn px-2.5 h-11 rounded-2xl text-xs font-bold text-emerald-300 flex items-center justify-center">🚗 উঠুন/নামুন</button>
+                <button id="t-buy" class="t-btn hidden px-2.5 h-11 rounded-2xl text-xs font-bold text-emerald-300 border-emerald-400/70 items-center justify-center">☕ চা খান</button>
             </div>
             <div class="flex gap-2 items-end">
                 <button id="t-boost" class="t-btn px-3 h-13 py-3 rounded-2xl text-xs font-bold text-amber-300">⚡ নাইট্রো</button>
@@ -936,7 +940,8 @@
 
     const keys = {};
     const touchState = { up: false, down: false, left: false, right: false, boost: false };
-    let touchUIEnabled = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth < 820);
+    let touchUIEnabled = !!window.IS_APP || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth < 820);
+    if (window.IS_APP) document.documentElement.classList.add('is-app');   // phone app: touch only, no PC controls
 
     const DANCE_NAMES = ['ডিস্কো পয়েন্ট', 'বলিউড/ঢালিউড ঝটকা', 'স্পিন মাস্টার', 'রোবট ওয়েভ'];
 
@@ -3011,6 +3016,17 @@
         }
     }
 
+    // touch: the "H" shop service as a button that only shows next to Mama's tea stall / the jeweller
+    let buyBtnState = null;
+    function updateBuyButton(idx) {
+        if (idx === buyBtnState) return;
+        buyBtnState = idx;
+        const b = document.getElementById('t-buy');
+        if (!b) return;
+        b.classList.toggle('hidden', idx < 0); b.classList.toggle('flex', idx >= 0);
+        if (idx >= 0) b.textContent = idx === 0 ? '☕ চা খান' : '🛡️ বর্ম কিনুন';
+    }
+
     function handleInteract() {
         if (!gameStarted || isPaused || isGameOver) return;
 
@@ -3912,6 +3928,7 @@
         } else {
             player.robbingShop = null; barWrap.classList.add('hidden'); promptEl.classList.add('hidden');
         }
+        updateBuyButton(nearShop && !inDisco && (nearShopIdx === 0 || nearShopIdx === 1) ? nearShopIdx : -1);
 
         let copNearby = false;
         vehicles.forEach(v => {
@@ -4535,6 +4552,7 @@
         bindHold('t-left', 'left'); bindHold('t-right', 'right'); bindHold('t-boost', 'boost');
 
         const bindTap = (id, fn) => {
+            if (!document.getElementById(id)) return;
             const el = document.getElementById(id);
             el.addEventListener('touchstart', e => { e.preventDefault(); fn(); });
             el.addEventListener('click', fn);
@@ -4543,7 +4561,8 @@
         bindTap('t-attack', performAttack);
         bindTap('t-dance', toggleOrSwitchDance);
         bindTap('t-jump', playerJump);
-        bindTap('t-interact', handleInteract);
+        bindInteractHold(document.getElementById('t-interact'));
+        bindTap('t-buy', handleShopSpecialService);
         bindTap('t-weap', () => setWeapon((player.weapon % (player.patakaUnlocked ? 4 : 3)) + 1));
     }
 
@@ -5678,7 +5697,7 @@
     // ==================== CONTROLS HELP (top-left, GTA style) ====================
     const ControlsHelp = {
         pinned: false, hideAt: 0, lastMode: '',
-        isTouch() { return document.documentElement.classList.contains('mobile-landscape') || (window.matchMedia && matchMedia('(pointer: coarse)').matches); },
+        isTouch() { return !!window.IS_APP || document.documentElement.classList.contains('mobile-landscape') || (window.matchMedia && matchMedia('(pointer: coarse)').matches); },
         mode() { return inDisco ? 'disco' : (player.inVehicle ? 'car' : 'foot'); },
         html(mode) {
             const k = t => `<kbd>${t}</kbd>`;
@@ -5816,6 +5835,16 @@
 
     // ==================== ROBLOX-STYLE DRIVING CONTROLS ====================
     // On foot: the joystick. In a car: ◀ ▶ steering on the left, gas / brake pedals + nitro / exit / E / attack on the right.
+    // E on a touch button: tap = interact, keep holding = rob the shop (same as holding E on a keyboard)
+    function bindInteractHold(el) {
+        if (!el) return;
+        const on = e => { if (e) e.preventDefault(); keys['KeyE'] = true; el.classList.add('active'); handleInteract(); };
+        const off = e => { if (e) e.preventDefault(); keys['KeyE'] = false; el.classList.remove('active'); };
+        el.addEventListener('touchstart', on, { passive: false });
+        el.addEventListener('touchend', off); el.addEventListener('touchcancel', off);
+        el.addEventListener('mousedown', on); el.addEventListener('mouseup', off); el.addEventListener('mouseleave', () => { if (keys['KeyE']) off(); });
+    }
+
     function setupDrivePad() {
         const tc = document.getElementById('touch-controls');
         if (!tc) return;
@@ -5848,6 +5877,7 @@
             });
             const actions = { exit: () => toggleEnterExitVehicle(), interact: () => handleInteract(), attack: () => performAttack(), tilt: () => Tilt.toggle() };
             box.querySelectorAll('[data-tap]').forEach(el => {
+                if (el.dataset.tap === 'interact') { bindInteractHold(el); return; }
                 const fn = actions[el.dataset.tap];
                 el.addEventListener('touchstart', e => { e.preventDefault(); el.classList.add('active'); fn(); }, { passive: false });
                 el.addEventListener('touchend', () => el.classList.remove('active'));
