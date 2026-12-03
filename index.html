@@ -123,7 +123,7 @@
         #loading-screen .ls-credit { font-size: 13px; font-weight: 700; color: #e9d5ff; margin-top: 4px; letter-spacing: .3px; }
         #loading-screen .ls-credit b { color: #00f5d4; }
         #loading-screen .ls-rotate-hint { display: none; font-size: 12px; font-weight: 700; color: #7dd3fc; margin-top: 2px; }
-        html.rotate-landscape #loading-screen .ls-rotate-hint, html.mobile-landscape #loading-screen .ls-rotate-hint { display: block; }
+        html.rotate-landscape #loading-screen .ls-rotate-hint { display: block; }
         #loading-screen .ls-visitors { font-size: 13px; font-weight: 700; color: #bbf7d0; margin-top: 3px; }
         #loading-screen .ls-visitors b { color: #4ade80; font-size: 15px; }
         [data-visitor-wrap][hidden] { display: none !important; }
@@ -384,10 +384,26 @@
     </div>
 
     <script>
+        // Plain ES5 on purpose: this must still run on very old phone browsers / WebViews.
+        (function () {
+            var m = navigator.userAgent.match(/Chrome\/(\d+)/);
+            window.BOOT_CHROME = m ? +m[1] : 0;
+            window.BOOT_ERRORS = [];
+            window.addEventListener('error', function (e) {
+                var msg = (e && e.message) || 'unknown error';
+                window.BOOT_ERRORS.push(msg + (e && e.lineno ? ' @' + e.lineno : ''));
+                var ls = document.getElementById('loading-screen');
+                if (ls && !ls.classList.contains('is-ready')) document.getElementById('ls-status').textContent = '⚠️ সমস্যা: ' + msg;
+            });
+        })();
         setTimeout(function () {
             var ls = document.getElementById('loading-screen');
-            if (ls && !ls.classList.contains('is-ready') && typeof THREE === 'undefined') {
-                document.getElementById('ls-status').textContent = '⚠️ ইন্টারনেট লাগবে — 3D ইঞ্জিন লোড হয়নি। কানেকশন চেক করে রিফ্রেশ করুন।';
+            if (!ls || ls.classList.contains('is-ready')) return;
+            var st = document.getElementById('ls-status');
+            if (window.BOOT_CHROME && window.BOOT_CHROME < 80) {
+                st.textContent = '⚠️ ফোনের "Android System WebView" অনেক পুরোনো (v' + window.BOOT_CHROME + ')। Play Store থেকে "Android System WebView" আর "Chrome" আপডেট করে গেমটা আবার খুলুন।';
+            } else if (typeof THREE === 'undefined') {
+                st.textContent = '⚠️ 3D ইঞ্জিন লোড হয়নি। অ্যাপ/পেজ বন্ধ করে আবার খুলুন।';
             }
         }, 15000);
     </script>
@@ -1246,7 +1262,7 @@
 
         const audio = new Audio();
         audio.loop = true;
-        audio.volume = parseFloat(document.getElementById('dj-volume')?.value || '0.85');
+        audio.volume = parseFloat((document.getElementById('dj-volume') || {}).value || '0.85');
         if (isBlob) audio._blobUrl = srcUrl;
         audio.src = srcUrl;
 
@@ -3912,7 +3928,7 @@
                     v.stuckWin = (v.stuckWin || 0) + dt;
                     v.rerouteCd = Math.max(0, (v.rerouteCd || 0) - dt);
                     if (v.stuckWin >= BALANCE.police.stuckCheckSec) {
-                        const moved = Math.hypot(v.x - (v.checkX ?? v.x), v.z - (v.checkZ ?? v.z));
+                        const moved = Math.hypot(v.x - (v.checkX != null ? v.checkX : v.x), v.z - (v.checkZ != null ? v.checkZ : v.z));
                         if (moved < BALANCE.police.stuckMinMove && dist > 48 && !(v.stallTimer > 0) && v.rerouteCd <= 0) {
                             const sp = roadPointNear(player.x, player.z, 60, 90);
                             v.x = sp.x; v.z = sp.z; v.rerouteCd = BALANCE.police.rerouteCooldownSec;
@@ -5875,16 +5891,17 @@
         },
         ready() {
             const el = document.getElementById('loading-screen');
+            if (!el || el.classList.contains('is-ready')) return;
             el.classList.add('is-ready');
             this.set(100, '✅ সব রেডি! আজ শনিবার — চলো শুরু করি!');
             const go = () => {
-                goLandscapeFullscreen();
+                if (!window.IS_APP) goLandscapeFullscreen();   // the Android app is already fullscreen + landscape
                 SoundFX.init();
                 VoiceBank.ensureCtx();
                 el.classList.add('fade-out');
                 setTimeout(() => el.remove(), 650);
             };
-            document.getElementById('ls-go').addEventListener('click', go, { once: true });
+            el.addEventListener('click', go, { once: true });   // tap anywhere (the button is inside)
         },
         fail(msg) { this.set(100, msg); document.getElementById('ls-fill').style.background = '#dc2626'; }
     };
@@ -5906,6 +5923,7 @@
     }
 
     const waitMs = ms => new Promise(r => setTimeout(r, ms));
+    const upTo = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), waitMs(ms)]);   // step may not block loading
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 
     window.onViewportFit = (w, h) => {
@@ -5927,21 +5945,22 @@
                 ]).catch(() => {});
             }
             LoadingScreen.set(18, 'কনটেন্ট খোঁজা হচ্ছে (সার্ভার / assets)...');
-            await RemoteContent.load();
+            await upTo(RemoteContent.load(), 5000);
             AdSystem.showNumbers = RemoteContent.isAdmin();
             LoadingScreen.set(32, 'বাপের রাস্তা আর বিল্ডিং বানানো হচ্ছে...');
             await nextFrame();
             if (typeof THREE === 'undefined') throw new Error('three');
             initScene();
+            window.BOOT_SCENE = true;
             setupEvents();
             setupArafExtras();
             setupGameplayExtras();
             LoadingScreen.set(55, '📢 Araf\'s Tech বিলবোর্ড লাগানো হচ্ছে...');
-            await AdSystem.init();
+            await upTo(AdSystem.init(), 8000);
             LoadingScreen.set(72, '🎙️ ভয়েস লোড হচ্ছে...');
-            await VoiceBank.init();
+            await upTo(VoiceBank.init(), 5000);
             LoadingScreen.set(86, '🎵 "আজ শনিবার" গান লোড হচ্ছে...');
-            await initStaticAndPersistentAudio();
+            await upTo(initStaticAndPersistentAudio(), 8000);
             animate();
             const minShow = 2200 - (performance.now() - started);
             if (minShow > 0) { LoadingScreen.set(95, 'প্রায় রেডি...'); await waitMs(minShow); }
@@ -5950,7 +5969,9 @@
             console.error(e);
             LoadingScreen.fail(e && e.message === 'three'
                 ? '⚠️ ইন্টারনেট লাগবে — 3D ইঞ্জিন (Three.js) লোড হয়নি। পেজ রিফ্রেশ করুন।'
-                : '⚠️ লোড করতে সমস্যা হয়েছে — পেজ রিফ্রেশ করুন।');
+                : '⚠️ লোড করতে সমস্যা হয়েছে: ' + ((e && e.message) || e) + (window.BOOT_CHROME && BOOT_CHROME < 80 ? ' — Play Store থেকে "Android System WebView" আপডেট করুন।' : ' — অ্যাপ/পেজ আবার খুলুন।'));
+            // the world is built: let the player in anyway
+            if (window.BOOT_SCENE) { try { animate(); } catch (e2) {} LoadingScreen.ready(); }
         }
     };
 

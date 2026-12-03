@@ -1,6 +1,6 @@
 // Renders the store art with headless Chrome.
 //   node tools/art/render.mjs scene     → tools/art/scene.png (game view without HUD)
-//   node tools/art/render.mjs art       → assets/app_poster.jpg, app/store/feature_graphic.png, app/store/icon_*.png
+//   node tools/art/render.mjs art       → app/store/poster_1920.jpg, app/store/feature_graphic.png, app/store/icon_*.png
 //   node tools/art/render.mjs shots     → app/store/screenshot_*.png (from the app build)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -49,10 +49,20 @@ try {
     await sleep(1500);
     await shot(path.join(ROOT, 'tools', 'art', 'scene.png'));
   } else if (mode === 'art') {
-    await size(1920, 1080); await open(art('poster.html')); await shot(path.join(ROOT, 'assets', 'app_poster.jpg'), 'jpeg');
+    await size(1920, 1080); await open(art('poster.html')); await shot(path.join(STORE, 'poster_1920.jpg'), 'jpeg');
     await size(1024, 500); await open(art('poster.html')); await shot(path.join(STORE, 'feature_graphic.png'));
     await size(1024, 1024); await open(art('icon.html')); await shot(path.join(STORE, 'icon_1024.png'));
     await open(art('icon.html', '?fg=1')); await shot(path.join(STORE, 'icon_foreground.png'), 'png', true);
+  } else if (mode === 'loading') {
+    // small phone in landscape (e.g. 720p phone: 760×340 CSS px): is the start button visible without clicking?
+    const [w, h] = (process.argv[3] || '760x340').split('x').map(Number);
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await open(pathToFileURL(path.join(ROOT, 'app', 'assets', 'game', 'index.html')).href + '?vc-test');
+    for (let i = 0; i < 240; i++) { if (await ev(`!!document.querySelector('#loading-screen.is-ready')`) === true) break; await sleep(250); }
+    await sleep(500);
+    console.log('button:', JSON.stringify(await ev(`(() => { const r = document.getElementById('ls-go').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), screenH: innerHeight, visible: r.bottom <= innerHeight && r.top >= 0 && r.height > 0 }; })()`)));
+    await shot(path.join(os.tmpdir(), 'dg-loading.png'));
   } else if (mode === 'mobile') {
     // phone in landscape (Pixel-like 915×412, touch) → start screen check
     await send('Emulation.setDeviceMetricsOverride', { width: 915, height: 412, deviceScaleFactor: 2, mobile: true });

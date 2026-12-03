@@ -2,10 +2,10 @@
 Builds the Play Store version of the game into app/assets/game/.
 
 The web game (index.html) stays as it is. The app copy:
-  - is renamed DESI GANGSTER (no "GTA" trademark),
+  - is renamed OPERATION SHONIBAR (no "GTA" trademark),
   - has no real people's names (Dipjol, Mayuri) and no brand names (bKash, Hakimpuri),
   - has no copyrighted song (the disco uses the built-in synth music),
-  - uses its own poster (assets/app_poster.jpg) instead of the GTA-style poster.
+  - opens with its own splash image (assets/app_splash.jpg = 'Operation Soniba.png').
 
 Run:  python tools/build_app.py      (then: cd app && flutter build appbundle)
 """
@@ -15,8 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'index.html'
 OUT = ROOT / 'app' / 'assets' / 'game'
 
-APP_NAME = 'DESI GANGSTER'
-APP_NAME_BN = 'দেশি গ্যাংস্টার'
+APP_NAME = 'OPERATION SHONIBAR'
+APP_NAME_BN = 'অপারেশন শনিবার'
 
 
 def variants(t):
@@ -32,10 +32,10 @@ def variants(t):
 RULES = [
     # --- game name (GTA is a Rockstar trademark) ---
     ("DESI GTA 6 — দেশি জিটিএ ৬", f"{APP_NAME} — {APP_NAME_BN}", 1),
-    ("DESI GTA 6 KING", f"{APP_NAME} KING", 2),
+    ("DESI GTA 6 KING", "শনিবারের KING", 2),
     ("DESI GTA 6", APP_NAME, 2),
     ("দেশি জিটিএ ৬", APP_NAME_BN, 1),
-    ("দেশি জিটিএ কিং", APP_NAME_BN + " কিং", 1),
+    ("দেশি জিটিএ কিং", "শনিবারের কিং", 1),
     ("আসল GTA 5/6 স্টাইল", "হলিউড অ্যাকশন স্টাইল", 1),
     ("অপারেশন শনিবার — GTA 6 স্টোরি", "অপারেশন শনিবার — পুরো স্টোরি", 1),
     # --- real people ---
@@ -58,8 +58,9 @@ RULES = [
     ("আজ শনিবার, নাচবে চলো আজ!", "শনিবারের রাত, চলো নাচি!", 1),
     ('🎵 "আজ শনিবার" গান লোড হচ্ছে...', '🎵 ডিস্কো মিউজিক লোড হচ্ছে...', 1),
     # --- poster without the GTA-style logo ---
-    ("assets/loading.jpg", "assets/app_poster.jpg", 3),
+    ("assets/loading.jpg", "assets/app_splash.jpg", 3),
     # --- the app speaks through the phone's text-to-speech ---
+    ("▶ ট্যাপ করে শুরু করুন", "▶ ট্যাপ করে শুরু করুন (Tap to continue)", 1),
     ("<script src=\"assets/content.js\"", "<script>window.NATIVE_TTS = true; window.IS_APP = true;</script>\n    <script src=\"assets/content.js\"", 1),
 ]
 
@@ -90,7 +91,7 @@ def build():
     for d in ('lib', 'fonts', 'bb', 'voices'):
         if (A / d).exists():
             shutil.copytree(A / d, OUT / 'assets' / d)
-    for f in ('content.js', 'app_poster.jpg'):
+    for f in ('content.js', 'app_splash.jpg'):
         if not (A / f).exists():
             sys.exit(f'missing assets/{f}')
         shutil.copy2(A / f, OUT / 'assets' / f)

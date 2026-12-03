@@ -2,7 +2,7 @@
     <!-- only for the share / WhatsApp / YouTube links and the visitor counter; the game itself runs offline -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Desi Gangster"
+        android:label="Operation Shonibar"
         android:networkSecurityConfig="@xml/network_security_config"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

@@ -1,4 +1,4 @@
-// DESI GANGSTER — Android shell for the offline web game (Araf's Tech).
+// OPERATION SHONIBAR — Android shell for the offline web game (Araf's Tech).
 // The whole game lives in assets/game/ and is served from a tiny local HTTP server,
 // so it runs without internet. Dialogue is spoken with the phone's own Bangla TTS.
 import 'dart:async';
@@ -33,7 +33,7 @@ class DesiGangsterApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Desi Gangster',
+      title: 'Operation Shonibar',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(useMaterial3: true)
           .copyWith(scaffoldBackgroundColor: const Color(0xFF0B0416)),

@@ -1,11 +1,11 @@
-# Google Play listing — Desi Gangster
+# Google Play listing — Operation Shonibar
 
 Copy these into Play Console → **Grow → Store presence → Main store listing**.
 
 | Field | Value |
 |---|---|
-| App name (max 30) | `Desi Gangster: দেশি গ্যাংস্টার` |
-| Package name | `com.arafstech.desigangster` |
+| App name (max 30) | `Operation Shonibar: অপারেশন শনিবার` |
+| Package name | `com.arafstech.operationshonibar` |
 | Category | Game → Action |
 | Tags | Action, Open world, Driving, Offline |
 | Contact email | (your developer email) |
@@ -21,7 +21,7 @@ Copy these into Play Console → **Grow → Store presence → Main store listin
 ## Full description (max 4000)
 
 ```
-🎮 দেশি গ্যাংস্টার — বাংলায় প্রথম মজার ওপেন-ওয়ার্ল্ড অ্যাকশন গেম!
+🎮 অপারেশন শনিবার — বাংলায় প্রথম মজার ওপেন-ওয়ার্ল্ড অ্যাকশন গেম!
 
 ঢাকার মতো এক রঙিন শহরে তুমি এক বেকার কিন্তু স্মার্ট ছেলে। দিলু মামার চায়ের দোকান বাঁচাতে নেমে পড়ো রাস্তায় — গাড়ি ছিনতাই, নকল পুলিশের তাড়া, ক্লাব শনিবারের ডিস্কো আর বস জব্বারের সাথে শেষ লড়াই!
 
