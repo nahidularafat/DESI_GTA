@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="../../assets/fonts/hind.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0416; font-family: 'Hind Siliguri', sans-serif; }
+  .scene { position: absolute; inset: 0; background: url('scene.png') center / cover no-repeat; filter: saturate(1.25) contrast(1.05); }
+  .shade { position: absolute; inset: 0; background:
+      linear-gradient(90deg, rgba(11,4,22,.92) 0%, rgba(11,4,22,.72) 34%, rgba(11,4,22,.1) 62%, transparent 100%),
+      linear-gradient(0deg, rgba(11,4,22,.85) 0%, transparent 30%); }
+  .box { position: absolute; left: 6%; top: 50%; transform: translateY(-50%); color: #fff; }
+  .tag { display: inline-block; padding: .25em .8em; border-radius: 999px; background: #ff006e; font-weight: 700; font-size: var(--tag); letter-spacing: .5px; box-shadow: 0 0 24px rgba(255,0,110,.7); }
+  .t1 { font: 900 var(--big)/.92 Impact, 'Arial Black', sans-serif; letter-spacing: 2px; margin-top: .25em;
+        background: linear-gradient(180deg, #fff 0%, #ffd166 55%, #ff8800 100%); -webkit-background-clip: text; color: transparent;
+        filter: drop-shadow(3px 0 0 #1a0630) drop-shadow(-3px 0 0 #1a0630) drop-shadow(0 -3px 0 #1a0630) drop-shadow(0 8px 0 #1a0630) drop-shadow(0 0 30px rgba(255,190,11,.45)); }
+  .t2 { font-weight: 700; font-size: var(--bn); color: #00f5d4; text-shadow: 0 0 22px rgba(0,245,212,.7), 0 4px 0 #1a0630; margin-top: .1em; }
+  .t3 { font-weight: 700; font-size: var(--sub); color: #f0abfc; margin-top: .3em; text-shadow: 0 3px 0 #000; }
+  .credit { position: absolute; right: 2.5%; bottom: 4%; color: rgba(255,255,255,.85); font-weight: 700; font-size: var(--credit); text-shadow: 0 2px 4px #000; }
+  .credit b { color: #00f5d4; }
+</style></head>
+<body>
+  <div class="scene"></div><div class="shade"></div>
+  <div class="box">
+    <div class="tag">🎮 বাংলা ওপেন-ওয়ার্ল্ড অ্যাকশন</div>
+    <div class="t1">DESI<br>GANGSTER</div>
+    <div class="t2">দেশি গ্যাংস্টার</div>
+    <div class="t3">অপারেশন শনিবার — বাপের রাস্তা ও ডিস্কো ক্লাব</div>
+  </div>
+  <div class="credit">🛠️ <b>Araf's Tech</b> • Barqix • Ondrobit</div>
+  <script>
+    // size presets: ?w=1920 (poster) or ?w=1024 (store feature graphic 1024×500)
+    const w = innerWidth, k = w / 1920, r = document.documentElement.style;
+    const fg = innerHeight / innerWidth < 0.5;
+    r.setProperty('--big', (fg ? 190 : 200) * k + 'px');
+    r.setProperty('--bn', (fg ? 96 : 92) * k + 'px');
+    r.setProperty('--sub', (fg ? 44 : 38) * k + 'px');
+    r.setProperty('--tag', (fg ? 36 : 30) * k + 'px');
+    r.setProperty('--credit', (fg ? 30 : 26) * k + 'px');
+    if (fg) document.querySelector('.t3').style.display = 'none';
+  </script>
+</body></html>

@@ -1,0 +1,80 @@
+# Google Play listing — Desi Gangster
+
+Copy these into Play Console → **Grow → Store presence → Main store listing**.
+
+| Field | Value |
+|---|---|
+| App name (max 30) | `Desi Gangster: দেশি গ্যাংস্টার` |
+| Package name | `com.arafstech.desigangster` |
+| Category | Game → Action |
+| Tags | Action, Open world, Driving, Offline |
+| Contact email | (your developer email) |
+| Website | https://desigta6.web.app |
+| Privacy policy URL | https://desigta6.web.app/privacy.html |
+
+## Short description (max 80)
+
+```
+বাংলা ওপেন-ওয়ার্ল্ড অ্যাকশন: গাড়ি, পুলিশ চেজ, ডিস্কো আর ১০টা মজার মিশন — অফলাইনে!
+```
+
+## Full description (max 4000)
+
+```
+🎮 দেশি গ্যাংস্টার — বাংলায় প্রথম মজার ওপেন-ওয়ার্ল্ড অ্যাকশন গেম!
+
+ঢাকার মতো এক রঙিন শহরে তুমি এক বেকার কিন্তু স্মার্ট ছেলে। দিলু মামার চায়ের দোকান বাঁচাতে নেমে পড়ো রাস্তায় — গাড়ি ছিনতাই, নকল পুলিশের তাড়া, ক্লাব শনিবারের ডিস্কো আর বস জব্বারের সাথে শেষ লড়াই!
+
+🔥 যা যা আছে
+• ১০টা স্টোরি মিশন, ৩টা বড় টুইস্ট আর গ্র্যান্ড ডান্স ফিনালে
+• পুরো বাংলা ডায়ালগ আর সাবটাইটেল — চরিত্ররা বাংলায় কথা বলে
+• সুপারকার "চিতা", স্পোর্টস কার, বাস, সিএনজি, রিকশা
+• নাইট্রো বুস্ট (ওভারহিট কুলডাউন সহ!)
+• স্মার্ট পুলিশ চেজ — লুকিয়ে পালাও বা ঘুষ দাও
+• ডিস্কো ক্লাবে নাচ আর মারামারি
+• ৫টা জীবন — প্রতিবার হাসপাতালের বিল বাড়ে, টাকা সামলে খেলো!
+• জয়স্টিক, গ্যাস/ব্রেক প্যাডেল আর ফোন কাত করে স্টিয়ারিং
+• পুরোপুরি অফলাইন — ইন্টারনেট ছাড়াই খেলো
+
+🛠️ নির্মাতা: Araf's Tech • সহ-নির্মাতা: Barqix • পার্টনার: Ondrobit
+
+এটি একটি কাল্পনিক কমেডি গেম। সব চরিত্র ও ঘটনা কাল্পনিক; বাস্তবের কারও সাথে মিল কাকতালীয়।
+```
+
+## Graphics (all in this folder)
+
+| Asset | File | Size |
+|---|---|---|
+| App icon | `icon_512.png` | 512×512 |
+| Feature graphic | `feature_graphic.png` | 1024×500 |
+| Phone screenshots (2–8) | `screenshot_1_loading.png` … `screenshot_4_story.png` | 1920×1080 |
+
+## Content rating questionnaire (IARC) — suggested answers
+
+- Violence: **Yes** — cartoon/fantasy violence, no blood or gore
+- Weapons: **Yes** (cartoon guns, not realistic)
+- Sexual content / nudity: **No**
+- Profanity / crude humour: **Mild** (comic insults)
+- Drugs: **Yes — reference only** (betel leaf / jorda chewing mentioned in dialogue)
+- Gambling: **No** real-money gambling
+- User-generated content / chat: **No**
+- Shares location: **No**
+- Expected rating: **Teen / 12+**
+
+## Data safety form
+
+- Does the app collect or share user data? **No**
+- (The anonymous visitor counter sends no personal data. Answer "No data collected".)
+- Is data encrypted in transit? **Yes** (HTTPS)
+- Can users request deletion? **Not applicable — no data collected**
+
+## Target audience
+
+- Age groups: **13–15, 16–17, 18+** (do NOT select under 13 — that triggers the Families policy)
+- Contains ads: **No**
+
+## New personal developer accounts
+
+Google requires a **closed test with at least 12 testers for 14 days in a row** before production.
+Upload `app-release.aab` to **Testing → Closed testing**, add 12+ testers' Gmail addresses, share the opt-in link, and
+after 14 days apply for production access.

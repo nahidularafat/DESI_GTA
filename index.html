@@ -5215,6 +5215,7 @@
         stop() {
             this.token++;
             try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+            if (this.nativeBusy) { this.nativeBusy = false; try { window.flutter_inappwebview.callHandler('ttsStop'); } catch (e) {} }
             if (this.current) {
                 const c = this.current; this.current = null;
                 try { c.src && c.src.stop(); } catch (e) {}
@@ -5261,7 +5262,18 @@
             all.sort((a, b) => rank(a) - rank(b));
             return { any: all[0], female: all.find(isF) || all[0], male: all.find(isM) || all.find(v => !isF(v)) || all[0] };
         },
+        // Android app: the WebView has no speechSynthesis, so the Flutter shell speaks with the phone's TTS
+        nativeTTS() { return !!(window.flutter_inappwebview && window.flutter_inappwebview.callHandler && window.NATIVE_TTS); },
         tts(text, fx, speaker = '') {
+            if (this.nativeTTS()) {
+                const pr = this.profileFor(speaker), t = (VOICE_EFFECTS[fx] || VOICE_EFFECTS.none).tts;
+                this.nativeBusy = true;
+                const token = this.token;
+                window.__ttsDone = () => { if (token === this.token) this.nativeBusy = false; };
+                setTimeout(() => { if (token === this.token) this.nativeBusy = false; }, 1500 + text.length * 120);   // safety
+                try { window.flutter_inappwebview.callHandler('tts', { text, female: !!pr.female, rate: fx === 'none' ? pr.rate : t.rate, pitch: fx === 'none' ? pr.pitch : t.pitch }); } catch (e) { this.nativeBusy = false; }
+                return;
+            }
             if (!('speechSynthesis' in window)) return;
             try {
                 const u = new SpeechSynthesisUtterance(text);
@@ -5289,6 +5301,7 @@
         },
         isBusy() {
             if (this.current && this.current.src && this.current.endsAt > performance.now()) return true;
+            if (this.nativeBusy) return true;
             try { return !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); } catch (e) { return false; }
         },
         async say(text, allowTTS = true, force = false, speaker = '') {

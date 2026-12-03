@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="../../assets/fonts/hind.css" rel="stylesheet">
+<style>
+  /* 1024×1024 app icon; ?fg=1 renders only the foreground (transparent) for the Android adaptive icon */
+  html, body { margin: 0; width: 1024px; height: 1024px; overflow: hidden; }
+  body { background: radial-gradient(circle at 50% 38%, #5b21b6 0%, #2e1065 45%, #0b0416 100%); position: relative; font-family: 'Hind Siliguri', sans-serif; }
+  body.fg { background: transparent; }
+  .road { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(180deg, #1f1033, #0b0416); }
+  .lane { position: absolute; left: 50%; bottom: 40px; width: 34px; height: 230px; margin-left: -17px;
+          background: repeating-linear-gradient(180deg, #ffd166 0 60px, transparent 60px 100px); clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%); }
+  .sky { position: absolute; left: 0; right: 0; bottom: 300px; height: 330px; display: flex; align-items: flex-end; justify-content: center; gap: 14px; opacity: .9; }
+  .sky i { display: block; width: 90px; background: #1a0b2e; border-top: 6px solid #ff006e; box-shadow: 0 0 22px rgba(255,0,110,.5); }
+  .wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  body.fg .wrap { transform: scale(.66); }            /* adaptive icons crop the edges: keep text in the safe zone */
+  .dg { font: 900 470px/0.82 Impact, 'Arial Black', sans-serif; letter-spacing: -6px;
+        background: linear-gradient(180deg, #fff 0%, #ffd166 50%, #ff8800 100%); -webkit-background-clip: text; color: transparent;
+        filter: drop-shadow(8px 0 0 #1a0630) drop-shadow(-8px 0 0 #1a0630) drop-shadow(0 -8px 0 #1a0630) drop-shadow(0 16px 0 #1a0630) drop-shadow(0 0 40px rgba(255,190,11,.55)); }
+  .bn { margin-top: 18px; font-weight: 700; font-size: 128px; line-height: 1; color: #00f5d4; text-shadow: 0 0 30px rgba(0,245,212,.8), 0 8px 0 #1a0630; }
+</style></head>
+<body>
+  <div class="sky"><i style="height:160px"></i><i style="height:250px"></i><i style="height:200px"></i><i style="height:310px"></i><i style="height:180px"></i><i style="height:240px"></i><i style="height:150px"></i></div>
+  <div class="road"><div class="lane"></div></div>
+  <div class="wrap"><div class="dg">DG</div><div class="bn">দেশি</div></div>
+  <script>if (location.search.includes('fg=1')) { document.body.classList.add('fg'); document.querySelectorAll('.sky,.road').forEach(e => e.remove()); }</script>
+</body></html>

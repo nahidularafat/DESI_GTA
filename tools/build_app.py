@@ -1,0 +1,107 @@
+"""
+Builds the Play Store version of the game into app/assets/game/.
+
+The web game (index.html) stays as it is. The app copy:
+  - is renamed DESI GANGSTER (no "GTA" trademark),
+  - has no real people's names (Dipjol, Mayuri) and no brand names (bKash, Hakimpuri),
+  - has no copyrighted song (the disco uses the built-in synth music),
+  - uses its own poster (assets/app_poster.jpg) instead of the GTA-style poster.
+
+Run:  python tools/build_app.py      (then: cd app && flutter build appbundle)
+"""
+import pathlib, re, shutil, sys, unicodedata
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / 'index.html'
+OUT = ROOT / 'app' / 'assets' / 'game'
+
+APP_NAME = 'DESI GANGSTER'
+APP_NAME_BN = 'দেশি গ্যাংস্টার'
+
+
+def variants(t):
+    """Bangla য়/ড়/ঢ় can be stored as one code point or as base + nukta: match both."""
+    nfc, nfd = unicodedata.normalize('NFC', t), unicodedata.normalize('NFD', t)
+    out = {t, nfc, nfd}
+    for a, b in (('য়', 'য়'), ('ড়', 'ড়'), ('ঢ়', 'ঢ়')):
+        out |= {x.replace(a, b) for x in list(out)} | {x.replace(b, a) for x in list(out)}
+    return out
+
+
+# (old, new, expected minimum count) — every rule must hit, so a silent miss can't slip into the store build
+RULES = [
+    # --- game name (GTA is a Rockstar trademark) ---
+    ("DESI GTA 6 — দেশি জিটিএ ৬", f"{APP_NAME} — {APP_NAME_BN}", 1),
+    ("DESI GTA 6 KING", f"{APP_NAME} KING", 2),
+    ("DESI GTA 6", APP_NAME, 2),
+    ("দেশি জিটিএ ৬", APP_NAME_BN, 1),
+    ("দেশি জিটিএ কিং", APP_NAME_BN + " কিং", 1),
+    ("আসল GTA 5/6 স্টাইল", "হলিউড অ্যাকশন স্টাইল", 1),
+    ("অপারেশন শনিবার — GTA 6 স্টোরি", "অপারেশন শনিবার — পুরো স্টোরি", 1),
+    # --- real people ---
+    ("ডিপজল", "দিলু", 10),
+    ("Dipjol", "Dilu", 5),
+    ("dipjol", "dilu", 1),
+    ("ময়ূরী", "রুমঝুম", 3),
+    ("Mayuri", "Rumjhum", 1),
+    # --- brands ---
+    ("হাকিমপুরী জর্দা", "জাফরানি জর্দা", 1),
+    ("বিকাশ এজেন্ট", "ক্যাশ-ইন এজেন্ট", 3),
+    ("বিকাশ", "ক্যাশ-ইন", 0),
+    ("bKash", "Cash-in", 1),
+    # --- the song "Ajj Shonibar" (copyright): no MP3, no lyric lines ---
+    ("const STATIC_SONG_URL = 'assets/ajj_shonibar.mp3';", "const STATIC_SONG_URL = '';   // app build: no copyrighted song, the disco uses the synth", 1),
+    ("'আজ শনিবার (Ajj Shonibar)'", "'ডিস্কো মিউজিক'", 1),
+    ("'আজ শনিবার — Ajj Shonibar'", "'ডিস্কো মিউজিক'", 1),
+    (" (অথবা assets/ajj_shonibar.mp3)", "", 1),
+    ("আজ শনিবার! নাচবে চলো আজ!", "শনিবারের রাত! চলো সবাই নাচি!", 1),
+    ("আজ শনিবার, নাচবে চলো আজ!", "শনিবারের রাত, চলো নাচি!", 1),
+    ('🎵 "আজ শনিবার" গান লোড হচ্ছে...', '🎵 ডিস্কো মিউজিক লোড হচ্ছে...', 1),
+    # --- poster without the GTA-style logo ---
+    ("assets/loading.jpg", "assets/app_poster.jpg", 3),
+    # --- the app speaks through the phone's text-to-speech ---
+    ("<script src=\"assets/content.js\"", "<script>window.NATIVE_TTS = true; window.IS_APP = true;</script>\n    <script src=\"assets/content.js\"", 1),
+]
+
+
+def build():
+    s = SRC.read_text(encoding='utf-8')
+    for old, new, need in RULES:
+        n = 0
+        for v in variants(old):
+            n += s.count(v)
+            s = s.replace(v, new)
+        if n < need:
+            sys.exit(f'rule did not match enough ({n} < {need}): {old!r}')
+    # leftover "GTA" only in code comments → neutral word
+    s = re.sub(r'GTA[ -]?(?:5/6|5|6)?', 'action', s)
+    for bad in ('GTA', 'জিটিএ', 'ডিপজল', 'Dipjol', 'ajj_shonibar', 'Ajj Shonibar', 'বিকাশ', 'হাকিমপুরী', 'loading.jpg'):
+        if any(v in s for v in variants(bad)):
+            sys.exit(f'still contains {bad!r}')
+    for v in variants('ময়ূরী'):
+        if v in s:
+            sys.exit('still contains Mayuri')
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    (OUT / 'assets').mkdir(parents=True)
+    (OUT / 'index.html').write_text(s, encoding='utf-8')
+    A = ROOT / 'assets'
+    for d in ('lib', 'fonts', 'bb', 'voices'):
+        if (A / d).exists():
+            shutil.copytree(A / d, OUT / 'assets' / d)
+    for f in ('content.js', 'app_poster.jpg'):
+        if not (A / f).exists():
+            sys.exit(f'missing assets/{f}')
+        shutil.copy2(A / f, OUT / 'assets' / f)
+    c = (A / 'content.js').read_text(encoding='utf-8')
+    for old, new in (('DESI GTA 6', APP_NAME), ('ডিপজল', 'দিলু'), ('dipjol', 'dilu')):
+        for v in variants(old):
+            c = c.replace(v, new)
+    (OUT / 'assets' / 'content.js').write_text(c, encoding='utf-8')
+    size = sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file())
+    print(f'app game built: {OUT}  ({size / 1e6:.1f} MB)')
+
+
+if __name__ == '__main__':
+    build()
