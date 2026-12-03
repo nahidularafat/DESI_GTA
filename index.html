@@ -474,8 +474,8 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 leading-none">
-                    <div id="lives-stars" title="জীবন — ৩টা শেষ হলে গেম নতুন করে শুরু" class="flex items-center gap-0.5 text-sm sm:text-base">
-                        <span class="text-[9px] sm:text-[10px] text-amber-200 font-bold mr-0.5">জীবন</span><span class="life">★</span><span class="life">★</span><span class="life">★</span>
+                    <div id="lives-stars" title="জীবন — ৫টা শেষ হলে গেম নতুন করে শুরু" class="flex items-center gap-0.5 text-sm sm:text-base">
+                        <span class="text-[9px] sm:text-[10px] text-amber-200 font-bold mr-0.5">জীবন</span><span class="life">★</span><span class="life">★</span><span class="life">★</span><span class="life">★</span><span class="life">★</span>
                     </div>
                     <div id="wanted-stars" title="পুলিশ কতটা খুঁজছে" class="flex items-center gap-0.5 text-xs sm:text-sm leading-none">
                         <span class="star">🚨</span><span class="star">🚨</span><span class="star">🚨</span>
@@ -947,9 +947,9 @@
         robberyCooldown: 90,       // seconds before the same shop can be robbed again
         teaPrice: 400, teaHeal: 45,
         maxWanted: 3,              // police level shown as 3 🚨
-        lives: 3,                  // ⭐ lives; all gone → the game restarts
+        lives: 5,                  // ⭐ hospital comebacks; all used → the game restarts
         damageMult: 1.5,
-        hospitalBill: 500,         // paid on every WASTED; can't pay → game over           // every hit on the hero hurts 1.5× (HP drains faster)
+        hospitalBills: [500, 1000, 5000, 10000, 25000],   // 1st, 2nd, 3rd... death; can't pay → BROKE           // every hit on the hero hurts 1.5× (HP drains faster)
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
         // Police rams: each cop hits the hero once per ramEverySec (× difficulty enemyDmgMult); the car shields a bit
         // gravity (units/s²), landing harder than hardLanding (fall speed) damages the car
@@ -997,7 +997,7 @@
         mesh: null, x: -30, y: 0, z: 14, rot: Math.PI, speed: 0,
         inVehicle: true, vehicle: null,
         cash: 500, health: 100, armor: 50, nitro: 100,
-        wanted: 0, wantedTimer: 0, lives: 3,
+        wanted: 0, wantedTimer: 0, lives: 5, deaths: 0,
         weapon: 1, patakaUnlocked: false, attackCooldown: 0, punchAnim: 0,
         dancing: false, danceMove: 0,
         robbingShop: null, robberyTimer: 0,
@@ -3307,22 +3307,29 @@
     function showGameOver(kind) {
         if (isGameOver) return;
         isGameOver = true;
-        const bill = BALANCE.hospitalBill;
-        let final = false, broke = false, title, bn, sub;
+        const bills = BALANCE.hospitalBills;
+        let bill = 0, final = false, broke = false, title, bn, sub;
         if (kind === 'dead') {
-            player.lives = Math.max(0, player.lives - 1);
-            if (player.cash < bill) { broke = true; final = true; }
-            else if (player.lives <= 0) final = true;
+            if (player.lives <= 0) final = true;                       // no comebacks left
+            else {
+                bill = bills[Math.min(player.deaths, bills.length - 1)];
+                if (player.cash < bill) { broke = true; final = true; }
+                else { player.deaths++; player.lives--; }
+            }
         } else { broke = true; final = true; }
+        player.pendingBill = final ? 0 : bill;
+        const nextBill = bills[Math.min(player.deaths, bills.length - 1)];
         if (broke) {
             title = 'BROKE'; bn = 'টাকা শেষ — দেউলিয়া!';
             sub = kind === 'dead'
                 ? `💸 হাসপাতাল বিল ৳${fmtTaka(bill)} দেওয়ার টাকাও নাই! পুলিশকে ঘুষ বা চিকিৎসা—কিছুই সম্ভব না। গেম নতুন করে শুরু হবে।`
                 : '💸 পকেটে একটা টাকাও নাই! ঘুষ, চিকিৎসা, গাড়ি—কিছুই কেনা যাবে না। গেম নতুন করে শুরু হবে।';
         } else if (final) {
-            title = 'GAME OVER'; bn = 'সব জীবন শেষ!'; sub = '⭐ তিনটা জীবনই গেছে। গেম একদম নতুন করে শুরু হবে।';
+            title = 'GAME OVER'; bn = 'সব জীবন শেষ!'; sub = '⭐ পাঁচটা জীবনই শেষ। গেম একদম নতুন করে শুরু হবে।';
         } else {
-            title = 'WASTED'; bn = 'খেলা শেষ!'; sub = `⭐ একটা জীবন গেল — আর ${toBn(player.lives)}টা বাকি। হাসপাতালে ভর্তি, বিল ৳${fmtTaka(bill)}।`;
+            title = 'WASTED'; bn = `${toBn(player.deaths)} নম্বর বার হাসপাতালে!`;
+            sub = `⭐ একটা জীবন গেল — আর ${toBn(player.lives)}টা বাকি। এবারের বিল ৳${fmtTaka(bill)}।` +
+                  (player.lives > 0 ? ` সাবধান! পরের বার বিল ৳${fmtTaka(nextBill)}!` : ' আর কোনো জীবন নেই — পরের বার মরলেই গেম ওভার!');
         }
         const m = document.getElementById('gameover-modal');
         m.classList.toggle('is-final', final && !broke); m.classList.toggle('is-broke', broke);
@@ -3331,8 +3338,8 @@
         document.getElementById('gameover-sub').textContent = sub;
         document.getElementById('go-lives').textContent = player.lives > 0 ? '⭐'.repeat(player.lives) : '—';
         const paid = !final && kind === 'dead';
-        document.getElementById('go-bill').textContent = kind === 'dead' ? `−৳${fmtTaka(bill)}` : '—';
-        document.getElementById('go-bill').classList.toggle('bad', kind === 'dead');
+        document.getElementById('go-bill').textContent = bill ? `−৳${fmtTaka(bill)}` : '—';
+        document.getElementById('go-bill').classList.toggle('bad', !!bill);
         const left = paid ? player.cash - bill : player.cash;
         document.getElementById('go-cash').textContent = `৳${fmtTaka(Math.max(0, left))}`;
         document.getElementById('go-cash').classList.toggle('bad', left <= 0);
@@ -4464,7 +4471,7 @@
         document.getElementById('btn-respawn').addEventListener('click', () => {
             if (document.getElementById('gameover-modal').dataset.final) { location.reload(); return; }   // fresh game
             isGameOver = false; player.health = 100; player.armor = getDiff().startArmor; player.wanted = 0;
-            player.cash = Math.max(0, player.cash - BALANCE.hospitalBill);
+            player.cash = Math.max(0, player.cash - (player.pendingBill || 0)); player.pendingBill = 0;
             document.body.classList.remove('is-wasted');
             document.getElementById('gameover-modal').classList.add('hidden');
             document.getElementById('gameover-modal').classList.remove('flex');
