@@ -308,6 +308,36 @@
         html.mobile-landscape.in-car #speed-wrap #mode-badge { display: none; }
         html.mobile-landscape .drive-btn.brake { height: 76px; width: 68px; }
         html.mobile-landscape .drive-btn.round { width: 56px; height: 56px; }
+
+        /* ==================== WASTED / GAME OVER (GTA style) ==================== */
+        body.is-wasted #three-canvas { filter: grayscale(1) contrast(1.15) brightness(.55); transition: filter 1.2s ease; }
+        #gameover-modal { flex-direction: column; gap: 18px; padding: 16px; z-index: 70; }
+        body.is-wasted #cinema-subtitle, body.is-wasted #bubbles-layer, body.is-wasted #toast-container { display: none !important; }
+        #gameover-modal .go-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,.1) 30%, rgba(0,0,0,.85) 100%); pointer-events: none; }
+        #gameover-modal .go-band { position: relative; width: 100%; padding: 14px 0 10px; text-align: center;
+            background: linear-gradient(90deg, transparent, rgba(0,0,0,.78) 18%, rgba(0,0,0,.78) 82%, transparent);
+            animation: goBand .6s ease-out both; }
+        #gameover-modal .go-title { font: 900 clamp(56px, 11vw, 120px)/1 Impact, 'Arial Black', sans-serif; letter-spacing: 4px;
+            color: #e11d48; -webkit-text-stroke: 3px #000; text-shadow: 0 0 22px rgba(225,29,72,.7), 4px 4px 0 #000;
+            animation: goTitle .9s cubic-bezier(.2,1.6,.4,1) .15s both; }
+        #gameover-modal.is-final .go-title { color: #f8fafc; text-shadow: 0 0 26px rgba(255,255,255,.55), 4px 4px 0 #000; }
+        #gameover-modal.is-broke .go-title { color: #facc15; text-shadow: 0 0 26px rgba(250,204,21,.6), 4px 4px 0 #000; }
+        #gameover-modal .go-bn { margin-top: 6px; font-size: clamp(16px, 2.6vw, 24px); font-weight: 800; color: #fde68a; text-shadow: 0 2px 4px #000; animation: goFade .5s ease .7s both; }
+        #gameover-modal .go-card { position: relative; width: min(440px, 100%); padding: 16px; border-radius: 18px; text-align: center;
+            background: rgba(14,6,30,.88); border: 1px solid rgba(255,255,255,.18); box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: goFade .5s ease .9s both; }
+        #gameover-modal .go-sub { font-size: 14px; color: #e9d5ff; margin-bottom: 12px; line-height: 1.5; }
+        #gameover-modal .go-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+        #gameover-modal .go-stat { background: rgba(255,255,255,.07); border-radius: 12px; padding: 7px 4px; display: flex; flex-direction: column; gap: 2px; }
+        #gameover-modal .go-k { font-size: 10px; color: rgba(255,255,255,.6); font-weight: 700; }
+        #gameover-modal .go-v { font-size: 15px; font-weight: 900; color: #fff; }
+        #gameover-modal .go-v.bad { color: #f87171; }
+        @keyframes goBand { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+        @keyframes goTitle { from { transform: scale(2.4); opacity: 0; filter: blur(8px); } to { transform: scale(1); opacity: 1; filter: blur(0); } }
+        @keyframes goFade { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+        html.mobile-landscape #gameover-modal { gap: 8px; }
+        html.mobile-landscape #gameover-modal .go-title { font-size: 54px; }
+        html.mobile-landscape #gameover-modal .go-card { padding: 10px; }
+        html.mobile-landscape #gameover-modal .go-sub { font-size: 12px; margin-bottom: 6px; }
     </style>
 </head>
 <body class="text-white">
@@ -758,13 +788,20 @@
     </div>
 
     <!-- ==================== WASTED / BUSTED OVERLAY ==================== -->
-    <div id="gameover-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="glass-hud rounded-3xl max-w-md w-full p-7 text-center border-rose-500/60">
-            <h2 id="gameover-title" class="text-4xl font-bold text-rose-500">খেলা শেষ! (WASTED)</h2>
-            <p id="gameover-sub" class="text-sm text-purple-100/90 mt-2 mb-6">হাসপাতাল বিল বাবদ ৳৫০০ কাটা হয়েছে।</p>
-            <button id="btn-respawn" class="btn-vice w-full py-3.5 rounded-xl text-base font-bold cursor-pointer">
-                আবার রাস্তায় নামুন
-            </button>
+    <div id="gameover-modal" class="fixed inset-0 z-40 hidden items-center justify-center">
+        <div class="go-vignette"></div>
+        <div class="go-band">
+            <div id="gameover-title" class="go-title">WASTED</div>
+            <div id="gameover-bn" class="go-bn">খেলা শেষ!</div>
+        </div>
+        <div class="go-card">
+            <p id="gameover-sub" class="go-sub"></p>
+            <div class="go-stats">
+                <div class="go-stat"><span class="go-k">জীবন</span><span id="go-lives" class="go-v">⭐⭐⭐</span></div>
+                <div class="go-stat"><span class="go-k">হাসপাতাল বিল</span><span id="go-bill" class="go-v">−৳৫০০</span></div>
+                <div class="go-stat"><span class="go-k">বাকি টাকা</span><span id="go-cash" class="go-v">৳০</span></div>
+            </div>
+            <button id="btn-respawn" class="btn-vice w-full py-3.5 rounded-xl text-base font-bold cursor-pointer">আবার রাস্তায় নামুন</button>
         </div>
     </div>
 
@@ -911,7 +948,8 @@
         teaPrice: 400, teaHeal: 45,
         maxWanted: 3,              // police level shown as 3 🚨
         lives: 3,                  // ⭐ lives; all gone → the game restarts
-        damageMult: 1.5,           // every hit on the hero hurts 1.5× (HP drains faster)
+        damageMult: 1.5,
+        hospitalBill: 500,         // paid on every WASTED; can't pay → game over           // every hit on the hero hurts 1.5× (HP drains faster)
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
         // Police rams: each cop hits the hero once per ramEverySec (× difficulty enemyDmgMult); the car shields a bit
         // gravity (units/s²), landing harder than hardLanding (fall speed) damages the car
@@ -3260,19 +3298,56 @@
         dmg *= BALANCE.damageMult;
         if (player.armor > 0) { const abs = Math.min(player.armor, dmg * 0.7); player.armor -= abs; dmg -= abs; }
         player.health = Math.max(0, player.health - dmg);
-        if (player.health <= 0) {
-            isGameOver = true;
+        if (player.health <= 0) showGameOver('dead');
+    }
+
+
+    // ==================== GAME OVER: WASTED / out of lives / out of money ====================
+    // kind: 'dead' (HP gone) or 'broke' (money ran out). Final when lives are gone or there is no money left.
+    function showGameOver(kind) {
+        if (isGameOver) return;
+        isGameOver = true;
+        const bill = BALANCE.hospitalBill;
+        let final = false, broke = false, title, bn, sub;
+        if (kind === 'dead') {
             player.lives = Math.max(0, player.lives - 1);
-            const last = player.lives <= 0;
-            document.getElementById('gameover-title').textContent = last ? 'গেম ওভার! (GAME OVER)' : 'খেলা শেষ! (WASTED)';
-            document.getElementById('gameover-sub').textContent = last
-                ? '⭐ সব জীবন শেষ! গেম একদম নতুন করে শুরু হবে।'
-                : `⭐ একটা জীবন গেল — আর ${toBn(player.lives)}টা বাকি। হাসপাতাল বিল বাবদ ৳৫০০ কাটা হবে।`;
-            document.getElementById('btn-respawn').textContent = last ? '🔄 নতুন করে শুরু করুন' : 'আবার রাস্তায় নামুন';
-            updateHUD();
-            document.getElementById('gameover-modal').classList.remove('hidden');
-            document.getElementById('gameover-modal').classList.add('flex');
+            if (player.cash < bill) { broke = true; final = true; }
+            else if (player.lives <= 0) final = true;
+        } else { broke = true; final = true; }
+        if (broke) {
+            title = 'BROKE'; bn = 'টাকা শেষ — দেউলিয়া!';
+            sub = kind === 'dead'
+                ? `💸 হাসপাতাল বিল ৳${fmtTaka(bill)} দেওয়ার টাকাও নাই! পুলিশকে ঘুষ বা চিকিৎসা—কিছুই সম্ভব না। গেম নতুন করে শুরু হবে।`
+                : '💸 পকেটে একটা টাকাও নাই! ঘুষ, চিকিৎসা, গাড়ি—কিছুই কেনা যাবে না। গেম নতুন করে শুরু হবে।';
+        } else if (final) {
+            title = 'GAME OVER'; bn = 'সব জীবন শেষ!'; sub = '⭐ তিনটা জীবনই গেছে। গেম একদম নতুন করে শুরু হবে।';
+        } else {
+            title = 'WASTED'; bn = 'খেলা শেষ!'; sub = `⭐ একটা জীবন গেল — আর ${toBn(player.lives)}টা বাকি। হাসপাতালে ভর্তি, বিল ৳${fmtTaka(bill)}।`;
         }
+        const m = document.getElementById('gameover-modal');
+        m.classList.toggle('is-final', final && !broke); m.classList.toggle('is-broke', broke);
+        document.getElementById('gameover-title').textContent = title;
+        document.getElementById('gameover-bn').textContent = bn;
+        document.getElementById('gameover-sub').textContent = sub;
+        document.getElementById('go-lives').textContent = player.lives > 0 ? '⭐'.repeat(player.lives) : '—';
+        const paid = !final && kind === 'dead';
+        document.getElementById('go-bill').textContent = kind === 'dead' ? `−৳${fmtTaka(bill)}` : '—';
+        document.getElementById('go-bill').classList.toggle('bad', kind === 'dead');
+        const left = paid ? player.cash - bill : player.cash;
+        document.getElementById('go-cash').textContent = `৳${fmtTaka(Math.max(0, left))}`;
+        document.getElementById('go-cash').classList.toggle('bad', left <= 0);
+        document.getElementById('btn-respawn').textContent = final ? '🔄 নতুন করে শুরু করুন' : '🏥 আবার রাস্তায় নামুন';
+        m.dataset.final = final ? '1' : '';
+        document.body.classList.add('is-wasted');
+        try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
+        if (SoundFX.playExplosion) SoundFX.playExplosion();
+        updateHUD();
+        m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    // money hits zero during play → you can't bribe or pay the hospital: game over
+    function checkBankrupt() {
+        if (gameStarted && !isGameOver && player.cash <= 0) showGameOver('broke');
     }
 
     function resolveBuildingCollision(e, r) {
@@ -4154,6 +4229,7 @@
         document.getElementById('armor-bar').style.width = `${player.armor}%`;
         document.querySelectorAll('#wanted-stars .star').forEach((s, i) => s.classList.toggle('star-active', i < player.wanted));
         document.querySelectorAll('#lives-stars .life').forEach((s, i) => s.classList.toggle('lost', i >= player.lives));
+        checkBankrupt();
         const kmh = player.inVehicle && player.vehicle ? Math.round(Math.abs(player.vehicle.speed) * 3.4) : Math.round(player.speed * 3);
         document.getElementById('speed-val').textContent = toBn(kmh);
         document.getElementById('mode-badge').textContent = inDisco ? '🪩 ডিস্কো ক্লাব' : (player.inVehicle && player.vehicle ? player.vehicle.label : 'পায়ে হাঁটা');
@@ -4386,9 +4462,10 @@
 
         document.querySelectorAll('.shop-item').forEach(b => b.addEventListener('click', () => handleShopBuy(b.dataset.buy)));
         document.getElementById('btn-respawn').addEventListener('click', () => {
-            if (player.lives <= 0) { location.reload(); return; }   // all lives gone: fresh game
+            if (document.getElementById('gameover-modal').dataset.final) { location.reload(); return; }   // fresh game
             isGameOver = false; player.health = 100; player.armor = getDiff().startArmor; player.wanted = 0;
-            player.cash = Math.max(0, player.cash - 500);
+            player.cash = Math.max(0, player.cash - BALANCE.hospitalBill);
+            document.body.classList.remove('is-wasted');
             document.getElementById('gameover-modal').classList.add('hidden');
             document.getElementById('gameover-modal').classList.remove('flex');
         });
