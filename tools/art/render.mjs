@@ -53,6 +53,14 @@ try {
     await size(1024, 500); await open(art('poster.html')); await shot(path.join(STORE, 'feature_graphic.png'));
     await size(1024, 1024); await open(art('icon.html')); await shot(path.join(STORE, 'icon_1024.png'));
     await open(art('icon.html', '?fg=1')); await shot(path.join(STORE, 'icon_foreground.png'), 'png', true);
+  } else if (mode === 'mobile') {
+    // phone in landscape (Pixel-like 915×412, touch) → start screen check
+    await send('Emulation.setDeviceMetricsOverride', { width: 915, height: 412, deviceScaleFactor: 2, mobile: true });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await open(pathToFileURL(path.join(ROOT, 'app', 'assets', 'game', 'index.html')).href + '?vc-test');
+    for (let i = 0; i < 240; i++) { if (await ev(`!!document.querySelector('#loading-screen.is-ready')`) === true) break; await sleep(250); }
+    await ev(`document.getElementById('ls-go').click()`); await sleep(1200);
+    await shot(path.join(os.tmpdir(), 'dg-mobile-start.png'));
   } else if (mode === 'shots') {
     await size(1920, 1080);
     await open(pathToFileURL(path.join(ROOT, 'app', 'assets', 'game', 'index.html')).href + '?vc-test');

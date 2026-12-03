@@ -236,6 +236,7 @@
         html.mobile-landscape #start-screen { padding: 6px !important; }
         html.mobile-landscape #start-card { max-width: 560px !important; padding: 10px 16px !important; }
         html.mobile-landscape #start-card h1 { font-size: 28px !important; }
+        html.mobile-landscape #start-op { font-size: 22px !important; margin-top: 0 !important; }
         html.mobile-landscape #start-desc, html.mobile-landscape #start-controls, html.mobile-landscape #start-tagline, html.mobile-landscape #diff-desc { display: none !important; }
         html.mobile-landscape #start-wa-contact { padding-top: 3px !important; padding-bottom: 3px !important; }
         html.mobile-landscape #start-tagline { font-size: 11px !important; margin-top: 4px !important; margin-bottom: 6px !important; }
@@ -339,6 +340,10 @@
         html.mobile-landscape #gameover-modal .go-card { padding: 10px; }
         html.mobile-landscape #gameover-modal .go-sub { font-size: 12px; margin-bottom: 6px; }
         #boost-bar.nitro-cool { background: linear-gradient(90deg, #7f1d1d, #ef4444) !important; opacity: .75; }
+        /* "অপারেশন শনিবার" under the title on the start screen */
+        #start-op { margin-top: 4px; font-size: clamp(24px, 5vw, 34px); font-weight: 700; line-height: 1.15;
+            background: linear-gradient(180deg, #fff7d6 0%, #ffd166 45%, #ff8800 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 2px 0 #1a0630) drop-shadow(0 0 14px rgba(255,190,11,.45)); }
     </style>
 </head>
 <body class="text-white">
@@ -652,6 +657,7 @@
             <h1 class="text-4xl sm:text-5xl font-bold vice-title tracking-tight leading-none">
                 DESI GTA 6
             </h1>
+            <div id="start-op" class="op-title">🔥 অপারেশন শনিবার 🔥</div>
             <div class="text-[11px] sm:text-xs font-bold text-cyan-200 mt-1.5">🛠️ নির্মাতা: <span class="text-amber-300">Araf's Tech</span> • সহ-নির্মাতা: <span class="text-amber-300">Barqix</span> • পার্টনার: <span class="text-amber-300">Ondrobit</span></div>
             <div data-visitor-wrap hidden class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] sm:text-xs font-bold text-emerald-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 👀 মোট ভিজিটর: <span data-visitor-count class="text-emerald-300 text-sm"></span> জন
