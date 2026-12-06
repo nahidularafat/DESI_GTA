@@ -20,8 +20,7 @@ window.GAME_CONTENT = {
     builtinAdsOff: [],      // hide built-in ads: "araf-neon", "araf-repair", "araf-contact", "araf-funny", "araf-beforeafter"
 
     ads: [
-        { title: "araf", image: "assets/bb/e3505afa66cd4548.jpg", fit: "contain", billboards: [] },
-        { title: "dfasf", image: "assets/bb/348bc4ae5e2a476c.jpg", fit: "contain", billboards: [] },
+        // Ondrobit and Barqix ads are now drawn in code (BUILTIN_ADS in index.html) — no picture download.
     ],
 
     voices: [

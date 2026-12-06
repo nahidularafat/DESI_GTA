@@ -5,6 +5,17 @@
     <meta name="author" content="Araf's Tech (author), Barqix (co-author); partner: Ondrobit">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DESI GTA 6 — দেশি জিটিএ ৬ | Araf's Tech</title>
+    <meta name="description" content="বাংলা ওপেন-ওয়ার্ল্ড অ্যাকশন গেম — ব্রাউজারেই খেলো, ডাউনলোড লাগে না! ১০টা স্টোরি মিশন, পুলিশ চেজ, ডিস্কো আর অনলাইনে ২ প্লেয়ারের ময়ূরী উদ্ধার রেস।">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://desigta6.web.app/">
+    <meta property="og:title" content="DESI GTA 6 — অপারেশন শনিবার 🔥 ফ্রি বাংলা গেম">
+    <meta property="og:description" content="ব্রাউজারেই খেলো, ডাউনলোড লাগে না! স্টোরি মিশন, পুলিশ চেজ আর অনলাইনে বন্ধুর সাথে ময়ূরী উদ্ধার রেস 🏎️💘">
+    <meta property="og:image" content="https://desigta6.web.app/assets/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="bn_BD">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#16062b">
     <link rel="preload" as="image" href="assets/loading.jpg">
     <!-- Tailwind CSS -->
     <script src="assets/lib/tailwind.js"></script>   <!-- local copy: works offline -->
@@ -126,7 +137,7 @@
         html.rotate-landscape #loading-screen .ls-rotate-hint { display: block; }
         #loading-screen .ls-visitors { font-size: 13px; font-weight: 700; color: #bbf7d0; margin-top: 3px; }
         #loading-screen .ls-visitors b { color: #4ade80; font-size: 15px; }
-        [data-visitor-wrap][hidden] { display: none !important; }
+        [data-visitor-wrap][hidden], [data-online-wrap][hidden] { display: none !important; }
         body:not(.is-admin) [data-admin-only] { display: none !important; }
         #loading-screen .ls-go {
             display: none; margin: 8px auto 0; padding: 10px 26px; border: 0; border-radius: 16px; cursor: pointer;
@@ -482,6 +493,14 @@
             .rc-speed-card { padding: 3px 9px; min-width: 68px; } .rc-speed-num { font-size: 20px; }
             .rc-nitro { min-width: 96px; padding: 4px 8px; }
         }
+        .share-btn { display: block; width: 100%; padding: 9px 12px; border-radius: 13px; font-weight: 800; font-size: 13.5px; color: #fff; cursor: pointer;
+            background: linear-gradient(135deg, #16a34a, #0e7490); border: 1.5px solid #86efac; box-shadow: 0 4px 14px rgba(22,163,74,.35); }
+        .share-btn:active { transform: scale(.97); }
+        .rl-online { color: #bef264; }
+        .rl-pulse { animation: racePulse 1.2s ease-in-out infinite; border-color: #fde68a !important; }
+        .rl-share-row { display: flex; gap: 6px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+        .rl-share-row button { padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; color: #fff; background: #16a34a; border: 1.5px solid #86efac; cursor: pointer; }
+        #go-share { margin-top: 6px; padding: 7px 10px; font-size: 12.5px; }
         .rl-cancel.hidden, .rc-touch.hidden, #race-ui.hidden, .rl-status.hidden { display: none; }
     </style>
 </head>
@@ -518,7 +537,7 @@
             <div class="ls-rotate-hint">📱 ফোনটা আড়াআড়ি করে ধরুন — গেম পুরো স্ক্রিনে চলবে</div>
             <button type="button" class="ls-go" id="ls-go">▶ ট্যাপ করে শুরু করুন</button>
             <div class="ls-credit">🛠️ নির্মাতা: <b>Araf's Tech</b> • সহ-নির্মাতা: <b>Barqix</b> • পার্টনার: <b>Ondrobit</b></div>
-            <div class="ls-visitors" data-visitor-wrap hidden>👀 মোট ভিজিটর: <b data-visitor-count></b> জন</div>
+            <div class="ls-visitors" data-visitor-wrap hidden>👀 মোট ভিজিটর: <b data-visitor-count></b> জন<span data-online-wrap hidden> • 🟢 এখন অনলাইনে: <b data-online-count></b> জন</span></div>
         </div>
     </div>
 
@@ -548,7 +567,7 @@
     </script>
 
     <!-- Araf's Tech credit watermark (in-game) -->
-    <div id="araf-credit" class="hidden">🛠️ নির্মাতা <b>Araf's Tech</b> • সহ-নির্মাতা <b>Barqix</b> • পার্টনার <b>Ondrobit</b><span data-visitor-wrap hidden> • 👀 <span data-visitor-count></span> ভিজিটর</span></div>
+    <div id="araf-credit" class="hidden">🛠️ নির্মাতা <b>Araf's Tech</b> • সহ-নির্মাতা <b>Barqix</b> • পার্টনার <b>Ondrobit</b><span data-visitor-wrap hidden> • 👀 <span data-visitor-count></span> ভিজিটর</span><span data-online-wrap hidden> • 🟢 <span data-online-count></span> অনলাইনে</span></div>
 
     <!-- 3D Canvas -->
     <div id="game-container">
@@ -818,6 +837,9 @@
             <div data-visitor-wrap hidden class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] sm:text-xs font-bold text-emerald-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 👀 মোট ভিজিটর: <span data-visitor-count class="text-emerald-300 text-sm"></span> জন
             </div>
+            <div data-online-wrap hidden class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-lime-500/20 border border-lime-400/60 text-[11px] sm:text-xs font-bold text-lime-100">
+                <span class="w-2 h-2 rounded-full bg-lime-400 animate-ping"></span> 🎮 এখন অনলাইনে: <span data-online-count class="text-lime-300 text-sm"></span> জন
+            </div>
             <a id="start-wa-contact" class="wa-btn wa-pulse w-full mt-3 px-3 py-2.5" href="https://wa.me/8801974337424?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20DESI%20GTA%206%20%E0%A6%97%E0%A7%87%E0%A6%AE%E0%A7%87%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%20%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">
                 <svg class="wa-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3z"/><path fill="#25D366" d="M12.2 9.6c-.3-.7-.6-.7-.9-.7h-.8c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.4 3.6 1.5 3.8c.2.3 2.7 4.3 6.6 5.8 3.3 1.3 4 1 4.7 1 .7-.1 2.3-.9 2.6-1.9.3-.9.3-1.7.2-1.9-.1-.2-.3-.3-.7-.5l-2.3-1.1c-.3-.1-.6-.2-.8.2-.2.4-.9 1.1-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.2-.4.4-.7.1-.3 0-.5 0-.7l-1-2.4z"/></svg>
                 <span class="flex flex-col text-left leading-tight"><span class="text-sm sm:text-base">বিলবোর্ডে আপনার অ্যাড দিন</span><span class="text-base sm:text-xl font-extrabold text-yellow-200">WhatsApp-এ যোগাযোগ করুন <span class="text-white text-xs sm:text-sm font-bold">— Araf's Tech</span></span></span>
@@ -906,6 +928,7 @@
                     <label class="rl-label" for="rl-name">🦸 তোমার নায়কের নাম</label>
                     <input id="rl-name" maxlength="16" class="rl-input" placeholder="যেমন: রাজা বাবু" autocomplete="off">
                     <div id="rl-stats" class="rl-small"></div>
+                    <div data-online-wrap hidden class="rl-small rl-online">🟢 এখন অনলাইনে <b data-online-count></b> জন — "যেকোনো প্লেয়ার খুঁজুন" চাপো!</div>
                 </div>
                 <div id="rl-actions" class="rl-col rl-box">
                     <button type="button" id="rl-random" class="rl-btn rl-main">🌐 যেকোনো প্লেয়ার খুঁজুন</button>
@@ -961,6 +984,7 @@
                 <button type="button" id="rr-again" class="rl-btn rl-main"></button>
                 <button type="button" id="rr-menu" class="rl-btn">🏠 মেনু</button>
             </div>
+            <button type="button" id="rr-share" class="share-btn mt-2.5">📤 বন্ধুদের চ্যালেঞ্জ করো (WhatsApp / Facebook)</button>
         </div>
     </div>
 
@@ -1048,6 +1072,7 @@
                     <button type="submit" id="go-submit">জমা দিন</button>
                 </form>
                 <div id="go-lb-status" class="go-lb-status"></div>
+                <button type="button" id="go-share" class="share-btn">📤 স্কোর শেয়ার করে বন্ধুদের চ্যালেঞ্জ করো</button>
             </div>
             <button id="btn-respawn" class="btn-vice w-full py-3.5 rounded-xl text-base font-bold cursor-pointer">আবার রাস্তায় নামুন</button>
         </div>
@@ -1502,6 +1527,7 @@
         customAudioPausedByUser = false;
 
         const audio = new Audio();
+        audio.preload = sourceType === 'static' ? 'none' : 'auto';   // big song file: fetch on first play only
         audio.loop = true;
         audio.volume = parseFloat((document.getElementById('dj-volume') || {}).value || '0.85');
         if (isBlob) audio._blobUrl = srcUrl;
@@ -1574,7 +1600,8 @@
             attachAudioSource(serverSong.url, serverSong.name || 'আজ শনিবার (Ajj Shonibar)', 'server', false);
             return;
         }
-        if (await probeAudio(STATIC_SONG_URL)) {
+        // on the website the file is known to exist: skip the test download, stream it on first play
+        if (location.protocol.startsWith('http') || await probeAudio(STATIC_SONG_URL)) {
             attachAudioSource(STATIC_SONG_URL, 'আজ শনিবার — Ajj Shonibar', 'static', false);
             return;
         }
@@ -5143,13 +5170,13 @@
     // ---------- Firebase Realtime Database over plain REST + EventSource ----------
     const RaceNet = {
         base: RACE.dbUrl,
-        async req(method, path, body) {
+        async req(method, path, body, query = '') {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), 7000);
             try {
                 const opt = { method, signal: ctrl.signal };
                 if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { 'Content-Type': 'application/json' }; }
-                const res = await fetch(this.base + path + '.json' + (method === 'GET' ? '' : '?print=silent'), opt);
+                const res = await fetch(this.base + path + '.json' + (method === 'GET' ? (query ? '?' + query : '') : '?print=silent'), opt);
                 if (res.status === 401 || res.status === 403) return { ok: false, denied: true };
                 if (!res.ok) return { ok: false, status: res.status };
                 const txt = await res.text();
@@ -5339,7 +5366,9 @@
             if (room.err) return this.offline(tk, true);
             this.myRoom = room.code;
             this.listen(room.code); this.hostHandler(room.code, tk);
-            this.status(`🔑 তোমার রুম কোড: <span class="rl-codebig">${room.code}</span><div class="rl-small">বন্ধুকে কোডটা দাও — সে "রুমে ঢুকুন"-এ কোড লিখলেই রেস শুরু!</div>`, true);
+            this.status(`🔑 তোমার রুম কোড: <span class="rl-codebig">${room.code}</span><div class="rl-small">বন্ধুকে কোড বা লিংকটা পাঠাও — সে ঢুকলেই রেস শুরু!</div><div class="rl-share-row"><button type="button" id="rl-share">📤 WhatsApp/Messenger-এ লিংক পাঠাও</button></div>`, true);
+            const sb = this.$('rl-share');
+            if (sb) sb.addEventListener('click', () => shareGame(`🏎️💘 ${name} তোমাকে "ময়ূরী উদ্ধার রেস"-এ চ্যালেঞ্জ করেছে! রুম কোড: ${room.code} — যে আগে আস্তানায় ঢুকবে, ময়ূরী তার!`, `${SITE_URL}?room=${room.code}`));
         },
         async joinFriend() {
             const code = (this.$('rl-code').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -5393,6 +5422,23 @@
             this.$('rl-close').addEventListener('click', () => this.close());
             this.$('rl-code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });
             this.$('rl-code').addEventListener('keydown', e => { if (e.key === 'Enter') this.joinFriend(); });
+            // invite link: https://desigta6.web.app/?room=K7QM opens the lobby with the code filled in
+            const invite = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+            if (/^[A-Z2-9]{4}$/.test(invite)) {
+                const wait = setInterval(() => {
+                    if (document.getElementById('loading-screen') || gameStarted) return;
+                    clearInterval(wait);
+                    SoundFX.init(); this.open();
+                    this.$('rl-code').value = invite;
+                    this.status(`🔑 বন্ধুর রুম কোড <b>${invite}</b> — নিজের নাম লিখে <b>🚪 ঢুকুন</b> চাপো!`);
+                    this.$('rl-join').classList.add('rl-pulse');
+                }, 400);
+            }
+            this.$('rr-share').addEventListener('click', () => {
+                const m = RaceMode, t = m.finishTime || m.T, time = `${toBn(Math.floor(t / 60))}:${toBn(String(Math.floor(t % 60)).padStart(2, '0'))}`;
+                shareGame(m.won ? `🏆 আমি "ময়ূরী উদ্ধার রেস"-এ ${m.opName}-কে হারিয়ে ${time} মিনিটে ময়ূরীকে উদ্ধার করেছি! তুমি পারবে? 🏎️💘`
+                    : `🏎️💘 "ময়ূরী উদ্ধার রেস" খেলছি — অনলাইনে ২ প্লেয়ার! আমার সাথে রেস দিবা?`);
+            });
             RaceMode.initUI();
         }
     };
@@ -7203,6 +7249,58 @@
     };
 
 
+    // ==================== SHARING (more players = more fun) ====================
+    const SITE_URL = 'https://desigta6.web.app/';
+    function shareGame(text, url = SITE_URL) {
+        const full = `${text}\n👉 ${url}`;
+        if (navigator.share) { navigator.share({ title: 'DESI GTA 6', text, url }).catch(() => {}); return; }
+        window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank', 'noopener');
+    }
+
+    // ==================== ONLINE NOW ====================
+    // Every open game adds +1 to the current minute's counter in the Realtime Database (one tiny
+    // request a minute, no name or device id). "Online now" = games that checked in during the last
+    // full minute. Minutes come from the web server's clock so wrong phone clocks don't matter.
+    const OnlineCount = {
+        offset: 0, pinged: -1, jitter: Math.floor(Math.random() * 20), value: 0,
+        minute() { return Math.floor((Date.now() + this.offset) / 60000); },
+        async syncClock() {
+            if (!location.protocol.startsWith('http')) return;
+            try {
+                const r = await fetch(location.pathname + '?clock=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+                const d = Date.parse(r.headers.get('Date') || '');
+                if (d) this.offset = d - Date.now();
+            } catch (e) {}
+        },
+        async tick() {
+            if (document.visibilityState === 'hidden') return;
+            const now = Date.now() + this.offset, m = Math.floor(now / 60000);
+            if (this.pinged === m || (this.pinged !== -1 && (now % 60000) / 1000 < this.jitter)) return;
+            this.pinged = m;
+            const put = await RaceNet.req('PUT', `/online/${m}`, { '.sv': { increment: 1 } });
+            if (!put.ok) return;
+            if (Math.random() < 0.08) RaceNet.req('DELETE', `/online/${m - 3}`);
+            const q = `orderBy=%22%24key%22&startAt=%22${m - 1}%22&endAt=%22${m}%22`;
+            const r = await RaceNet.req('GET', '/online', undefined, q);
+            if (!r.ok || !r.data) return;
+            this.value = Math.max(1, +r.data[m - 1] || 0, +r.data[m] || 0);
+            this.render();
+        },
+        render() {
+            const text = toBn(this.value.toLocaleString('en-US'));
+            document.querySelectorAll('[data-online-wrap]').forEach(el => { el.hidden = false; });
+            document.querySelectorAll('[data-online-count]').forEach(el => { el.textContent = text; });
+        },
+        async init() {
+            // test runs (?vc-test) only count against the fake database
+            if (/[?&]vc-test(?:&|$)/.test(location.search) && !window.__rtdb) return;
+            await this.syncClock();
+            this.tick();
+            setInterval(() => this.tick(), 5000);
+            document.addEventListener('visibilitychange', () => this.tick());
+        }
+    };
+
     // ==================== CONTROLS HELP (top-left, GTA style) ====================
     const ControlsHelp = {
         pinned: false, hideAt: 0, lastMode: '',
@@ -7475,6 +7573,7 @@
     window.onload = async function () {
         const started = performance.now();
         VisitorCounter.load();
+        OnlineCount.init();
         try {
             LoadingScreen.set(8, 'বাংলা ফন্ট লোড হচ্ছে...');
             if (document.fonts && document.fonts.load) {
@@ -7495,6 +7594,10 @@
             setupArafExtras();
             setupGameplayExtras();
             Leaderboard.init();
+            document.getElementById('go-share').addEventListener('click', () => {
+                const sc = (document.getElementById('go-score').textContent || '').trim();
+                shareGame(`😎 আমি DESI GTA 6 — অপারেশন শনিবার-এ ${sc} কামিয়েছি! টপ ৫০০ লিডারবোর্ডে উঠতে পারবা? 🔥`);
+            });
             RaceLobby.init();
             LoadingScreen.set(55, '📢 Araf\'s Tech বিলবোর্ড লাগানো হচ্ছে...');
             await upTo(AdSystem.init(), 8000);
