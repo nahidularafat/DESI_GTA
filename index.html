@@ -5035,25 +5035,36 @@
     }
 
     // The obstacle list: identical for both players because it only depends on the seed.
+    const RACE_TOLL_Z = [1650, 3550];
     function raceBuildTrack(seed) {
         const rnd = raceRng(seed), L = RACE.lanes, obs = [];
         const lane = () => Math.floor(rnd() * 4);
+        // Deterministic Toll Plaza bridges at fixed Dhaka river crossings
+        RACE_TOLL_Z.forEach(tz => {
+            obs.push({ type: 'toll', x: 0, z: tz, w: 16, l: 2.6, gapX: L[lane()] });
+        });
         let z = 170;
         while (z < RACE.length - 280) {
+            if (RACE_TOLL_Z.some(tz => Math.abs(z - tz) < 75)) { z += 45; continue; }
             const prog = z / RACE.length;
             const r = rnd();
-            if (r < 0.19) obs.push({ type: 'pothole', x: L[lane()] + (rnd() - 0.5), z, w: 2.6, l: 2.6 });
-            else if (r < 0.35) obs.push({ type: 'barricade', x: 0, z, w: 16, l: 1.2, gapX: L[lane()] });
-            else if (r < 0.49) obs.push({ type: 'truck', x: L[lane()], z, w: 2.9, l: 8.6, vz: 9 + rnd() * 6 });
-            else if (r < 0.64) {
+            if (r < 0.16) obs.push({ type: 'pothole', x: L[lane()] + (rnd() - 0.5), z, w: 2.6, l: 2.6 });
+            else if (r < 0.30) obs.push({ type: 'barricade', x: 0, z, w: 16, l: 1.2, gapX: L[lane()] });
+            else if (r < 0.42) obs.push({ type: 'truck', x: L[lane()], z, w: 2.9, l: 8.6, vz: 9 + rnd() * 6 });
+            else if (r < 0.57) {
                 const a = lane(); let b = a + (rnd() < 0.5 ? -1 : 1);
                 if (b < 0) b = 1; if (b > 3) b = 2;
                 obs.push({ type: 'cop', x: L[a], z, w: 2.4, l: 4.8, x2: L[b], ph: rnd() * 6.28, wv: 0.6 + rnd() * 0.6 });
             }
-            else if (r < 0.77) obs.push({ type: 'cow', x: 0, z, w: 2.6, l: 1.4, ph: rnd() * 22, cs: 2.2 + rnd() * 1.6 });
-            else if (r < 0.88) obs.push({ type: 'bus', x: L[lane()], z, w: 2.9, l: 7.8, vz: 6 + rnd() * 4 });
+            else if (r < 0.69) {
+                const a = lane(); let b = a + (rnd() < 0.5 ? -1 : 1);
+                if (b < 0) b = 1; if (b > 3) b = 2;
+                obs.push({ type: 'dakat', x: L[a], z, w: 2.5, l: 2.0, x2: L[b], ph: rnd() * 6.28, wv: 1.4 + rnd() * 0.9 });
+            }
+            else if (r < 0.80) obs.push({ type: 'cow', x: 0, z, w: 2.6, l: 1.4, ph: rnd() * 22, cs: 2.2 + rnd() * 1.6 });
+            else if (r < 0.90) obs.push({ type: 'bus', x: L[lane()], z, w: 2.9, l: 7.8, vz: 6 + rnd() * 4 });
             else { const a = lane(); obs.push({ type: 'pothole', x: L[a], z, w: 2.6, l: 2.6 }); obs.push({ type: 'pothole', x: L[(a + 2) % 4], z: z + 6, w: 2.6, l: 2.6 }); }
-            if (rnd() < 0.45) obs.push({ type: 'nitro', x: L[lane()], z: z + 17, w: 1.8, l: 1.8, pickup: true });
+            if (rnd() < 0.46) obs.push({ type: 'nitro', x: L[lane()], z: z + 17, w: 1.8, l: 1.8, pickup: true });
             z += 30 + rnd() * 40 * (1.15 - prog * 0.5);
         }
         obs.forEach((o, i) => { o.id = i; o.moving = o.type === 'truck' || o.type === 'bus'; });
@@ -5063,13 +5074,13 @@
     // Where an obstacle is at race time t (seconds since GO). null = gone.
     function raceObsPos(o, t) {
         if (o.moving) { const z = o.z + o.vz * t; return z > RACE.length - 90 ? null : { x: o.x, z }; }
-        if (o.type === 'cop') return { x: o.x + (o.x2 - o.x) * (0.5 + 0.5 * Math.sin(t * o.wv + o.ph)), z: o.z };
+        if (o.type === 'cop' || o.type === 'dakat') return { x: o.x + (o.x2 - o.x) * (0.5 + 0.5 * Math.sin(t * o.wv + o.ph)), z: o.z };
         if (o.type === 'cow') return { x: -11 + ((t * o.cs + o.ph) % 22), z: o.z };
         return { x: o.x, z: o.z };
     }
 
     function raceBlocks(o, p, x, margin) {
-        if (o.type === 'barricade') return Math.abs(x - o.gapX) > 1.4 - margin * 0.3;
+        if (o.type === 'barricade' || o.type === 'toll') return Math.abs(x - o.gapX) > 1.55 - margin * 0.3;
         return Math.abs(p.x - x) < o.w / 2 + 1.1 + margin;
     }
 
@@ -5104,10 +5115,12 @@
         const push = () => { r.x += (r.x >= p.x ? 1 : -1) * 0.9; };
         switch (o.type) {
             case 'pothole': r.v *= 0.55; return '🕳️ গর্তে পড়লা! রাস্তার যা অবস্থা!';
-            case 'barricade': r.v *= 0.2; r.stun = 0.6; return '🚧 পুলিশের ব্যারিকেডে ধাক্কা!';
-            case 'truck': r.v = Math.min(r.v, o.vz * 0.5); r.stun = 0.4; push(); return '🚛 ট্রাকের পেছনে ধাক্কা!';
+            case 'barricade': r.v *= 0.25; r.stun = 0.6; return '🚧 পুলিশের ব্যারিকেডে ধাক্কা! "ব্রেক কই মামা?!"';
+            case 'toll': r.v *= 0.22; r.stun = 0.75; return '💸 টোল না দিয়ে ভাগছস?! টোল প্লাজায় জরিমানা লাগলো!';
+            case 'truck': r.v = Math.min(r.v, o.vz * 0.5); r.stun = 0.4; push(); return '🚛 "মায়ের দোয়া" ট্রাকে ধাক্কা!';
             case 'bus': r.v = Math.min(r.v, o.vz * 0.5); r.stun = 0.4; push(); return '🚌 লোকাল বাসে ধাক্কা! "মামা সাইডে প্লাস্টিক!"';
-            case 'cop': r.v = 0; r.stun = 1.4; push(); return '🚓 নকল পুলিশ আটকাইছে! চা-পানির টাকা দিয়া ছাড়া পাইলা!';
+            case 'cop': r.v *= 0.42; r.stun = 0.55; push(); return '🚨 নকল পুলিশে ধাক্কা! চা-নাস্তা চায় — ৫ সেকেন্ড ধাওয়া শুরু!';
+            case 'dakat': r.v *= 0.45; r.stun = 0.65; push(); return '🥷 রাস্তার ডাকাত গাড়িতে ঝুলে পড়ছে! "থাম! সব দে!"';
             case 'cow': r.v *= 0.35; r.stun = 0.5; return '🐄 রাস্তায় গরু! হাম্বা!';
             case 'nitro': r.nitro = Math.min(100, r.nitro + RACE.nitroPickup); return '⚡ নাইট্রো +৩৫!';
         }
