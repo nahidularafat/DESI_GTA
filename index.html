@@ -5906,12 +5906,11 @@
             ['start-screen', 'race-result'].forEach(id => this.$(id).classList.add('hidden'));
             this.$('race-result').classList.remove('flex');
             this.$('race-ui').classList.remove('hidden');
-            this.$('rc-touch').classList.toggle('hidden', !touchUIEnabled);
-            this.$('rc-keys').classList.toggle('hidden', !!touchUIEnabled);
             this.$('rc-opname').textContent = this.opName;
             this.$('rc-optag').textContent = this.online ? '🌐 অনলাইন' : '🤖 কম্পিউটার';
             this.$('rc-say').classList.add('hidden');
             this.active = true;
+            this.syncTouchUI();
             this.updateCamera(0.016, true);
             if (opts.intro) this.msg(opts.intro, 2600);
             try { VoiceBank.say('দুই নায়ক, এক নায়িকা! যে আগে আস্তানায় ঢুকবে, ময়ূরী তার!', true, false, 'ময়ূরী'); } catch (e) {}
@@ -6306,6 +6305,19 @@
             this.scene = null; this.obs = []; this.goons = []; this.hearts = []; this.moyuri = null;
         },
 
+        isMobileControls() {
+            const de = document.documentElement;
+            const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+            return !!(touchUIEnabled || coarse || de.classList.contains('mobile-landscape') || de.classList.contains('rotate-landscape') || window.innerWidth <= 920 || window.innerHeight <= 540);
+        },
+
+        syncTouchUI() {
+            if (!this.active || this.phase === 'end') return;
+            const showTouch = this.isMobileControls();
+            this.$('rc-touch').classList.toggle('hidden', !showTouch);
+            this.$('rc-keys').classList.toggle('hidden', showTouch);
+        },
+
         initUI() {
             const hold = (id, key) => {
                 const el = this.$(id);
@@ -6319,6 +6331,8 @@
             this.$('rc-quit').addEventListener('click', () => this.exit());
             this.$('rr-again').addEventListener('click', () => this.again());
             this.$('rr-menu').addEventListener('click', () => this.exit());
+            window.addEventListener('resize', () => this.syncTouchUI());
+            window.addEventListener('orientationchange', () => this.syncTouchUI());
         }
     };
 
