@@ -470,6 +470,9 @@
         .rc-count { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); font-size: 96px; font-weight: 900; color: #fde68a; text-shadow: 0 0 32px #ec4899, 0 5px 0 #831843; white-space: nowrap; animation: rcCountPop .28s ease-out; }
         .rc-msg { position: absolute; top: 24%; left: 50%; transform: translate(-50%, -10px); padding: 8px 18px; border-radius: 999px; background: rgba(14,6,30,.88); backdrop-filter: blur(8px); border: 1.5px solid #fde68a; color: #fff; font-weight: 800; font-size: 14.5px; opacity: 0; transition: opacity .2s, transform .2s; width: max-content; max-width: 92vw; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.55); }
         .rc-msg.show { opacity: 1; transform: translate(-50%, 0); }
+        @keyframes rcSirenGlow { 0%, 100% { box-shadow: inset 0 0 46px rgba(239,68,68,.58); } 50% { box-shadow: inset 0 0 46px rgba(59,130,246,.58); } }
+        #rc-chase-fx { position: fixed; inset: 0; pointer-events: none; z-index: 24; animation: rcSirenGlow .42s infinite; }
+        #rc-chase-bar { position: absolute; top: 82px; left: 50%; transform: translateX(-50%); padding: 5px 16px; border-radius: 999px; background: linear-gradient(90deg, rgba(220,38,38,.92), rgba(37,99,235,.92)); border: 1.5px solid #fef08a; color: #fff; font-weight: 900; font-size: 12.5px; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.55); }
         .rc-say { position: absolute; bottom: 16%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 11px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(131,24,67,.92), rgba(88,28,135,.92)); backdrop-filter: blur(8px); border: 2px solid #f9a8d4; color: #fff; font-size: 17px; font-weight: 700; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
         .rc-keys { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #e9d5ff; background: rgba(14,6,30,.72); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.18); padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
         .rc-touch { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: space-between; padding: 0 16px; }
@@ -826,9 +829,6 @@
     <!-- ==================== SPLASH / TITLE SCREEN ==================== -->
     <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 overflow-y-auto" style="background: linear-gradient(180deg, rgba(14,4,26,.45) 0%, rgba(22,6,43,.7) 55%, rgba(14,4,26,.92) 100%), url('assets/loading.jpg') center / cover no-repeat;">
         <div id="start-card" class="glass-hud rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center border-fuchsia-500/50 my-auto">
-            <div class="inline-block px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-[11px] sm:text-xs font-bold text-fuchsia-300 mb-2">
-                দেশি বাপের রাস্তা ও ডিস্কো ক্লাব এডিশন 🪩
-            </div>
             <h1 class="text-4xl sm:text-5xl font-bold vice-title tracking-tight leading-none">
                 DESI GTA 6
             </h1>
@@ -962,6 +962,8 @@
             </div>
             <button type="button" id="rc-quit" class="rc-quit" title="বের হন">✕</button>
         </div>
+        <div id="rc-chase-fx" class="hidden"></div>
+        <div id="rc-chase-bar" class="hidden">🚨 নকল পুলিশ ধাওয়া! চা-নাস্তা চায় — ৫.০ সে.</div>
         <div id="rc-count" class="rc-count hidden"></div>
         <div id="rc-msg" class="rc-msg"></div>
         <div id="rc-say" class="rc-say hidden"></div>
@@ -5473,63 +5475,172 @@
         buildScene() {
             const L = RACE.length, rnd = raceRng(this.seed ^ 0x5eed);
             const s = new THREE.Scene();
-            s.background = new THREE.Color(0x9fd8f5);
-            s.fog = new THREE.Fog(0xbfe6f7, 110, 330);
-            s.add(new THREE.HemisphereLight(0xeaf6ff, 0x3f6b2a, 0.85));
-            const sun = new THREE.DirectionalLight(0xfff1d6, 0.75); sun.position.set(30, 60, -20); s.add(sun);
+            // Story-mode Vice/Dhaka golden-hour sky & rich lighting
+            s.background = new THREE.Color(0x3a184d);
+            s.fog = new THREE.FogExp2(0x4a205c, 0.0034);
+            s.add(new THREE.HemisphereLight(0xffb4c8, 0x24344d, 1.05));
+            const sun = new THREE.DirectionalLight(0xffbe7b, 1.15); sun.position.set(60, 110, -40); s.add(sun);
 
-            const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, L + 900, 1, 80), new THREE.MeshLambertMaterial({ color: 0x5f9e35 }));
+            const skyMat = new THREE.MeshBasicMaterial({ map: createSkyTex('#16082e', '#c93877', '#ffc069'), side: THREE.BackSide, fog: false });
+            this.sky = new THREE.Mesh(new THREE.SphereGeometry(420, 20, 14), skyMat);
+            s.add(this.sky);
+
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(540, L + 900, 1, 80), new THREE.MeshLambertMaterial({ color: 0x2a4d2c }));
             ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.08, L / 2 + 150); s.add(ground);
 
-            // asphalt with lane dashes
+            // Specular Dhaka highway asphalt with crisp lane markings
             const rc = document.createElement('canvas'); rc.width = 128; rc.height = 128;
             const rx = rc.getContext('2d');
-            rx.fillStyle = '#3b3f46'; rx.fillRect(0, 0, 128, 128);
-            for (let i = 0; i < 260; i++) { rx.fillStyle = Math.random() < 0.5 ? '#454a52' : '#33363c'; rx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
-            rx.fillStyle = '#f5f5f5'; rx.fillRect(0, 0, 4, 128); rx.fillRect(124, 0, 4, 128);
+            rx.fillStyle = '#252630'; rx.fillRect(0, 0, 128, 128);
+            for (let i = 0; i < 280; i++) { rx.fillStyle = Math.random() < 0.5 ? '#2f313e' : '#1e1f27'; rx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+            rx.fillStyle = '#f8fafc'; rx.fillRect(0, 0, 4, 128); rx.fillRect(124, 0, 4, 128);
             rx.fillStyle = '#fde047'; [32, 64, 96].forEach(px => rx.fillRect(px - 1.5, 0, 3, 64));
             const rtex = new THREE.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = THREE.RepeatWrapping; rtex.repeat.set(1, (L + 500) / 16);
-            const road = new THREE.Mesh(new THREE.PlaneGeometry(16, L + 500, 1, 120), new THREE.MeshLambertMaterial({ map: rtex }));
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(16, L + 500, 1, 120), new THREE.MeshPhongMaterial({ map: rtex, shininess: 32 }));
             road.rotation.x = -Math.PI / 2; road.position.set(0, 0.04, L / 2 + 50); s.add(road);
-            [-9.2, 9.2].forEach(x => {
-                const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, L + 500, 1, 120), new THREE.MeshLambertMaterial({ color: 0xc8a96b }));
-                sh.rotation.x = -Math.PI / 2; sh.position.set(x, 0.03, L / 2 + 50); s.add(sh);
+
+            // Raised Dhaka Footpaths with yellow/black curbs on both sides
+            const curbC = document.createElement('canvas'); curbC.width = 16; curbC.height = 64;
+            const curbX = curbC.getContext('2d');
+            curbX.fillStyle = '#facc15'; curbX.fillRect(0, 0, 16, 32);
+            curbX.fillStyle = '#18181b'; curbX.fillRect(0, 32, 16, 32);
+            const curbTex = new THREE.CanvasTexture(curbC); curbTex.wrapS = curbTex.wrapT = THREE.RepeatWrapping; curbTex.repeat.set(1, (L + 500) / 6);
+            const fpMat = new THREE.MeshLambertMaterial({ color: 0x646072 });
+            const curbMat = new THREE.MeshLambertMaterial({ map: curbTex });
+            [-1, 1].forEach(side => {
+                const fp = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.34, L + 500), fpMat);
+                fp.position.set(side * 9.8, 0.17, L / 2 + 50); s.add(fp);
+                const curb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, L + 500), curbMat);
+                curb.position.set(side * 8.15, 0.19, L / 2 + 50); s.add(curb);
             });
 
-            // trees, palms and poles as instanced meshes (cheap on phones)
-            const nTrees = Math.floor((L + 400) / 9);
-            const trunkG = new THREE.CylinderGeometry(0.25, 0.35, 3, 6), crownG = new THREE.SphereGeometry(2.1, 7, 6);
-            const trunks = new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: 0x6b4423 }), nTrees);
-            const crowns = new THREE.InstancedMesh(crownG, new THREE.MeshLambertMaterial({ color: 0x2f7d32 }), nTrees);
+            // Dhaka City High-Rises along both sides (reusing Story Mode's procedural building textures)
+            const palettes = [
+                { base: '#f7a1c4', neon: 0x00f5d4 }, { base: '#9bf6ff', neon: 0xff006e },
+                { base: '#ffd6a5', neon: 0xff6ec7 }, { base: '#caffbf', neon: 0x00bbf9 },
+                { base: '#bdb2ff', neon: 0xffbe0b }
+            ];
+            const bMats = palettes.map(p => new THREE.MeshLambertMaterial({ map: createBuildingTex(p.base, '#' + p.neon.toString(16).padStart(6, '0')) }));
             const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+            const bSlots = [[], [], [], [], []];
+            const trimSlots = [[], [], [], [], []];
+            for (let z = 30; z < L - 60; z += 36) {
+                if (RACE_TOLL_Z.some(tz => Math.abs(z - tz) < 70)) continue;
+                [-1, 1].forEach(side => {
+                    const pIdx = Math.floor(rnd() * palettes.length);
+                    const w = 12 + rnd() * 10, d = 18 + rnd() * 12, h = 14 + rnd() * 34;
+                    const bx = side * (22 + w / 2 + rnd() * 14);
+                    bSlots[pIdx].push({ x: bx, y: h / 2, z: z + rnd() * 10, w, h, d });
+                    trimSlots[pIdx].push({ x: bx, y: h + 0.35, z: z + rnd() * 10, w: w + 0.4, h: 0.7, d: d + 0.4 });
+                });
+            }
+            const unitBox = new THREE.BoxGeometry(1, 1, 1);
+            bSlots.forEach((arr, idx) => {
+                if (!arr.length) return;
+                const im = new THREE.InstancedMesh(unitBox, bMats[idx], arr.length);
+                const tm = new THREE.InstancedMesh(unitBox, new THREE.MeshBasicMaterial({ color: palettes[idx].neon }), arr.length);
+                arr.forEach((b, i) => {
+                    m4.compose(pos.set(b.x, b.y, b.z), q, sc.set(b.w, b.h, b.d)); im.setMatrixAt(i, m4);
+                    const tr = trimSlots[idx][i];
+                    m4.compose(pos.set(tr.x, tr.y, tr.z), q, sc.set(tr.w, tr.h, tr.d)); tm.setMatrixAt(i, m4);
+                });
+                s.add(im, tm);
+            });
+
+            // Footpath Roadside Shops (দোকানদার) & Hawkers (ফেরিওয়ালা with colorful umbrellas & carts)
+            const shopDefs = [
+                { t: '☕ মামার স্পেশাল চা', c: '#00f5d4' }, { t: '🍛 সস্তা বিরিয়ানি হাউজ', c: '#ffd166' },
+                { t: '🥟 ফুচকা ও চটপটি কর্নার', c: '#ff006e' }, { t: '📱 বিকাশ ও ফ্লেক্সিলোড', c: '#f472b6' },
+                { t: '💈 হিরো সেলুন', c: '#38bdf8' }, { t: '🥭 মৌসুমি ফলের দোকান', c: '#4ade80' }
+            ];
+            const shopTexes = shopDefs.map(sd => createBanglaSignTex(sd.t, sd.c, '#16082c'));
+            const shopBodyMat = new THREE.MeshLambertMaterial({ color: 0x2b1c42 });
+            const awningMats = [0xe11d48, 0x0284c7, 0x16a34a, 0xd97706].map(c => new THREE.MeshLambertMaterial({ color: c }));
+            const cartMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
+            const umbColors = [0xff006e, 0xfacc15, 0x06b6d4, 0x22c55e, 0xa855f7];
+            const umbMats = umbColors.map(c => new THREE.MeshLambertMaterial({ color: c }));
+            let shIdx = 0;
+            for (let z = 80; z < L - 140; z += 130) {
+                if (RACE_TOLL_Z.some(tz => Math.abs(z - tz) < 75)) continue;
+                const side = shIdx % 2 === 0 ? -1 : 1;
+                // Footpath Shop + Shopkeeper
+                const sg = new THREE.Group();
+                const sx = side * 14.2;
+                const box = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.6, 8.5), shopBodyMat); box.position.y = 1.9; sg.add(box);
+                const awn = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 8.6), awningMats[shIdx % awningMats.length]);
+                awn.position.set(-side * 2.4, 3.1, 0); awn.rotation.z = side * 0.25; sg.add(awn);
+                const signMat = new THREE.MeshBasicMaterial({ map: shopTexes[shIdx % shopTexes.length], side: THREE.DoubleSide });
+                signMat.userData = { sharedTex: true };
+                const sign = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 1.8), signMat);
+                sign.position.set(-side * 2.28, 4.1, 0); sign.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2; sg.add(sign);
+                const keeper = createHumanMesh([0x06b6d4, 0xfacc15, 0xf97316, 0xec4899][shIdx % 4], 0x1e293b, 0xe0ac69, false);
+                keeper.position.set(-side * 2.6, 0.34, 0.4); keeper.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2; sg.add(keeper);
+                sg.position.set(sx, 0, z); s.add(sg);
+
+                // Opposite-side Hawker (ফেরিওয়ালা) with umbrella + Jhalmuri/Tea cart
+                const hSide = -side;
+                const hg = new THREE.Group();
+                const cart = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 2.2), cartMat); cart.position.y = 0.9; hg.add(cart);
+                const uPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 6), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })); uPole.position.y = 1.65; hg.add(uPole);
+                const umb = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.75, 8), umbMats[shIdx % umbMats.length]); umb.position.y = 2.95; hg.add(umb);
+                const hawker = createHumanMesh([0x22c55e, 0xff006e, 0xf59e0b][shIdx % 3], 0x0f172a, 0xd4a373, false);
+                hawker.position.set(-hSide * 0.9, 0.34, -0.5); hawker.rotation.y = hSide === -1 ? Math.PI / 2 : -Math.PI / 2; hg.add(hawker);
+                hg.position.set(hSide * 10.4, 0, z + 42); s.add(hg);
+                shIdx++;
+            }
+
+            // Trees along footpaths & dual-side glowing neon streetlamps (instanced for smooth FPS)
+            const nTrees = Math.floor((L + 300) / 22);
+            const trunkG = new THREE.CylinderGeometry(0.24, 0.34, 3.2, 6), crownG = new THREE.SphereGeometry(2.0, 7, 6);
+            const trunks = new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: 0x6b4423 }), nTrees);
+            const crowns = new THREE.InstancedMesh(crownG, new THREE.MeshLambertMaterial({ color: 0x15803d }), nTrees);
             for (let i = 0; i < nTrees; i++) {
-                const side = i % 2 ? 1 : -1, z = -150 + i * 9 + rnd() * 6, x = side * (13 + rnd() * 30), k = 0.8 + rnd() * 0.7;
-                m4.compose(pos.set(x, 1.5 * k, z), q, sc.set(k, k, k)); trunks.setMatrixAt(i, m4);
-                m4.compose(pos.set(x, 3.6 * k, z), q, sc.set(k, k * (0.9 + rnd() * 0.4), k)); crowns.setMatrixAt(i, m4);
+                const side = i % 2 ? 1 : -1, z = -100 + i * 22 + rnd() * 8;
+                const hide = RACE_TOLL_Z.some(tz => Math.abs(z - tz) < 70);
+                const x = side * (16 + rnd() * 14), k = hide ? 0.001 : (0.85 + rnd() * 0.6);
+                m4.compose(pos.set(x, 1.6 * k, z), q, sc.set(k, k, k)); trunks.setMatrixAt(i, m4);
+                m4.compose(pos.set(x, 3.8 * k, z), q, sc.set(k, k * 1.1, k)); crowns.setMatrixAt(i, m4);
             }
             s.add(trunks, crowns);
-            const nPoles = Math.floor((L + 400) / 45);
-            const poles = new THREE.InstancedMesh(new THREE.BoxGeometry(0.25, 7, 0.25), new THREE.MeshLambertMaterial({ color: 0x9ca3af }), nPoles);
-            for (let i = 0; i < nPoles; i++) { m4.compose(pos.set(10.8, 3.5, -100 + i * 45), q, sc.set(1, 1, 1)); poles.setMatrixAt(i, m4); }
-            s.add(poles);
-            const nHuts = Math.floor(L / 120);
-            const huts = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 3, 4), new THREE.MeshLambertMaterial({ color: 0xd6b47a }), nHuts);
-            const roofs = new THREE.InstancedMesh(new THREE.ConeGeometry(4, 2.2, 4), new THREE.MeshLambertMaterial({ color: 0x7c2d12 }), nHuts);
-            for (let i = 0; i < nHuts; i++) {
-                const side = rnd() < 0.5 ? -1 : 1, x = side * (20 + rnd() * 25), z = 60 + i * 120 + rnd() * 50;
-                m4.compose(pos.set(x, 1.5, z), q, sc.set(1, 1, 1)); huts.setMatrixAt(i, m4);
-                m4.compose(pos.set(x, 4.1, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 4), sc.set(1, 1, 1)); roofs.setMatrixAt(i, m4);
-            }
-            s.add(huts, roofs);
 
-            // distance boards
+            const nPoles = Math.floor((L + 300) / 36) * 2;
+            const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.16, 7.6, 6), new THREE.MeshLambertMaterial({ color: 0x475569 }), nPoles);
+            const lamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.38, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }), nPoles);
+            let pi = 0;
+            for (let z = -80; z < L + 200 && pi < nPoles - 1; z += 36) {
+                [-10.6, 10.6].forEach(px => {
+                    m4.compose(pos.set(px, 3.8, z), q, sc.set(1, 1, 1)); poles.setMatrixAt(pi, m4);
+                    m4.compose(pos.set(px, 7.7, z), q, sc.set(1, 1, 1)); lamps.setMatrixAt(pi, m4);
+                    pi++;
+                });
+            }
+            s.add(poles, lamps);
+
+            // 2 Iconic Dhaka Arched Toll Bridges over rivers (হাতিরঝিল / পদ্মা স্টাইল টোল আদায় ব্রিজ)
+            const waterMat = new THREE.MeshPhongMaterial({ color: 0x0284c7, emissive: 0x0c4a6e, shininess: 140, transparent: true, opacity: 0.9 });
+            const archMat = new THREE.MeshPhongMaterial({ color: 0xff006e, emissive: 0x701a75, shininess: 100 });
+            const railMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
+            RACE_TOLL_Z.forEach(tz => {
+                const river = new THREE.Mesh(new THREE.PlaneGeometry(360, 115), waterMat);
+                river.rotation.x = -Math.PI / 2; river.position.set(0, -0.02, tz); s.add(river);
+                [-9.4, 9.4].forEach(rx => {
+                    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.3, 120), railMat);
+                    rail.position.set(rx, 0.9, tz); s.add(rail);
+                    const arch = new THREE.Mesh(new THREE.TorusGeometry(32, 0.85, 10, 32, Math.PI), archMat);
+                    arch.rotation.y = Math.PI / 2; arch.position.set(rx, 0.2, tz); s.add(arch);
+                });
+            });
+
+            // Dhaka landmark distance boards
+            const dhakaAreas = ['ফার্মগেট', 'হাতিরঝিল', 'শাহবাগ', 'গুলিস্তান', 'জব্বারের আস্তানা'];
             for (let d = 1000; d < L; d += 1000) {
                 const left = (L - d) / 1000;
-                const tex = this.textTexture([{ t: '🏚️ গুন্ডার আস্তানা' }, { t: `আর ${toBn(left)} কিমি ➜`, f: 'bold 54px "Hind Siliguri", sans-serif' }], 512, 256, '#14532d', '#fef08a', 'bold 44px "Hind Siliguri", sans-serif');
-                const b = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.5), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
-                b.position.set(-12.5, 4.6, d); b.rotation.y = Math.PI; s.add(b);
-                const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3, 0.3), new THREE.MeshLambertMaterial({ color: 0x52525b }));
-                post.position.set(-12.5, 1.5, d); s.add(post);
+                const area = dhakaAreas[Math.min(dhakaAreas.length - 1, Math.floor(d / 1000) - 1)];
+                const tex = this.textTexture([{ t: `📍 ঢাকা — ${area}` }, { t: `আস্তানা আর ${toBn(left)} কিমি ➜`, f: 'bold 46px "Hind Siliguri", sans-serif' }], 512, 256, '#14532d', '#fef08a', 'bold 42px "Hind Siliguri", sans-serif');
+                const b = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 3.6), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+                b.position.set(-12.8, 4.8, d); b.rotation.y = Math.PI; s.add(b);
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.2, 0.32), new THREE.MeshLambertMaterial({ color: 0x52525b }));
+                post.position.set(-12.8, 1.6, d); s.add(post);
             }
 
             // roadside billboards on both sides of the highway (reusing AdSystem ads)
@@ -5690,6 +5801,48 @@
                 [-0.22, 0.22].forEach(z => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.35, 6), new THREE.MeshLambertMaterial({ color: 0xe7e5e4 })); h.position.set(1.35, 2.05, z); g.add(h); });
                 [[-0.8, -0.3], [-0.8, 0.3], [0.8, -0.3], [0.8, 0.3]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.75, 0.2), hide); l.position.set(x, 0.38, z); g.add(l); });
                 o.cowBody = body;
+            } else if (o.type === 'toll') {
+                // Dhaka Toll Plaza Gantry + Toll Booths + 1 open green VIP fast lane
+                const canopy = new THREE.Mesh(new THREE.BoxGeometry(19.5, 1.8, 4.2), new THREE.MeshPhongMaterial({ color: 0x1e1b4b, shininess: 80 }));
+                canopy.position.set(0, 6.2, 0); g.add(canopy);
+                const trim = new THREE.Mesh(new THREE.BoxGeometry(19.8, 0.35, 4.5), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+                trim.position.set(0, 7.2, 0); g.add(trim);
+                if (!RaceMode._tollTex) RaceMode._tollTex = this.textTexture([{ t: '🚧 টোল আদায় ব্রিজ — VIP লেন ধরো! 💸' }], 1024, 128, '#1e1b4b', '#fde047', 'bold 52px "Hind Siliguri", sans-serif');
+                const signMat = new THREE.MeshBasicMaterial({ map: RaceMode._tollTex, side: THREE.DoubleSide });
+                signMat.userData = { sharedTex: true };
+                const sign = new THREE.Mesh(new THREE.PlaneGeometry(18.5, 1.9), signMat);
+                sign.position.set(0, 6.2, -2.18); sign.rotation.y = Math.PI; g.add(sign);
+                [-9.4, 9.4].forEach(px => {
+                    const p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 6.2, 1.2), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+                    p.position.set(px, 3.1, 0); g.add(p);
+                });
+                RACE.lanes.forEach(lx => {
+                    const isGap = Math.abs(lx - o.gapX) < 0.5;
+                    if (isGap) {
+                        const vipLight = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 0.4), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+                        vipLight.position.set(lx, 4.9, -2.0); g.add(vipLight);
+                        const vipTag = this.label('✅ VIP ফ্রি লেন', '#4ade80'); vipTag.position.set(lx, 4.1, -1.8); vipTag.scale.set(3.4, 0.85, 1); g.add(vipTag);
+                    } else {
+                        const booth = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.0, 2.2), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+                        booth.position.set(lx - 1.35, 1.5, 0); g.add(booth);
+                        const bar = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.28, 0.22), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+                        bar.position.set(lx + 0.2, 1.15, -0.6); g.add(bar);
+                        const redLight = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 0.3), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+                        redLight.position.set(lx, 4.9, -2.0); g.add(redLight);
+                    }
+                });
+            } else if (o.type === 'dakat') {
+                // Highway Bandits (রাস্তার ডাকাত) trying to stop the car!
+                [-0.65, 0.65].forEach((dx, idx) => {
+                    const b = createHumanMesh(0x111111, 0x09090b, 0x8d5524, false, { shades: true });
+                    b.position.set(dx, 0, idx * 0.4);
+                    b.rotation.y = Math.PI;
+                    if (b.userData.rightArm) b.userData.rightArm.rotation.x = -2.2;
+                    g.add(b);
+                });
+                const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.7, 6), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+                stick.position.set(0.95, 2.1, 0.2); stick.rotation.z = -0.3; g.add(stick);
+                const dTag = this.label('🥷 রাস্তার ডাকাত!', '#fca5a5'); dTag.position.set(0, 3.1, 0); dTag.scale.set(3.8, 0.95, 1); g.add(dTag);
             } else if (o.type === 'nitro') {
                 const can = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.2, 12), new THREE.MeshPhongMaterial({ color: 0x06b6d4, emissive: 0x0e7490, shininess: 120 }));
                 can.position.y = 1.1; g.add(can);
@@ -5723,7 +5876,17 @@
             this.op = raceNewRacer('op', RACE.lanes[3 - myLane]);
             this.me.mesh = this.makeCar(0xff006e, '', '');
             this.op.mesh = this.makeCar(0x0ea5e9, this.opName, '#7dd3fc');
-            this.cam = new THREE.PerspectiveCamera(62, camera.aspect, 0.5, 420);
+            // 5-second Police Chase vehicle (hidden until player hits a fake cop)
+            const chv = createVehicleObj(0, 0, 0, 'police', 0x1e3a8a, true);
+            const chTag = this.label('🚨 চা-নাস্তা দে!', '#fca5a5'); chTag.position.set(0, 3.5, 0); chTag.scale.set(3.8, 0.95, 1); chv.mesh.add(chTag);
+            chv.mesh.visible = false;
+            this.scene.add(chv.mesh);
+            this.chaser = { mesh: chv.mesh, lightRed: chv.lightRed, lightBlue: chv.lightBlue, x: 0, z: -20 };
+            this.chaseT = 0;
+            this.passedBonus = new Set();
+            this.$('rc-chase-fx').classList.add('hidden');
+            this.$('rc-chase-bar').classList.add('hidden');
+            this.cam = new THREE.PerspectiveCamera(62, camera.aspect, 0.5, 460);
             this.T = 0; this.countT = 3; this.goFlash = 0; this.endT = 0; this.phase = 'count'; this.shake = 0; this.won = false;
             this.sendT = 0; this.sending = false; this.opNet = null; this.opSeq = -1; this.mySeq = 0; this.lastRecv = performance.now();
             this.input = { l: false, r: false, brake: false, boost: false };
@@ -5796,12 +5959,65 @@
                     me.brake = !!(this.input.brake || k['ArrowDown'] || k['KeyS']);
                     me.boost = !!(this.input.boost || k['ShiftLeft'] || k['ShiftRight'] || k['Space']);
                 }
+                // 5-second Police Chase pressure & visuals
+                if (this.chaseT > 0) {
+                    this.chaseT = Math.max(0, this.chaseT - dt);
+                    me.vScale = me.boosting ? 1.0 : 0.86;
+                    const ch = this.chaser;
+                    if (ch && ch.mesh) {
+                        ch.mesh.visible = true;
+                        const targetX = me.x + Math.sin(this.T * 5.2) * 1.4;
+                        ch.x += (targetX - ch.x) * Math.min(1, dt * 6);
+                        ch.z = me.z - 6.8 - (me.boosting ? 3.2 : 0) + Math.sin(this.T * 4) * 0.8;
+                        ch.mesh.position.set(ch.x, 0, ch.z);
+                        ch.mesh.rotation.y = (me.x - ch.x) * 0.08;
+                        const fl = Math.sin(this.T * 18) > 0;
+                        if (ch.lightRed) ch.lightRed.visible = fl;
+                        if (ch.lightBlue) ch.lightBlue.visible = !fl;
+                    }
+                    this.$('rc-chase-fx').classList.remove('hidden');
+                    const cb = this.$('rc-chase-bar');
+                    cb.classList.remove('hidden');
+                    cb.textContent = `🚨 নকল পুলিশ ধাওয়া! চা-নাস্তা চায় — ${toBn(this.chaseT.toFixed(1))} সে. (নাইট্রো মারো!)`;
+                    if (this.chaseT <= 0) {
+                        me.vScale = 1;
+                        if (ch && ch.mesh) ch.mesh.visible = false;
+                        this.$('rc-chase-fx').classList.add('hidden');
+                        cb.classList.add('hidden');
+                        this.msg('👮 নকল পুলিশ: চা-নাস্তা পাইলাম না রে, হিরো পালাইলো!', 2200);
+                    }
+                } else {
+                    me.vScale = 1;
+                }
                 raceStep(me, dt);
                 raceCollide(me, this.obs, this.T, (r, o, p, text) => {
                     if (o.pickup) { o.mesh.visible = false; if (SoundFX.playChime) SoundFX.playChime(); }
-                    else { this.shake = o.type === 'pothole' ? 0.35 : 0.6; if (SoundFX.playCrash) SoundFX.playCrash(o.type === 'cop' ? 0.8 : 1.1); }
-                    this.msg(text);
+                    else { this.shake = o.type === 'pothole' ? 0.35 : 0.65; if (SoundFX.playCrash) SoundFX.playCrash(o.type === 'cop' ? 0.85 : 1.1); }
+                    if (o.type === 'cop') {
+                        this.chaseT = 5.0;
+                        if (this.chaser) { this.chaser.x = me.x; this.chaser.z = me.z - 8; }
+                        try { VoiceBank.say('এই হিরো! ধাক্কা দিছস ক্যান? চা নাস্তা দিয়ে যা!', true, false, 'নকল পুলিশ'); } catch (e) {}
+                    } else if (o.type === 'dakat') {
+                        try { VoiceBank.say('থাম! গাড়ি টাকা সব দে!', true, false, 'ডাকাত'); } catch (e) {}
+                    }
+                    this.msg(text, o.type === 'cop' || o.type === 'toll' ? 2400 : 1700);
                 });
+                // Clean pass bonuses: VIP toll escape & Dakat dodge!
+                for (let i = 0; i < this.obs.length; i++) {
+                    const o = this.obs[i];
+                    if ((o.type === 'toll' || o.type === 'dakat') && !me.hit.has(o.id) && !this.passedBonus.has(o.id) && me.z > o.z + 4 && me.z < o.z + 18) {
+                        this.passedBonus.add(o.id);
+                        if (o.type === 'toll') {
+                            me.nitro = Math.min(100, me.nitro + 15);
+                            if (SoundFX.playChime) SoundFX.playChime();
+                            this.msg('😎 টোল ফাঁকি দিয়ে VIP লেন পার! +১৫ নাইট্রো!', 1800);
+                        } else if (o.type === 'dakat' && Math.abs(me.x - raceObsPos(o, this.T).x) < 4.5) {
+                            me.nitro = Math.min(100, me.nitro + 10);
+                            if (SoundFX.playChime) SoundFX.playChime();
+                            this.msg('😎 ডাকাতকে কাটায়া দিছস! হিরোগিরি +১০ নাইট্রো!', 1600);
+                        }
+                    }
+                }
                 // opponent: computer, or the network player's last known spot (extrapolated)
                 if (!this.online || this.online.dropped) {
                     raceAI(op, dt, this.T, this.obs, me);
@@ -5863,6 +6079,7 @@
                 const f = r.mesh.userData.flame;
                 if (f) { f.visible = !!r.boosting; f.scale.set(1, 0.8 + Math.random() * 0.5, 1); }
             });
+            if (this.sky) this.sky.position.set(0, 0, me.z);
             this.updateCamera(dt, false);
             this.updateHud();
             this.updateSound();
@@ -5895,6 +6112,10 @@
             w.v = Math.max(w.v, 12);
             raceSaveStats(win);
             this.$('rc-count').classList.add('hidden');
+            this.$('rc-chase-fx').classList.add('hidden');
+            this.$('rc-chase-bar').classList.add('hidden');
+            this.chaseT = 0;
+            if (this.chaser && this.chaser.mesh) this.chaser.mesh.visible = false;
             this.$('rc-touch').classList.add('hidden');
             this.$('rc-keys').classList.add('hidden');
             const line = win ? `আমার আসল নায়ক তুমিই, ${this.myName}! 💖` : `সরি ${this.myName}... ${this.opName} আগে এসে গেছে! 💔`;
@@ -6001,10 +6222,22 @@
         updateSound() {
             if (!SoundFX.ready || !SoundFX.ctx || !SoundFX.engineGain) return;
             const now = SoundFX.ctx.currentTime;
-            if (SoundFX.muted || this.phase === 'end') { SoundFX.engineGain.gain.setTargetAtTime(0, now, 0.1); return; }
+            if (SoundFX.muted || this.phase === 'end') {
+                SoundFX.engineGain.gain.setTargetAtTime(0, now, 0.1);
+                if (SoundFX.sirenGain) SoundFX.sirenGain.gain.setTargetAtTime(0, now, 0.1);
+                return;
+            }
             const sr = this.me.v / 50;
             SoundFX.engineOsc.frequency.setTargetAtTime(52 + Math.min(sr, 1.5) * 150, now, 0.05);
             SoundFX.engineGain.gain.setTargetAtTime(0.035 + sr * 0.03, now, 0.05);
+            if (SoundFX.sirenGain && SoundFX.sirenOsc) {
+                if (this.chaseT > 0) {
+                    SoundFX.sirenOsc.frequency.setTargetAtTime(690 + Math.sin(this.T * 7.5) * 210, now, 0.03);
+                    SoundFX.sirenGain.gain.setTargetAtTime(0.032, now, 0.06);
+                } else {
+                    SoundFX.sirenGain.gain.setTargetAtTime(0, now, 0.08);
+                }
+            }
         },
 
         showResult() {
@@ -6039,6 +6272,10 @@
             this.active = false; this.phase = 'idle';
             clearTimeout(this.msgTimer);
             this.$('race-ui').classList.add('hidden');
+            this.$('rc-chase-fx').classList.add('hidden');
+            this.$('rc-chase-bar').classList.add('hidden');
+            this.chaseT = 0;
+            if (SoundFX.ready && SoundFX.sirenGain) SoundFX.sirenGain.gain.setTargetAtTime(0, SoundFX.ctx.currentTime, 0.05);
             this.$('race-result').classList.add('hidden'); this.$('race-result').classList.remove('flex');
             this.$('start-screen').classList.remove('hidden');
             if (SoundFX.ready && SoundFX.engineGain) SoundFX.engineGain.gain.setTargetAtTime(0, SoundFX.ctx.currentTime, 0.05);
