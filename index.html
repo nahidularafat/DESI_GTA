@@ -5932,7 +5932,7 @@
         hide() { document.getElementById('controls-help').classList.add('hidden'); },
         // PC: the guide stays on screen all the time. Phones: shown for a while, then tucked away (small screen).
         start() {
-            if (this.isTouch()) { this.pinned = false; this.hideAt = 0; this.hide(); }   // phones: hidden until ❓ is tapped
+            if (this.isTouch()) { this.pinned = false; this.show(1); }   // phones: a 1-second glance, then only via ❓
             else { this.pinned = true; this.show(0); }
         },
         toggle() { this.pinned = !this.pinned; if (this.pinned) this.show(0); else this.hide(); },

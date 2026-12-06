@@ -146,6 +146,18 @@ try {
     console.log('board:', await ev(`document.getElementById('lb-you').textContent`), '|', await ev(`[...document.querySelectorAll('.lb-row')].map(r => r.textContent).join(' / ')`));
     await shot(path.join(os.tmpdir(), 'dg-lb-board.png'));
     console.log('pending (offline queue):', await ev(`localStorage.getItem('dg6_lb_pending')`), '| local best:', await ev(`Leaderboard.best()`));
+  } else if (mode === 'tiptest') {
+    // phone: the controls tip shows for ~1 s after PLAY, then hides
+    await send('Emulation.setDeviceMetricsOverride', { width: 891, height: 411, deviceScaleFactor: 2, mobile: true });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await open(pathToFileURL(path.join(ROOT, 'dist', 'index.html')).href + '?vc-test');
+    for (let i = 0; i < 240; i++) { if (await ev(`!!document.querySelector('#loading-screen.is-ready')`) === true) break; await sleep(250); }
+    await ev(`document.getElementById('ls-go').click()`); await sleep(500);
+    const samples = await ev(`new Promise(res => { document.getElementById('btn-play').click(); const t0 = performance.now(), out = [];
+      const tick = () => { const e = document.getElementById('controls-help'); out.push([Math.round(performance.now() - t0), !!e && !e.classList.contains('hidden')]);
+        if (performance.now() - t0 < 4000) setTimeout(tick, 250); else res(out); }; tick(); })`);
+    const on = samples.filter(s => s[1]).map(s => s[0]);
+    console.log('tip visible from', on[0], 'ms to', on[on.length - 1], 'ms after PLAY; visible at end:', samples[samples.length - 1][1]);
   } else if (mode === 'touchtest') {
     // phone app: buy button next to Mama's shop, hold-to-rob with the touch E button, no PC buttons
     await send('Emulation.setDeviceMetricsOverride', { width: 891, height: 411, deviceScaleFactor: 2, mobile: true });
