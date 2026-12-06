@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Top 500 leaderboard for the game. Anyone can read it and add a score; nobody can edit or delete one.
+// Every new score is checked so junk data can't get in.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /leaderboard/{entry} {
+      allow read: if true;
+
+      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'diff', 'mission', 'at'])
+        && request.resource.data.keys().hasAll(['name', 'score', 'diff', 'mission', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.score is int
+        && request.resource.data.score > 0
+        && request.resource.data.score <= 10000000
+        && request.resource.data.diff in ['easy', 'medium', 'hard']
+        && request.resource.data.mission is int
+        && request.resource.data.mission >= 0
+        && request.resource.data.mission <= 11
+        && request.resource.data.at is timestamp;
+
+      allow update, delete: if false;
+    }
+
+    // everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

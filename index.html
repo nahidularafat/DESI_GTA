@@ -347,6 +347,50 @@
         /* Android app: nothing for keyboard / mouse / admins */
         html.is-app #btn-touch-toggle, html.is-app #btn-mouselock, html.is-app #start-controls,
         html.is-app [data-admin-only], html.is-app .studio-modal { display: none !important; }
+        /* ==================== LEADERBOARD ==================== */
+        .go-lb { margin: 4px 0 12px; padding: 10px; border-radius: 14px; background: rgba(250,204,21,.1); border: 1px solid rgba(250,204,21,.45); }
+        .go-lb-score { font-size: 15px; color: #fde68a; font-weight: 700; margin-bottom: 8px; }
+        .go-lb-score b { color: #fff; font-size: 19px; margin: 0 4px; }
+        .go-lb-score span { display: block; font-size: 10.5px; color: rgba(255,255,255,.6); font-weight: 600; }
+        .go-lb-row { display: flex; gap: 6px; }
+        .go-lb-row input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.3);
+            color: #fff; font: 700 15px 'Hind Siliguri', sans-serif; outline: none; }
+        .go-lb-row input:focus { border-color: #facc15; }
+        .go-lb-row button { padding: 0 16px; border-radius: 10px; background: linear-gradient(90deg, #facc15, #f59e0b); color: #1a0630; font-weight: 800; font-size: 14px; }
+        .go-lb-row button:disabled { opacity: .5; }
+        .go-lb-status { font-size: 12px; font-weight: 700; color: #a7f3d0; margin-top: 6px; min-height: 16px; }
+        .go-lb-status.bad { color: #fca5a5; }
+        .start-lb-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .start-lb-btn { padding: 8px 16px; border-radius: 999px; background: rgba(250,204,21,.16); border: 1px solid rgba(250,204,21,.6); color: #fde68a; font-weight: 800; font-size: 13px; }
+        .start-lb-btn:hover { background: rgba(250,204,21,.3); }
+        .start-best { font-size: 12px; font-weight: 700; color: #a7f3d0; }
+        #lb-modal { background: rgba(5,2,12,.78); backdrop-filter: blur(4px); }
+        .lb-card { width: min(520px, 100%); max-height: 100%; display: flex; flex-direction: column; border-radius: 20px; background: #160a2b;
+            border: 1px solid rgba(250,204,21,.5); box-shadow: 0 12px 50px rgba(0,0,0,.7); overflow: hidden; }
+        .lb-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 16px 10px; background: linear-gradient(90deg, rgba(250,204,21,.18), transparent); }
+        .lb-title { font-size: 20px; font-weight: 800; color: #fde047; }
+        .lb-sub { font-size: 11.5px; color: rgba(255,255,255,.65); font-weight: 600; }
+        .lb-x { width: 32px; height: 32px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-weight: 800; flex: none; }
+        .lb-you { margin: 0 12px 8px; padding: 8px 12px; border-radius: 12px; background: rgba(16,185,129,.18); border: 1px solid rgba(16,185,129,.6); color: #d1fae5; font-weight: 700; font-size: 13px; }
+        .lb-list { overflow-y: auto; padding: 0 10px 12px; -webkit-overflow-scrolling: touch; }
+        .lb-row { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; font-size: 14px; }
+        .lb-row:nth-child(odd) { background: rgba(255,255,255,.05); }
+        .lb-row.me { background: rgba(16,185,129,.28) !important; outline: 1px solid #34d399; }
+        .lb-rank { font-weight: 800; color: #c4b5fd; text-align: center; }
+        .lb-name { font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lb-name small { color: rgba(255,255,255,.5); font-weight: 600; margin-left: 4px; }
+        .lb-score { font-weight: 800; color: #fde68a; }
+        .lb-empty { text-align: center; color: rgba(255,255,255,.65); padding: 26px 10px; font-weight: 600; font-size: 13px; }
+        html.mobile-landscape .go-lb { padding: 6px 8px; margin-bottom: 6px; }
+        #gameover-modal { overflow-y: auto; }
+        html.mobile-landscape #gameover-modal.has-lb .go-stats { display: none; }
+        html.mobile-landscape #gameover-modal.has-lb .go-title { font-size: 40px; }
+        html.mobile-landscape #gameover-modal.has-lb .go-band { padding: 6px 0 4px; }
+        html.mobile-landscape #gameover-modal.has-lb #btn-respawn { padding-top: 8px; padding-bottom: 8px; }
+        html.mobile-landscape .go-lb-score { font-size: 13px; margin-bottom: 4px; }
+        html.mobile-landscape .go-lb-score b { font-size: 16px; }
+        html.mobile-landscape .lb-title { font-size: 17px; }
+        html.mobile-landscape .lb-row { padding: 5px 8px; font-size: 13px; }
     </style>
 </head>
 <body class="text-white">
@@ -748,6 +792,10 @@
             <button id="btn-play" class="btn-vice w-full py-3.5 sm:py-4 rounded-2xl text-base sm:text-lg font-bold tracking-wide text-white cursor-pointer">
                 খেলা শুরু করুন (PLAY)
             </button>
+            <div class="start-lb-row">
+                <button type="button" id="btn-leaderboard" class="start-lb-btn">🏆 টপ ৫০০ লিডারবোর্ড</button>
+                <span id="start-best" class="start-best"></span>
+            </div>
         </div>
     </div>
 
@@ -825,10 +873,33 @@
             <p id="gameover-sub" class="go-sub"></p>
             <div class="go-stats">
                 <div class="go-stat"><span class="go-k">জীবন</span><span id="go-lives" class="go-v">⭐⭐⭐</span></div>
-                <div class="go-stat"><span class="go-k">হাসপাতাল বিল</span><span id="go-bill" class="go-v">−৳৫০০</span></div>
+                <div class="go-stat"><span class="go-k">হাসপাতাল বিল</span><span id="go-bill" class="go-v">−৳১,০০০</span></div>
                 <div class="go-stat"><span class="go-k">বাকি টাকা</span><span id="go-cash" class="go-v">৳০</span></div>
             </div>
+            <div id="go-lb" class="go-lb hidden">
+                <div class="go-lb-score">🏆 আপনার স্কোর: <b id="go-score">৳০</b><span>এই রাউন্ডে সবচেয়ে বেশি যত টাকা ছিল</span></div>
+                <form id="go-lb-form" class="go-lb-row" autocomplete="off">
+                    <input id="go-name" maxlength="20" placeholder="আপনার নাম দিন" enterkeyhint="done">
+                    <button type="submit" id="go-submit">জমা দিন</button>
+                </form>
+                <div id="go-lb-status" class="go-lb-status"></div>
+            </div>
             <button id="btn-respawn" class="btn-vice w-full py-3.5 rounded-xl text-base font-bold cursor-pointer">আবার রাস্তায় নামুন</button>
+        </div>
+    </div>
+
+    <!-- ==================== TOP 500 LEADERBOARD ==================== -->
+    <div id="lb-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-3">
+        <div class="lb-card">
+            <div class="lb-head">
+                <div>
+                    <div class="lb-title">🏆 টপ ৫০০ লিডারবোর্ড</div>
+                    <div id="lb-sub" class="lb-sub">সবচেয়ে বেশি টাকা কামানো খেলোয়াড়েরা</div>
+                </div>
+                <button type="button" id="lb-close" class="lb-x">✕</button>
+            </div>
+            <div id="lb-you" class="lb-you hidden"></div>
+            <div id="lb-list" class="lb-list"></div>
         </div>
     </div>
 
@@ -977,7 +1048,7 @@
         maxWanted: 3,              // police level shown as 3 🚨
         lives: 5,                  // ⭐ hospital comebacks; all used → the game restarts
         damageMult: 1.8,           // every hit on the hero hurts 1.8× (car HP is separate and unchanged)
-        hospitalBills: [500, 1000, 5000, 10000, 25000],   // 1st, 2nd, 3rd... death; can't pay → BROKE
+        hospitalBills: [1000, 2000, 10000, 20000, 50000],   // 1st, 2nd, 3rd... death; can't pay → BROKE
         // Nitro: burns out in ~2.5 s; when empty it overheats and stays locked until it refills to 100%
         nitro: { drain: 40, sprintDrain: 22, recharge: 12, delay: 1.5 },
         maxAttackers: 3,           // disco thugs hitting the player at the same time; the rest circle around
@@ -3386,12 +3457,136 @@
         document.getElementById('go-cash').classList.toggle('bad', left <= 0);
         document.getElementById('btn-respawn').textContent = final ? '🔄 নতুন করে শুরু করুন' : '🏥 আবার রাস্তায় নামুন';
         m.dataset.final = final ? '1' : '';
+        Leaderboard.offerEntry(final);
         document.body.classList.add('is-wasted');
         try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
         if (SoundFX.playExplosion) SoundFX.playExplosion();
         updateHUD();
         m.classList.remove('hidden'); m.classList.add('flex');
     }
+
+
+    // ==================== TOP 500 LEADERBOARD (Firebase Firestore, plain REST — no SDK) ====================
+    // Score = the most money the player held during the round. A name is asked ONLY after the game is over.
+    // Offline (or Firestore not set up yet): the score is kept on this device and sent the next time the game opens online.
+    const Leaderboard = {
+        PROJECT: 'desigta6', COLL: 'leaderboard', MAX: 500,
+        KEY_LOCAL: 'dg6_lb_local', KEY_PENDING: 'dg6_lb_pending', KEY_NAME: 'dg6_lb_name',
+        entry: null, myDoc: null, rows: null,
+        api() { return `https://firestore.googleapis.com/v1/projects/${this.PROJECT}/databases/(default)/documents`; },
+        load(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } },
+        save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+        diffIcon(d) { return d === 'easy' ? '🟢' : d === 'hard' ? '🔴' : '🟡'; },
+        cleanName(n) { return String(n || '').replace(/[<>{}\\\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); },
+        best() { const l = this.load(this.KEY_LOCAL); return l.length ? l[0].score : 0; },
+        async fetchTop() {
+            const res = await fetch(`${this.api()}:runQuery`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ structuredQuery: { from: [{ collectionId: this.COLL }], orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: this.MAX } })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const out = await res.json();
+            return out.filter(r => r.document).map(r => {
+                const f = r.document.fields || {};
+                return { id: r.document.name, name: (f.name && f.name.stringValue) || '?', score: +((f.score && f.score.integerValue) || 0),
+                         diff: (f.diff && f.diff.stringValue) || 'medium', mission: +((f.mission && f.mission.integerValue) || 0) };
+            });
+        },
+        async post(e) {
+            const res = await fetch(`${this.api()}/${this.COLL}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fields: { name: { stringValue: e.name }, score: { integerValue: String(e.score) }, diff: { stringValue: e.diff },
+                                                 mission: { integerValue: String(e.mission) }, at: { timestampValue: e.at } } })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return (await res.json()).name;
+        },
+        async flushPending() {                      // scores saved while offline
+            const pend = this.load(this.KEY_PENDING);
+            if (!pend.length || !navigator.onLine) return;
+            const left = [];
+            for (const e of pend) { try { await this.post(e); } catch (err) { left.push(e); } }
+            this.save(this.KEY_PENDING, left);
+        },
+        offerEntry(final) {
+            const box = document.getElementById('go-lb');
+            const score = Math.max(0, Math.round(player.peakCash || player.cash || 0));
+            const gm = document.getElementById('gameover-modal');
+            if (!final || this.entry || score <= 0) { box.classList.add('hidden'); gm.classList.remove('has-lb'); return; }
+            gm.classList.add('has-lb');
+            this.entry = { score, diff: currentDifficulty, mission: Math.min(11, discoMission.stage || 0) };
+            document.getElementById('go-score').textContent = `৳${fmtTaka(score)}`;
+            const inp = document.getElementById('go-name');
+            inp.value = localStorage.getItem(this.KEY_NAME) || '';
+            inp.disabled = false; document.getElementById('go-submit').disabled = false;
+            const st = document.getElementById('go-lb-status'); st.classList.remove('bad');
+            st.textContent = this.best() && score > this.best() ? '🔥 নতুন ব্যক্তিগত রেকর্ড! নাম দিয়ে লিডারবোর্ডে উঠুন।' : 'নাম দিয়ে টপ ৫০০-তে জায়গা করে নিন!';
+            box.classList.remove('hidden');
+        },
+        async submit() {
+            if (!this.entry || this.entry.sent) return;
+            const st = document.getElementById('go-lb-status');
+            const name = this.cleanName(document.getElementById('go-name').value);
+            if (!name) { st.textContent = '⚠️ আগে আপনার নাম লিখুন।'; st.classList.add('bad'); return; }
+            try { localStorage.setItem(this.KEY_NAME, name); } catch (e) {}
+            const e = Object.assign({ name, at: new Date().toISOString() }, this.entry);
+            this.entry.sent = true;
+            document.getElementById('go-name').disabled = true; document.getElementById('go-submit').disabled = true;
+            const local = this.load(this.KEY_LOCAL); local.push(e); local.sort((a, b) => b.score - a.score); this.save(this.KEY_LOCAL, local.slice(0, 20));
+            st.classList.remove('bad'); st.textContent = '⏳ জমা হচ্ছে...';
+            try {
+                this.myDoc = await this.post(e);
+                st.textContent = '✅ জমা হয়েছে! লিডারবোর্ড খুলছে...';
+                setTimeout(() => this.open(), 500);
+            } catch (err) {
+                const pend = this.load(this.KEY_PENDING); pend.push(e); this.save(this.KEY_PENDING, pend.slice(-20));
+                st.textContent = '📴 এখন ইন্টারনেট/সার্ভার পাওয়া যায়নি — স্কোর এই ফোনে রাখা হলো, পরের বার অনলাইনে খুললে জমা হবে।';
+            }
+            this.updateStartBest();
+        },
+        row(r, i, me) {
+            const rank = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + toBn(i + 1);
+            const div = document.createElement('div'); div.className = 'lb-row' + (me ? ' me' : '');
+            const a = document.createElement('div'); a.className = 'lb-rank'; a.textContent = rank;
+            const b = document.createElement('div'); b.className = 'lb-name'; b.textContent = r.name;
+            const sm = document.createElement('small'); sm.textContent = this.diffIcon(r.diff) + (r.mission ? ` মিশন ${toBn(Math.min(10, r.mission))}` : ''); b.appendChild(sm);
+            const c = document.createElement('div'); c.className = 'lb-score'; c.textContent = `৳${fmtTaka(r.score)}`;
+            div.append(a, b, c); return div;
+        },
+        async open() {
+            const modal = document.getElementById('lb-modal'), list = document.getElementById('lb-list'), you = document.getElementById('lb-you');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            list.innerHTML = '<div class="lb-empty">⏳ লিডারবোর্ড লোড হচ্ছে...</div>'; you.classList.add('hidden');
+            document.getElementById('lb-sub').textContent = 'সবচেয়ে বেশি টাকা কামানো খেলোয়াড়েরা';
+            let rows, online = true;
+            try { rows = await this.fetchTop(); }
+            catch (e) { online = false; rows = this.load(this.KEY_LOCAL).map(r => Object.assign({ id: null }, r)); }
+            list.innerHTML = '';
+            if (!online) document.getElementById('lb-sub').textContent = '📴 অনলাইন লিডারবোর্ড পাওয়া যায়নি — এই ডিভাইসের সেরা স্কোরগুলো দেখানো হচ্ছে';
+            if (!rows.length) { list.innerHTML = '<div class="lb-empty">এখনো কেউ নেই — প্রথম নামটা আপনারই হোক! 🏆</div>'; return; }
+            let myIdx = -1;
+            rows.forEach((r, i) => { const me = !!(this.myDoc && r.id === this.myDoc); if (me) myIdx = i; list.appendChild(this.row(r, i, me)); });
+            if (this.myDoc && online) {
+                you.textContent = myIdx >= 0 ? `🎉 আপনি এখন #${toBn(myIdx + 1)} নম্বরে! আবার খেলে আরও উপরে উঠুন।`
+                                             : `আপনার স্কোর এবার টপ ৫০০-তে আসেনি — আবার খেলে চেষ্টা করুন! (৫০০ নম্বর: ৳${fmtTaka(rows[rows.length - 1].score)})`;
+                you.classList.remove('hidden');
+                if (myIdx >= 0) setTimeout(() => list.children[myIdx] && list.children[myIdx].scrollIntoView({ block: 'center' }), 50);
+            }
+        },
+        close() { const m = document.getElementById('lb-modal'); m.classList.add('hidden'); m.classList.remove('flex'); },
+        updateStartBest() {
+            const b = this.best(), el = document.getElementById('start-best');
+            if (el) el.textContent = b ? `⭐ আপনার সেরা: ৳${fmtTaka(b)}` : '';
+        },
+        init() {
+            document.getElementById('btn-leaderboard').addEventListener('click', () => this.open());
+            document.getElementById('lb-close').addEventListener('click', () => this.close());
+            document.getElementById('lb-modal').addEventListener('click', e => { if (e.target.id === 'lb-modal') this.close(); });
+            document.getElementById('go-lb-form').addEventListener('submit', e => { e.preventDefault(); this.submit(); });
+            this.updateStartBest();
+            setTimeout(() => this.flushPending(), 4000);
+        }
+    };
 
     // money hits zero during play → you can't bribe or pay the hospital: game over
     function checkBankrupt() {
@@ -4298,6 +4493,7 @@
         document.getElementById('armor-bar').style.width = `${player.armor}%`;
         document.querySelectorAll('#wanted-stars .star').forEach((s, i) => s.classList.toggle('star-active', i < player.wanted));
         document.querySelectorAll('#lives-stars .life').forEach((s, i) => s.classList.toggle('lost', i >= player.lives));
+        if (gameStarted && player.cash > (player.peakCash || 0)) player.peakCash = player.cash;   // leaderboard score
         checkBankrupt();
         const kmh = player.inVehicle && player.vehicle ? Math.round(Math.abs(player.vehicle.speed) * 3.4) : Math.round(player.speed * 3);
         document.getElementById('speed-val').textContent = toBn(kmh);
@@ -4456,6 +4652,7 @@
             SoundFX.init();
             const d = getDiff();
             player.cash = d.startCash;
+            player.peakCash = d.startCash;
             player.armor = d.startArmor;
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('hud').classList.remove('hidden');
@@ -5735,14 +5932,14 @@
         hide() { document.getElementById('controls-help').classList.add('hidden'); },
         // PC: the guide stays on screen all the time. Phones: shown for a while, then tucked away (small screen).
         start() {
-            if (this.isTouch()) { this.pinned = false; this.show(20); }
+            if (this.isTouch()) { this.pinned = false; this.hideAt = 0; this.hide(); }   // phones: hidden until ❓ is tapped
             else { this.pinned = true; this.show(0); }
         },
         toggle() { this.pinned = !this.pinned; if (this.pinned) this.show(0); else this.hide(); },
         update() {
             if (!gameStarted) return;
             const mode = this.mode();
-            if (mode !== this.lastMode) { this.lastMode = mode; if (this.pinned || this.hideAt) this.show(this.pinned ? 0 : 8); else this.show(8); }
+            if (mode !== this.lastMode) { this.lastMode = mode; if (this.pinned) this.show(0); else if (!this.isTouch()) this.show(8); }
             if (!this.pinned && this.hideAt && performance.now() > this.hideAt) { this.hideAt = 0; this.hide(); }
         }
     };
@@ -5985,6 +6182,7 @@
             setupEvents();
             setupArafExtras();
             setupGameplayExtras();
+            Leaderboard.init();
             LoadingScreen.set(55, '📢 Araf\'s Tech বিলবোর্ড লাগানো হচ্ছে...');
             await upTo(AdSystem.init(), 8000);
             LoadingScreen.set(72, '🎙️ ভয়েস লোড হচ্ছে...');

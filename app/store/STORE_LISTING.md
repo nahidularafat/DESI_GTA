@@ -33,6 +33,7 @@ Copy these into Play Console → **Grow → Store presence → Main store listin
 • স্মার্ট পুলিশ চেজ — লুকিয়ে পালাও বা ঘুষ দাও
 • ডিস্কো ক্লাবে নাচ আর মারামারি
 • ৫টা জীবন — প্রতিবার হাসপাতালের বিল বাড়ে, টাকা সামলে খেলো!
+• 🏆 টপ ৫০০ লিডারবোর্ড — গেম শেষে নাম দাও, সবচেয়ে বেশি টাকা কামিয়ে সবার উপরে ওঠো!
 • জয়স্টিক, গ্যাস/ব্রেক প্যাডেল আর ফোন কাত করে স্টিয়ারিং
 • পুরোপুরি অফলাইন — ইন্টারনেট ছাড়াই খেলো
 
@@ -63,10 +64,13 @@ Copy these into Play Console → **Grow → Store presence → Main store listin
 
 ## Data safety form
 
-- Does the app collect or share user data? **No**
-- (The anonymous visitor counter sends no personal data. Answer "No data collected".)
+- Does the app collect or share user data? **Yes** — only the optional leaderboard nickname
+- Data type: **Personal info → Name** (a nickname the player types; optional)
+- Collected, **shared: No**, processed ephemerally: No, **required: No (optional)**
+- Purpose: **App functionality** (public Top 500 leaderboard)
+- (The anonymous visitor counter sends no personal data.)
 - Is data encrypted in transit? **Yes** (HTTPS)
-- Can users request deletion? **Not applicable — no data collected**
+- Can users request deletion? **Yes** — via WhatsApp contact in the privacy policy
 
 ## Target audience
 

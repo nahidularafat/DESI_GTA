@@ -73,6 +73,79 @@ try {
     console.log('joystick:', JSON.stringify(await ev(`(() => { const q = s => document.querySelector(s); const box = el => { if (!el) return null; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), display: cs.display, vis: cs.visibility, op: cs.opacity }; };
       return { inVehicle: player.inVehicle, htmlClass: document.documentElement.className, touch: box(q('#touch-controls')), dpad: box(q('#dpad')), joy: box(q('.joy-base')), steer: box(q('#steer-pad')) }; })()`)));
     await shot(path.join(os.tmpdir(), 'dg-onfoot.png'));
+  } else if (mode === 'webcheck') {
+    // the web build in dist/: PC (keyboard + mouse) and phone (touch), full start → play
+    const url = pathToFileURL(path.join(ROOT, 'dist', 'index.html')).href + '?vc-test';
+    const vis = id => `(() => { const e = document.getElementById('${id}'); if (!e) return 'missing'; const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' ? 'visible' : 'hidden'; })()`;
+    for (const dev of [{ name: 'pc', w: 1366, h: 768, mobile: false }, { name: 'phone', w: 891, h: 411, mobile: true }]) {
+      await send('Emulation.setDeviceMetricsOverride', { width: dev.w, height: dev.h, deviceScaleFactor: 1, mobile: dev.mobile });
+      await send('Emulation.setTouchEmulationEnabled', { enabled: dev.mobile, maxTouchPoints: dev.mobile ? 5 : 0 });
+      errs.length = 0;
+      await open(url);
+      const t0 = Date.now(); await startGame();
+      const r = await ev(`(() => ({ loadSec: 0, started: gameStarted, title: document.querySelector('#start-card h1').textContent.trim(), op: (document.getElementById('start-op') || {}).textContent,
+        song: audioSourceType, cars: vehicles.length, three: THREE.REVISION, isApp: document.documentElement.classList.contains('is-app'),
+        help: document.getElementById('controls-help') ? document.getElementById('controls-help').textContent.slice(0, 60) : null }))()`);
+      r.loadSec = Math.round((Date.now() - t0) / 1000);
+      r.mouselock = await ev(vis('btn-mouselock')); r.touchPad = await ev(vis('touch-controls'));
+      // drive with nitro for a moment
+      await ev(`(() => { SoundFX.muted = true; keys['KeyW'] = true; keys['ShiftLeft'] = true; })()`); await sleep(2000);
+      r.afterDrive = await ev(`(() => { keys['KeyW'] = false; keys['ShiftLeft'] = false; return { speedKmh: Math.round(Math.abs(player.vehicle.speed) * 3.4), nitro: Math.round(player.nitro), lock: player.nitroLock }; })()`);
+      if (dev.mobile) {
+        await ev(`(() => { if (player.inVehicle) toggleEnterExitVehicle(); const s = shops[0]; player.x = s.x; player.z = s.z + 3; })()`); await sleep(1200);
+        r.joystick = await ev(`(() => { const e = document.querySelector('.joy-base'); return e && e.getBoundingClientRect().width > 0 ? 'visible' : 'hidden'; })()`);
+        r.buyBtn = await ev(`document.getElementById('t-buy').textContent + ' / ' + (${vis('t-buy')})`);
+      }
+      r.errors = errs.slice();
+      console.log(dev.name + ':', JSON.stringify(r));
+      await shot(path.join(os.tmpdir(), `dg-web-${dev.name}.png`));
+    }
+  } else if (mode === 'lbtest') {
+    // leaderboard flow on a phone-sized screen, with a fake Firestore (mock=1) or the real one (mock=0)
+    const mock = process.argv[3] !== 'real';
+    const failing = process.argv[3] === 'fail';   // database unreachable → score must be kept on the device
+    await send('Emulation.setDeviceMetricsOverride', { width: 891, height: 411, deviceScaleFactor: 2, mobile: true });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    if (mock) await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+      const db = [{ name: 'রাজু', score: 250000, diff: 'hard', mission: 7 }, { name: 'Sakib', score: 90000, diff: 'medium', mission: 4 }, { name: 'মিম', score: 30000, diff: 'easy', mission: 2 }];
+      const realFetch = window.fetch.bind(window); let n = 0;
+      window.fetch = async (url, opt) => {
+        if (String(url).includes('firestore.googleapis.com')) {
+          if (${failing}) return new Response('{"error":{"code":403}}', { status: 403 });
+          if (String(url).endsWith(':runQuery')) { const rows = db.slice().sort((a, b) => b.score - a.score).map(r => ({ document: { name: r.id || ('d' + r.name), fields: { name: { stringValue: r.name }, score: { integerValue: String(r.score) }, diff: { stringValue: r.diff }, mission: { integerValue: String(r.mission) } } } }));
+            return new Response(JSON.stringify(rows), { status: 200 }); }
+          const f = JSON.parse(opt.body).fields; const id = 'mine' + (++n);
+          db.push({ id, name: f.name.stringValue, score: +f.score.integerValue, diff: f.diff.stringValue, mission: +f.mission.integerValue });
+          window.__posted = f; return new Response(JSON.stringify({ name: id }), { status: 200 });
+        }
+        return realFetch(url, opt);
+      };
+    })();` });
+    await open(pathToFileURL(path.join(ROOT, 'dist', 'index.html')).href + '?vc-test');
+    await startGame();
+    const helpVisible = await ev(`(() => { const e = document.getElementById('controls-help'); return !!e && !e.classList.contains('hidden') && e.getBoundingClientRect().width > 0; })()`);
+    console.log('mobile controls tip visible after start:', helpVisible, '| start best:', await ev(`document.getElementById('start-best').textContent`));
+    await ev(`(() => { SoundFX.muted = true; player.cash = 120000; updateHUD(); player.cash = 60000; updateHUD(); })()`);
+    const bills = [];
+    for (let k = 1; k <= 6; k++) {
+      const r = await ev(`(() => { isPaused = false; player.armor = 0; damagePlayer(9999);
+        const m = document.getElementById('gameover-modal');
+        const out = { title: document.getElementById('gameover-title').textContent, bill: document.getElementById('go-bill').textContent, form: !document.getElementById('go-lb').classList.contains('hidden'), final: !!m.dataset.final };
+        if (!m.dataset.final) document.getElementById('btn-respawn').click();
+        return out; })()`);
+      bills.push(r); if (r.final) break;
+    }
+    console.log('deaths:', JSON.stringify(bills));
+    console.log('score shown:', await ev(`document.getElementById('go-score').textContent`));
+    await sleep(1800);
+    console.log('submit button on screen:', await ev(`(() => { const r = document.getElementById('go-submit').getBoundingClientRect(); const b = document.getElementById('btn-respawn').getBoundingClientRect(); return { submitBottom: Math.round(r.bottom), restartBottom: Math.round(b.bottom), screenH: innerHeight }; })()`));
+    await shot(path.join(os.tmpdir(), 'dg-lb-gameover.png'));
+    await ev(`(() => { document.getElementById('go-name').value = 'আরাফ টেস্ট'; document.getElementById('go-submit').click(); })()`);
+    await sleep(2500);
+    console.log('status:', await ev(`document.getElementById('go-lb-status').textContent`), '| posted:', JSON.stringify(await ev('window.__posted || null')));
+    console.log('board:', await ev(`document.getElementById('lb-you').textContent`), '|', await ev(`[...document.querySelectorAll('.lb-row')].map(r => r.textContent).join(' / ')`));
+    await shot(path.join(os.tmpdir(), 'dg-lb-board.png'));
+    console.log('pending (offline queue):', await ev(`localStorage.getItem('dg6_lb_pending')`), '| local best:', await ev(`Leaderboard.best()`));
   } else if (mode === 'touchtest') {
     // phone app: buy button next to Mama's shop, hold-to-rob with the touch E button, no PC buttons
     await send('Emulation.setDeviceMetricsOverride', { width: 891, height: 411, deviceScaleFactor: 2, mobile: true });

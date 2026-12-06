@@ -4,5 +4,8 @@
     "ignore": [
       "**/.*"
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }
