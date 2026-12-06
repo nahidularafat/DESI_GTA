@@ -401,65 +401,86 @@
         html.mobile-landscape .play-row { grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
         html.mobile-landscape .race-btn { padding: 4px 8px; font-size: 14px; margin-top: 0; line-height: 1.25; }
         html.mobile-landscape .race-btn-sub { font-size: 9.5px; }
-        .rl-card { position: relative; }
-        .rl-x { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 999px; background: rgba(255,255,255,.15); font-weight: 700; cursor: pointer; color: #fff; }
-        .rl-title { font-size: 24px; font-weight: 800; color: #f9a8d4; text-align: center; }
-        .rl-story { font-size: 12.5px; color: #e9d5ff; text-align: center; margin: 4px 0 10px; }
+        .rl-card { position: relative; background: linear-gradient(155deg, rgba(24,8,48,.92) 0%, rgba(14,6,30,.94) 100%); box-shadow: 0 18px 50px rgba(0,0,0,.7), 0 0 32px rgba(236,72,153,.28), inset 0 1px 0 rgba(255,255,255,.15); }
+        .rl-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); font-weight: 800; cursor: pointer; color: #fff; transition: background .15s, transform .1s; }
+        .rl-x:hover { background: rgba(244,63,94,.45); transform: scale(1.06); }
+        .rl-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: rgba(236,72,153,.2); border: 1px solid rgba(244,114,182,.55); color: #fbcfe8; font-size: 11px; font-weight: 800; letter-spacing: .5px; margin-bottom: 4px; }
+        .rl-title { font-size: 26px; font-weight: 900; background: linear-gradient(135deg, #fde68a 0%, #f472b6 55%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; filter: drop-shadow(0 0 14px rgba(244,114,182,.45)); line-height: 1.2; }
+        .rl-story { font-size: 12.5px; color: #e9d5ff; text-align: center; margin: 6px 0 12px; line-height: 1.45; background: rgba(0,0,0,.32); padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); }
         .rl-story b { color: #fde68a; }
-        .rl-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+        .rl-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
         @media (min-width: 560px) { .rl-grid { grid-template-columns: .9fr 1.1fr; } }
-        .rl-label { display: block; font-size: 12px; font-weight: 700; color: #a5f3fc; margin-bottom: 3px; text-align: left; }
-        .rl-input { width: 100%; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.45); border: 1.5px solid rgba(255,255,255,.25); color: #fff; font-weight: 700; font-size: 15px; outline: none; }
-        .rl-input:focus { border-color: #f472b6; }
-        .rl-col { display: flex; flex-direction: column; gap: 7px; }
-        .rl-row { display: grid; grid-template-columns: 1fr 74px auto; gap: 6px; }
-        .rl-codein { text-align: center; letter-spacing: 3px; text-transform: uppercase; padding: 8px 4px; }
-        .rl-btn { padding: 9px 10px; border-radius: 12px; font-weight: 800; font-size: 13.5px; color: #fff; background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.28); cursor: pointer; transition: background .15s, transform .08s; }
-        .rl-btn:hover { background: rgba(255,255,255,.22); }
+        .rl-box { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 11px; }
+        .rl-label { display: block; font-size: 12px; font-weight: 800; color: #67e8f9; margin-bottom: 4px; text-align: left; }
+        .rl-input { width: 100%; padding: 9px 12px; border-radius: 12px; background: rgba(5,2,14,.65); border: 1.5px solid rgba(255,255,255,.22); color: #fff; font-weight: 700; font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s; }
+        .rl-input:focus { border-color: #f472b6; box-shadow: 0 0 0 3px rgba(244,114,182,.25); }
+        .rl-col { display: flex; flex-direction: column; gap: 8px; }
+        .rl-row { display: grid; grid-template-columns: 1fr 78px auto; gap: 6px; }
+        .rl-codein { text-align: center; letter-spacing: 3px; text-transform: uppercase; padding: 9px 4px; }
+        .rl-btn { padding: 10px 12px; border-radius: 13px; font-weight: 800; font-size: 13.5px; color: #fff; background: rgba(255,255,255,.10); border: 1.5px solid rgba(255,255,255,.22); cursor: pointer; transition: background .15s, transform .1s, box-shadow .15s; }
+        .rl-btn:hover { background: rgba(255,255,255,.20); transform: translateY(-1px); }
         .rl-btn:active { transform: scale(.97); }
-        .rl-main { background: linear-gradient(135deg, #db2777, #9333ea); border-color: #f9a8d4; font-size: 15px; }
-        .rl-ai { background: rgba(8,145,178,.3); border-color: #67e8f9; }
+        .rl-main { background: linear-gradient(135deg, #ec4899 0%, #9333ea 100%); border-color: #f9a8d4; font-size: 15px; box-shadow: 0 6px 20px rgba(236,72,153,.4); }
+        .rl-main:hover { box-shadow: 0 8px 26px rgba(236,72,153,.65); }
+        .rl-ai { background: linear-gradient(135deg, rgba(6,182,212,.32), rgba(37,99,235,.32)); border-color: #67e8f9; }
         .rl-busy { opacity: .45; pointer-events: none; }
-        .rl-status { margin-top: 10px; padding: 10px; border-radius: 14px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.15); font-weight: 700; font-size: 14px; color: #fff; text-align: center; }
-        .rl-small { font-size: 11.5px; color: #d8b4fe; font-weight: 600; }
-        .rl-codebig { display: inline-block; margin-left: 6px; padding: 2px 12px; border-radius: 10px; background: #fde68a; color: #831843; font-size: 26px; letter-spacing: 5px; font-weight: 900; }
-        .rl-cancel { display: block; margin: 8px auto 0; padding: 6px 16px; border-radius: 999px; background: rgba(244,63,94,.3); border: 1.5px solid #fda4af; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+        .rl-status { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.5); border: 1.5px solid rgba(103,232,249,.35); font-weight: 700; font-size: 14px; color: #fff; text-align: center; }
+        .rl-small { font-size: 12px; color: #d8b4fe; font-weight: 700; margin-top: 4px; }
+        .rl-codebig { display: inline-block; margin-left: 6px; padding: 2px 12px; border-radius: 10px; background: #fde68a; color: #831843; font-size: 26px; letter-spacing: 5px; font-weight: 900; box-shadow: 0 0 14px rgba(253,230,138,.55); }
+        .rl-cancel { display: block; margin: 8px auto 0; padding: 6px 18px; border-radius: 999px; background: rgba(244,63,94,.3); border: 1.5px solid #fda4af; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
         #race-ui { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
-        .rc-top { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: min(560px, 64vw); background: rgba(14,6,30,.72); border: 1.5px solid rgba(244,114,182,.55); border-radius: 16px; padding: 5px 12px 6px; color: #fff; text-align: center; }
-        .rc-vs { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .rc-vs b { color: #f472b6; margin: 0 5px; }
+        .rc-top { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: min(520px, 54vw); background: linear-gradient(180deg, rgba(18,7,38,.86), rgba(10,4,22,.82)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1.5px solid rgba(244,114,182,.55); border-radius: 18px; padding: 6px 14px 7px; color: #fff; text-align: center; box-shadow: 0 8px 28px rgba(0,0,0,.55), 0 0 18px rgba(236,72,153,.2); }
+        .rc-vs { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .rc-vs b { color: #f472b6; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(244,114,182,.2); }
         .rc-me-name { color: #fde68a; } .rc-op-name { color: #7dd3fc; }
-        .rc-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.15); margin-left: 5px; }
-        .rc-track { position: relative; height: 12px; margin: 7px 24px 4px 8px; border-radius: 999px; background: linear-gradient(90deg, #334155, #475569); }
-        .rc-dot { position: absolute; top: 50%; transform: translate(-50%, -50%) scaleX(-1); font-size: 16px; line-height: 1; }
-        .rc-dot.me { z-index: 2; filter: drop-shadow(0 0 4px #f472b6); }
-        .rc-dot.op { filter: drop-shadow(0 0 4px #38bdf8); }
-        .rc-goal { position: absolute; right: -24px; top: 50%; transform: translateY(-50%); font-size: 18px; }
-        .rc-info { font-size: 12px; font-weight: 700; color: #e9d5ff; }
-        .rc-quit { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 999px; background: rgba(0,0,0,.55); border: 1.5px solid rgba(255,255,255,.35); color: #fff; font-weight: 800; pointer-events: auto; cursor: pointer; }
-        .rc-nitro { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 6px; background: rgba(14,6,30,.72); padding: 5px 9px; border-radius: 12px; border: 1.5px solid rgba(103,232,249,.5); color: #fde68a; font-weight: 800; }
-        .rc-nbar { width: 90px; height: 10px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; }
-        #rc-nitro-fill { height: 100%; width: 60%; background: linear-gradient(90deg, #06b6d4, #a5f3fc); }
-        #rc-nitro-fill.on { background: linear-gradient(90deg, #f97316, #fde047); }
-        .rc-count { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 90px; font-weight: 900; color: #fde68a; text-shadow: 0 0 24px #db2777, 0 4px 0 #831843; white-space: nowrap; }
-        .rc-msg { position: absolute; top: 27%; left: 50%; transform: translate(-50%, -10px); padding: 8px 16px; border-radius: 14px; background: rgba(14,6,30,.82); border: 1.5px solid #fde68a; color: #fff; font-weight: 800; font-size: 15px; opacity: 0; transition: opacity .2s, transform .2s; width: max-content; max-width: 92vw; text-align: center; }
+        .rc-tag { font-size: 10px; padding: 1px 7px; border-radius: 999px; background: rgba(103,232,249,.18); border: 1px solid rgba(103,232,249,.4); color: #a5f3fc; }
+        .rc-track { position: relative; height: 10px; margin: 8px 26px 6px 8px; border-radius: 999px; background: rgba(255,255,255,.12); box-shadow: inset 0 1px 4px rgba(0,0,0,.6); }
+        #rc-prog-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ec4899, #f59e0b, #22d3ee); transition: width .08s linear; }
+        .rc-dot { position: absolute; top: 50%; transform: translate(-50%, -50%) scaleX(-1); font-size: 17px; line-height: 1; transition: left .08s linear; }
+        .rc-dot.me { z-index: 3; filter: drop-shadow(0 0 6px #f472b6); }
+        .rc-dot.op { z-index: 2; filter: drop-shadow(0 0 6px #38bdf8); }
+        .rc-goal { position: absolute; right: -25px; top: 50%; transform: translateY(-50%); font-size: 18px; filter: drop-shadow(0 0 6px #fde047); }
+        .rc-info { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 800; color: #e9d5ff; }
+        .rc-pos-pill { padding: 1px 9px; border-radius: 999px; background: linear-gradient(135deg, rgba(250,204,21,.28), rgba(245,158,11,.22)); border: 1px solid rgba(253,224,71,.65); color: #fef08a; font-size: 11.5px; }
+        .rc-pos-pill.second { background: rgba(148,163,184,.22); border-color: rgba(203,213,225,.5); color: #e2e8f0; }
+        .rc-right-bar { position: absolute; top: 8px; right: 10px; display: flex; align-items: flex-start; gap: 8px; }
+        .rc-speed-card { background: linear-gradient(180deg, rgba(18,7,38,.86), rgba(10,4,22,.82)); backdrop-filter: blur(8px); border: 1.5px solid rgba(56,189,248,.5); border-radius: 16px; padding: 5px 12px; text-align: right; min-width: 82px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+        .rc-speed-num { font-size: 26px; font-weight: 900; line-height: 1; color: #ffffff; text-shadow: 0 0 12px rgba(56,189,248,.65); font-variant-numeric: tabular-nums; }
+        .rc-speed-num.fast { color: #fde047; text-shadow: 0 0 16px rgba(250,204,21,.85); }
+        .rc-speed-unit { font-size: 10px; font-weight: 800; color: #67e8f9; letter-spacing: .5px; }
+        .rc-quit { width: 38px; height: 38px; border-radius: 999px; background: rgba(18,7,38,.8); border: 1.5px solid rgba(255,255,255,.32); color: #fff; font-weight: 900; pointer-events: auto; cursor: pointer; transition: background .15s, transform .1s; backdrop-filter: blur(6px); }
+        .rc-quit:hover { background: rgba(244,63,94,.75); border-color: #fda4af; transform: scale(1.06); }
+        .rc-nitro { position: absolute; top: 8px; left: 10px; display: flex; flex-direction: column; gap: 3px; background: linear-gradient(180deg, rgba(18,7,38,.86), rgba(10,4,22,.82)); backdrop-filter: blur(8px); padding: 6px 11px; border-radius: 16px; border: 1.5px solid rgba(103,232,249,.5); color: #fde68a; font-weight: 800; box-shadow: 0 6px 20px rgba(0,0,0,.45); min-width: 118px; }
+        .rc-nitro-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #a5f3fc; }
+        .rc-nbar { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+        #rc-nitro-fill { height: 100%; width: 60%; border-radius: 999px; background: linear-gradient(90deg, #06b6d4, #67e8f9); transition: width .08s linear; box-shadow: 0 0 10px rgba(34,211,238,.7); }
+        #rc-nitro-fill.on { background: linear-gradient(90deg, #f97316, #fde047); box-shadow: 0 0 14px rgba(250,204,21,.95); }
+        @keyframes rcCountPop { 0% { transform: translate(-50%, -50%) scale(1.55); opacity: .25; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+        .rc-count { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); font-size: 96px; font-weight: 900; color: #fde68a; text-shadow: 0 0 32px #ec4899, 0 5px 0 #831843; white-space: nowrap; animation: rcCountPop .28s ease-out; }
+        .rc-msg { position: absolute; top: 24%; left: 50%; transform: translate(-50%, -10px); padding: 8px 18px; border-radius: 999px; background: rgba(14,6,30,.88); backdrop-filter: blur(8px); border: 1.5px solid #fde68a; color: #fff; font-weight: 800; font-size: 14.5px; opacity: 0; transition: opacity .2s, transform .2s; width: max-content; max-width: 92vw; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.55); }
         .rc-msg.show { opacity: 1; transform: translate(-50%, 0); }
-        .rc-say { position: absolute; bottom: 16%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 10px 18px; border-radius: 16px; background: rgba(131,24,67,.88); border: 2px solid #f9a8d4; color: #fff; font-size: 17px; font-weight: 700; text-align: center; }
-        .rc-keys { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #e9d5ff; background: rgba(0,0,0,.5); padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
-        .rc-touch { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: space-between; padding: 0 14px; }
+        .rc-say { position: absolute; bottom: 16%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 11px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(131,24,67,.92), rgba(88,28,135,.92)); backdrop-filter: blur(8px); border: 2px solid #f9a8d4; color: #fff; font-size: 17px; font-weight: 700; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+        .rc-keys { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #e9d5ff; background: rgba(14,6,30,.72); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.18); padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
+        .rc-touch { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: space-between; padding: 0 16px; }
         .rc-side { display: flex; gap: 12px; pointer-events: auto; }
-        .rc-tb { width: 80px; height: 80px; border-radius: 22px; background: rgba(18,9,38,.6); border: 2px solid rgba(255,255,255,.35); color: #a5f3fc; font-size: 30px; font-weight: 900; touch-action: none; user-select: none; -webkit-user-select: none; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+        .rc-tb { width: 82px; height: 82px; border-radius: 24px; background: rgba(14,6,32,.68); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 2px solid rgba(103,232,249,.5); color: #a5f3fc; font-size: 30px; font-weight: 900; touch-action: none; user-select: none; -webkit-user-select: none; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 8px 22px rgba(0,0,0,.45); transition: transform .08s, background .1s; }
         .rc-tb small { font-size: 11px; font-weight: 800; margin-top: 3px; }
-        .rc-tb.down { background: rgba(236,72,153,.55); transform: scale(.95); }
-        .rc-brake { color: #fda4af; } .rc-boost { color: #fde68a; border-color: #fde68a; }
-        .rr-title { font-size: 30px; font-weight: 900; }
-        .rr-title.win { color: #fde68a; } .rr-title.lose { color: #fda4af; }
-        .rr-sub { font-size: 14px; color: #f5f3ff; font-weight: 600; margin: 6px 0; }
-        .rr-time { font-size: 15px; font-weight: 800; color: #a5f3fc; margin-bottom: 4px; }
+        .rc-tb.down { background: rgba(236,72,153,.65); border-color: #fde68a; transform: scale(.93); }
+        .rc-brake { color: #fda4af; border-color: rgba(253,164,175,.6); }
+        .rc-boost { color: #fde68a; border-color: rgba(253,224,71,.75); background: rgba(245,158,11,.22); }
+        .rr-card { background: linear-gradient(160deg, rgba(24,8,48,.95), rgba(12,5,26,.96)); box-shadow: 0 20px 60px rgba(0,0,0,.75), 0 0 36px rgba(236,72,153,.35); }
+        .rr-title { font-size: 32px; font-weight: 900; line-height: 1.15; }
+        .rr-title.win { background: linear-gradient(135deg, #fde047, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 14px rgba(250,204,21,.5)); }
+        .rr-title.lose { color: #fda4af; text-shadow: 0 0 16px rgba(244,63,94,.5); }
+        .rr-sub { font-size: 14px; color: #f5f3ff; font-weight: 600; margin: 8px 0 12px; line-height: 1.45; }
+        .rr-chips { display: flex; flex-direction: column; gap: 6px; background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+        .rr-time { font-size: 16px; font-weight: 900; color: #67e8f9; }
         @media (max-height: 460px) {
-            .rl-story { display: none; } .rl-title { font-size: 19px; }
-            .rc-tb { width: 66px; height: 66px; font-size: 26px; } .rc-count { font-size: 64px; }
-            .rc-top { padding: 3px 10px 4px; } .rc-say { font-size: 14px; bottom: 30%; }
+            .rl-story { display: none; } .rl-title { font-size: 20px; } .rl-badge { display: none; }
+            .rc-tb { width: 66px; height: 66px; font-size: 26px; border-radius: 20px; } .rc-count { font-size: 64px; }
+            .rc-top { padding: 4px 10px 5px; width: min(440px, 50vw); } .rc-say { font-size: 14px; bottom: 30%; }
+            .rc-speed-card { padding: 3px 9px; min-width: 68px; } .rc-speed-num { font-size: 20px; }
+            .rc-nitro { min-width: 96px; padding: 4px 8px; }
         }
         .rl-cancel.hidden, .rc-touch.hidden, #race-ui.hidden, .rl-status.hidden { display: none; }
     </style>
@@ -877,15 +898,16 @@
     <div id="race-lobby" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/75 backdrop-blur-md overflow-y-auto">
         <div class="glass-hud rl-card rounded-3xl max-w-xl w-full p-4 sm:p-6 border-pink-400/60 my-auto">
             <button type="button" id="rl-close" class="rl-x">✕</button>
+            <div class="text-center"><span class="rl-badge">🏁 হাইওয়ে রেস • ২ প্লেয়ার</span></div>
             <h2 class="rl-title">💘 ময়ূরী উদ্ধার রেস</h2>
             <p class="rl-story">দুই নায়ক, এক নায়িকা! গুন্ডারা ময়ূরীকে আস্তানায় আটকে রেখেছে। পুলিশের ব্যারিকেড, নকল পুলিশ, গর্ত, ট্রাক আর রাস্তার গরু পার হয়ে <b>যে আগে আস্তানায় ঢুকবে — ময়ূরী তার!</b></p>
             <div class="rl-grid">
-                <div class="rl-col">
+                <div class="rl-col rl-box">
                     <label class="rl-label" for="rl-name">🦸 তোমার নায়কের নাম</label>
                     <input id="rl-name" maxlength="16" class="rl-input" placeholder="যেমন: রাজা বাবু" autocomplete="off">
                     <div id="rl-stats" class="rl-small"></div>
                 </div>
-                <div id="rl-actions" class="rl-col">
+                <div id="rl-actions" class="rl-col rl-box">
                     <button type="button" id="rl-random" class="rl-btn rl-main">🌐 যেকোনো প্লেয়ার খুঁজুন</button>
                     <div class="rl-row">
                         <button type="button" id="rl-create" class="rl-btn">🔑 রুম খুলুন</button>
@@ -901,13 +923,22 @@
     </div>
 
     <div id="race-ui" class="hidden">
+        <div class="rc-nitro">
+            <div class="rc-nitro-head"><span>⚡ নাইট্রো</span><span id="rc-nitro-pct">৬০%</span></div>
+            <div class="rc-nbar"><div id="rc-nitro-fill"></div></div>
+        </div>
         <div class="rc-top">
             <div class="rc-vs"><span class="rc-me-name">🏎️ তুমি</span><b>VS</b><span id="rc-opname" class="rc-op-name"></span><span id="rc-optag" class="rc-tag"></span></div>
-            <div class="rc-track"><div id="rc-op" class="rc-dot op">🚙</div><div id="rc-me" class="rc-dot me">🏎️</div><div class="rc-goal">🏚️</div></div>
-            <div class="rc-info"><span id="rc-pos"></span> • <span id="rc-dist"></span> • <span id="rc-speed">০</span> কিমি/ঘ</div>
+            <div class="rc-track"><div id="rc-prog-fill"></div><div id="rc-op" class="rc-dot op">🚙</div><div id="rc-me" class="rc-dot me">🏎️</div><div class="rc-goal">🏚️</div></div>
+            <div class="rc-info"><span id="rc-pos" class="rc-pos-pill">🥇 ১ম</span><span id="rc-dist"></span></div>
         </div>
-        <button type="button" id="rc-quit" class="rc-quit">✕</button>
-        <div class="rc-nitro">⚡<div class="rc-nbar"><div id="rc-nitro-fill"></div></div></div>
+        <div class="rc-right-bar">
+            <div class="rc-speed-card">
+                <div id="rc-speed" class="rc-speed-num">০</div>
+                <div class="rc-speed-unit">কিমি/ঘ</div>
+            </div>
+            <button type="button" id="rc-quit" class="rc-quit" title="বের হন">✕</button>
+        </div>
         <div id="rc-count" class="rc-count hidden"></div>
         <div id="rc-msg" class="rc-msg"></div>
         <div id="rc-say" class="rc-say hidden"></div>
@@ -918,13 +949,15 @@
         </div>
     </div>
 
-    <div id="race-result" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/70 backdrop-blur-sm">
-        <div class="glass-hud rounded-3xl max-w-md w-full p-5 text-center border-pink-400/60">
+    <div id="race-result" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/75 backdrop-blur-md">
+        <div class="glass-hud rr-card rounded-3xl max-w-md w-full p-6 text-center border-pink-400/60">
             <div id="rr-title" class="rr-title"></div>
             <p id="rr-sub" class="rr-sub"></p>
-            <div id="rr-time" class="rr-time"></div>
-            <div id="rr-stats" class="rl-small"></div>
-            <div class="grid grid-cols-2 gap-2 mt-3">
+            <div class="rr-chips">
+                <div id="rr-time" class="rr-time"></div>
+                <div id="rr-stats" class="rl-small"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
                 <button type="button" id="rr-again" class="rl-btn rl-main"></button>
                 <button type="button" id="rr-menu" class="rl-btn">🏠 মেনু</button>
             </div>
@@ -5453,6 +5486,62 @@
                 post.position.set(-12.5, 1.5, d); s.add(post);
             }
 
+            // roadside billboards on both sides of the highway (reusing AdSystem ads)
+            const activeAds = (typeof AdSystem !== 'undefined' && AdSystem.entries) ? AdSystem.entries.filter(e => e.enabled && e.tex) : [];
+            const ownAds = activeAds.filter(e => e.source === 'server').map(e => e.tex);
+            const otherAds = activeAds.filter(e => e.source !== 'server').map(e => e.tex);
+            const adPool = ownAds.length || otherAds.length
+                ? ownAds.concat(ownAds, ownAds, otherAds)
+                : (typeof AdSystem !== 'undefined' && AdSystem.placeholder ? [AdSystem.placeholder] : []);
+            if (adPool.length) {
+                const bbW = 12, bbH = 3.0, bbY = 5.4;
+                const neons = [0xff006e, 0x00f5d4, 0xffd60a, 0xa855f7, 0x38bdf8];
+                const steelMat = new THREE.MeshLambertMaterial({ color: 0x3f3f46 });
+                const backMat = new THREE.MeshLambertMaterial({ color: 0x18181b });
+                const poleGeo = new THREE.BoxGeometry(0.42, bbY - bbH / 2 + 0.4, 0.42);
+                const frameGeo = new THREE.BoxGeometry(bbW + 0.65, bbH + 0.65, 0.32);
+                const planeGeo = new THREE.PlaneGeometry(bbW, bbH);
+                let bbIdx = 0;
+                for (let z = 110; z < L - 120; z += 170) {
+                    [-1, 1].forEach(side => {
+                        // avoid overlapping the 1km distance signs on the left side
+                        if (side === -1 && Math.abs((z % 1000) - 1000) < 45 || (side === -1 && (z % 1000) < 45)) return;
+                        const bz = z + (side === 1 ? 85 : 0);
+                        if (bz >= L - 100) return;
+                        const bx = side * 14.8;
+                        const rotY = Math.PI - side * 0.26;
+                        const holder = new THREE.Group();
+                        holder.position.set(bx, 0, bz);
+                        holder.rotation.y = rotY;
+
+                        [-4.2, 4.2].forEach(px => {
+                            const pole = new THREE.Mesh(poleGeo, steelMat);
+                            pole.position.set(px, (bbY - bbH / 2 + 0.4) / 2, -0.2);
+                            holder.add(pole);
+                        });
+
+                        const frame = new THREE.Mesh(frameGeo, new THREE.MeshBasicMaterial({ color: neons[bbIdx % neons.length] }));
+                        frame.position.set(0, bbY, -0.2);
+                        holder.add(frame);
+
+                        const back = new THREE.Mesh(planeGeo, backMat);
+                        back.position.set(0, bbY, -0.37);
+                        back.rotation.y = Math.PI;
+                        holder.add(back);
+
+                        const adTex = adPool[bbIdx % adPool.length];
+                        const faceMat = new THREE.MeshBasicMaterial({ map: adTex });
+                        faceMat.userData = { sharedTex: true };
+                        const face = new THREE.Mesh(planeGeo, faceMat);
+                        face.position.set(0, bbY, -0.02);
+                        holder.add(face);
+
+                        s.add(holder);
+                        bbIdx++;
+                    });
+                }
+            }
+
             // start arch
             const archTex = this.textTexture([{ t: '💘 ময়ূরী উদ্ধার রেস — শুরু!' }], 1024, 128, '#be185d', '#ffffff', 'bold 64px "Hind Siliguri", sans-serif');
             const arch = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.2), new THREE.MeshBasicMaterial({ map: archTex, side: THREE.DoubleSide }));
@@ -5841,18 +5930,26 @@
         updateHud() {
             const me = this.me, op = this.op, L = RACE.length;
             const pct = r => Math.max(0, Math.min(100, r.z / L * 100));
-            this.$('rc-me').style.left = pct(me) + '%';
+            const myPct = pct(me);
+            this.$('rc-me').style.left = myPct + '%';
             this.$('rc-op').style.left = pct(op) + '%';
+            const pf = this.$('rc-prog-fill'); if (pf) pf.style.width = myPct + '%';
             const left = Math.max(0, L - me.z);
             const ended = this.phase === 'end';
             const first = ended ? this.won : me.z >= op.z;
             this.$('rc-dist').textContent = ended ? (this.won ? 'ময়ূরী উদ্ধার! 💖' : 'প্রতিপক্ষ আগে পৌঁছে গেছে 💔')
                 : left > 0 ? `আস্তানা আর ${toBn((left / 1000).toFixed(1))} কিমি` : 'আস্তানায় পৌঁছে গেছ!';
-            this.$('rc-speed').textContent = toBn(Math.round(me.v * 3.6));
-            this.$('rc-pos').textContent = first ? '🥇 ১ম' : '🥈 ২য়';
+            const kmh = Math.round(me.v * 3.6);
+            const spEl = this.$('rc-speed');
+            spEl.textContent = toBn(kmh);
+            spEl.classList.toggle('fast', me.boosting || kmh >= 150);
+            const posEl = this.$('rc-pos');
+            posEl.textContent = first ? '🥇 ১ম' : '🥈 ২য়';
+            posEl.classList.toggle('second', !first);
             const fill = this.$('rc-nitro-fill');
             fill.style.width = me.nitro + '%';
             fill.classList.toggle('on', me.boosting);
+            const np = this.$('rc-nitro-pct'); if (np) np.textContent = toBn(Math.round(me.nitro)) + '%';
         },
 
         updateSound() {
@@ -5908,7 +6005,7 @@
             this.scene.traverse(o => {
                 if (o.geometry) o.geometry.dispose();
                 const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
-                mats.forEach(m => { if (m.map && m.map !== RaceMode._stripe && m.map !== RaceMode._truckArt && m.map !== RaceMode._heartTex) m.map.dispose(); m.dispose(); });
+                mats.forEach(m => { if (m.map && !(m.userData && m.userData.sharedTex) && m.map !== RaceMode._stripe && m.map !== RaceMode._truckArt && m.map !== RaceMode._heartTex) m.map.dispose(); m.dispose(); });
             });
             this.scene = null; this.obs = []; this.goons = []; this.hearts = []; this.moyuri = null;
         },
@@ -6032,11 +6129,107 @@
         ctx.fillStyle = color; ctx.fillText(text, x, y);
         ctx.shadowBlur = 0;
     }
+
+    // ---- partner ads (Ondrobit, Barqix): drawn in code instead of 1.8 MB pictures ----
+    function adPill(ctx, x, y, text, size, opts = {}) {
+        ctx.font = `${opts.weight || 'bold'} ${size}px "Hind Siliguri", sans-serif`;
+        const lines = String(text).split('\n');
+        const tw = Math.max(...lines.map(l => ctx.measureText(l).width));
+        const padX = opts.padX || size * 0.8, h = opts.h || size * 1.9 * (lines.length > 1 ? 1.45 : 1), w = tw + padX * 2 + (opts.dot ? size : 0);
+        const r = Math.min(h / 2, 16);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y - h / 2); ctx.arcTo(x + w, y - h / 2, x + w, y + h / 2, r); ctx.arcTo(x + w, y + h / 2, x, y + h / 2, r);
+        ctx.arcTo(x, y + h / 2, x, y - h / 2, r); ctx.arcTo(x, y - h / 2, x + w, y - h / 2, r); ctx.closePath();
+        ctx.fillStyle = opts.bg || 'rgba(255,255,255,0.07)'; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = opts.border || 'rgba(255,255,255,0.13)'; ctx.stroke();
+        let tx = x + padX;
+        if (opts.dot) { ctx.fillStyle = opts.dot; ctx.beginPath(); ctx.arc(tx + size * 0.25, y, size * 0.22, 0, Math.PI * 2); ctx.fill(); tx += size; }
+        ctx.fillStyle = opts.color || '#f1f5f9'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        lines.forEach((l, i) => ctx.fillText(l, tx + (tw - ctx.measureText(l).width) / 2 * (lines.length > 1 ? 1 : 0), y + (i - (lines.length - 1) / 2) * size * 1.25));
+        return w;
+    }
+    function adChips(ctx, x, y, items, size, gap = 8) {
+        items.forEach(t => { x += adPill(ctx, x, y, t, size) + gap; });
+    }
+    function adLeft(ctx, text, x, y, maxW, size, color, weight = 'bold') {
+        fitFont(ctx, text, maxW, size, weight);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(text, x, y);
+    }
+    function adPartnerBase(ctx, brand, redPart, tag) {
+        ctx.fillStyle = '#20232e'; ctx.fillRect(0, 0, AD_W, AD_H);
+        const red = '#e3121b';
+        ctx.strokeStyle = red; ctx.lineWidth = 15;
+        ctx.beginPath(); ctx.arc(336, 12, 50, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(358, 262, 38, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(1030, 18, 46, 0, Math.PI * 2); ctx.stroke();
+        ctx.save(); ctx.beginPath(); ctx.arc(10, 236, 52, 0, Math.PI * 2); ctx.clip();
+        ctx.strokeStyle = 'rgba(227,18,27,0.85)'; ctx.lineWidth = 2.5;
+        for (let i = -60; i < 120; i += 7) { ctx.beginPath(); ctx.moveTo(i, 290); ctx.lineTo(i + 70, 180); ctx.stroke(); }
+        ctx.restore();
+        ctx.fillStyle = red; ctx.beginPath(); ctx.moveTo(1000, 203); ctx.lineTo(1024, 203); ctx.lineTo(1024, 256); ctx.lineTo(962, 256); ctx.closePath(); ctx.fill();
+        for (let r = 0; r < 6; r++) for (let c = 0; c < 3; c++) { ctx.fillStyle = (r === 4 && c === 1) ? '#f59e0b' : 'rgba(227,18,27,0.75)'; ctx.fillRect(982 + c * 13, 90 + r * 13, 4, 4); }
+        // logo: brand name with one red letter
+        ctx.font = '900 32px "Hind Siliguri", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        let x = 64;
+        for (const ch of brand) { ctx.fillStyle = ch === redPart ? red : '#ffffff'; ctx.fillText(ch, x, 34); x += ctx.measureText(ch).width; }
+        adPill(ctx, 64, 66, tag, 13, { dot: red, bg: 'rgba(227,18,27,0.12)', border: 'rgba(227,18,27,0.75)', color: '#fca5a5', padX: 8, h: 23 });
+    }
+    function adRedText(ctx, text, x, y, maxW, size) {
+        fitFont(ctx, text, maxW, size, '900');
+        const g = ctx.createLinearGradient(x, 0, x + Math.min(maxW, ctx.measureText(text).width), 0);
+        g.addColorStop(0, '#ef2323'); g.addColorStop(1, '#ff6a2b');
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = g; ctx.fillText(text, x, y);
+    }
+    function adContact(ctx, site) {
+        adLeft(ctx, `🌐 ${site}   |   💬 +880 1974-337424`, 64, 232, 300, 14, '#e2e8f0');
+    }
     function newAdCanvas() { const c = document.createElement('canvas'); c.width = AD_W; c.height = AD_H; return c; }
     function contactLine() { return AdSystem.contact ? `📞 ${AdSystem.contact}` : '📞 যোগাযোগ করুন: Araf\'s Tech'; }
 
     // Funny built-in Araf's Tech ads (drawn on canvas so the Bangla stays crisp)
     const BUILTIN_ADS = [
+        { key: 'ondrobit', label: 'Ondrobit — টেকনোলজি', draw(ctx) {
+            adPartnerBase(ctx, 'ondrobit', 'o', 'টেকনোলজি');
+            adLeft(ctx, 'আধুনিক প্রযুক্তি,', 64, 108, 300, 38, '#ffffff', '900');
+            adRedText(ctx, 'নির্ভরযোগ্য সমাধান', 64, 152, 300, 38);
+            adLeft(ctx, 'যে প্রযুক্তি দিয়ে আমরা কাজ করি', 64, 192, 300, 17, '#cbd5e1', '600');
+            adContact(ctx, 'ondrobit.com');
+            const rows = [
+                ['ফ্রন্টএন্ড', 47, ['React', 'Vue.js', 'Angular', 'Nuxt.js', 'Tailwind']],
+                ['ব্যাকএন্ড', 88, ['Python', 'Django', 'Node.js', 'Laravel', '.NET']],
+                ['মোবাইল', 142, ['Flutter', 'React Native', 'Kotlin', 'Swift']],
+                ['ক্লাউড ও DevOps', 181, ['AWS', 'GCP', 'Azure', 'Docker', 'Cloudflare']],
+                ['হার্ডওয়্যার ও ডিজাইন', 221, ['Arduino', 'Raspberry Pi', 'Figma']]
+            ];
+            rows.forEach(([label, y, chips]) => {
+                adLeft(ctx, label, 440, y, 150, 17, '#f87171', '800');
+                adChips(ctx, label.length > 9 ? 596 : 526, y, chips, 14);
+            });
+        } },
+        { key: 'barqix', label: 'Barqix — HSC ICT কোর্স', draw(ctx) {
+            adPartnerBase(ctx, 'barqix', 'q', 'এডুকেশন');
+            adLeft(ctx, 'এইচএসসি আইসিটি কোর্স', 64, 106, 360, 38, '#ffffff', '900');
+            adRedText(ctx, 'মাত্র ১০০০ টাকা!', 64, 149, 300, 40);
+            const w = adPill(ctx, 58, 180, 'এইচএসসি ব্যাচ ২০২৮', 17, { bg: '#ea580c', border: '#7c3aed', color: '#ffffff', weight: '900', padX: 8, h: 26 });
+            adLeft(ctx, '(HSC 2028 Batch)', 64 + w + 2, 180, 170, 18, '#ffffff', '800');
+            adLeft(ctx, 'চূড়ান্ত প্রস্তুতি ও সমাধান ব্যাচ', 64, 206, 300, 17, '#cbd5e1', '600');
+            adContact(ctx, 'barqix.com');
+            fitFont(ctx, 'এইচএসসি ২০২৮ সিলেবাস (HSC Batch 2028 Syllabus)', 500, 21, '800');
+            ctx.textAlign = 'center'; ctx.fillStyle = '#fb7185'; ctx.fillText('এইচএসসি ২০২৮ সিলেবাস (HSC Batch 2028 Syllabus)', 692, 42);
+            const ch = (t, x, y) => adLeft(ctx, t, x, y, 110, 15, '#fb7185', '800');
+            ch('Chapter 1 & 2', 444, 78); adChips(ctx, 545, 78, ['তথ্য ও যোগাযোগ প্রযুক্তি', 'কমিউনিকেশন ও নেটওয়ার্কিং'], 13);
+            ch('Chapter 3', 444, 117); adPill(ctx, 441, 143, 'সংখ্যা পদ্ধতি ও ডিজিটাল লজিক', 13);
+            ch('Chapter 4', 444, 182); adPill(ctx, 525, 182, 'এইচটিএমএল ও ওয়েব ডিজাইন', 13);
+            ch('Chapter 5', 444, 221); adPill(ctx, 525, 221, 'পাইথন প্রোগ্রামিং (Python Programming)', 12);
+            adPill(ctx, 742, 214, 'ডাটাবেজ ম্যানেজমেন্ট\n(Database Management)', 12, { h: 40 });
+            // red slanted banner
+            ctx.fillStyle = '#e3121b'; ctx.beginPath(); ctx.moveTo(686, 122); ctx.lineTo(958, 122); ctx.lineTo(944, 154); ctx.lineTo(672, 154); ctx.closePath(); ctx.fill();
+            ctx.save(); ctx.transform(1, 0, -0.18, 1, 0, 0);
+            ctx.font = 'italic 900 30px "Hind Siliguri", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff';
+            ctx.fillText('HSC BATCH 2028', 812 + 0.18 * 112, 112);
+            ctx.font = 'italic 900 25px "Hind Siliguri", sans-serif'; ctx.fillText('HSC PREPARATION', 812 + 0.18 * 139, 139);
+            ctx.restore();
+        } },
         { key: 'araf-neon', label: 'Araf\'s Tech — নিয়ন', draw(ctx) {
             const g = ctx.createLinearGradient(0, 0, AD_W, AD_H); g.addColorStop(0, '#07122b'); g.addColorStop(1, '#2b0a4f');
             ctx.fillStyle = g; ctx.fillRect(0, 0, AD_W, AD_H);
