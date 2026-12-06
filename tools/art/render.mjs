@@ -179,6 +179,119 @@ try {
     for (let i = 0; i < 4; i++) { await sleep(800); console.log('  hold', JSON.stringify(await ev(`({ E: keys['KeyE'], robbing: player.robbingShop && player.robbingShop.name, t: player.robberyTimer, paused: isPaused, near: shops.map(s => Math.round(Math.hypot(player.x - s.x, player.z - s.z))), inV: player.inVehicle })`))); }
     await ev(`document.getElementById('t-interact').dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))`);
     console.log('rob shop', robIdx, ': cash', before, '→', await ev('player.cash'), 'wanted', await ev('player.wanted'));
+  } else if (mode === 'raceeval') {
+    // start a computer race on a phone screen and print the value of an expression (argv[3])
+    await send('Emulation.setDeviceMetricsOverride', { width: 891, height: 411, deviceScaleFactor: 1, mobile: true });
+    await open(pathToFileURL(path.join(ROOT, 'index.html')).href + '?vc-test');
+    for (let i = 0; i < 240; i++) { if (await ev(`!!document.querySelector('#loading-screen.is-ready')`) === true) break; await sleep(250); }
+    await ev(`document.getElementById('ls-go').click()`); await sleep(500);
+    await ev(`(() => { SoundFX.muted = true; document.getElementById('btn-race').click(); document.getElementById('rl-ai').click(); })()`); await sleep(5500);
+    console.log(JSON.stringify(await ev(process.argv[3]), null, 1));
+    await shot(path.join(os.tmpdir(), 'dg-raceeval.png'));
+  } else if (mode === 'racetest') {
+    // ময়ূরী উদ্ধার রেস with a fake Realtime Database (never touches the real one).
+    //   ai      → computer opponent, autopilot drives a whole race          offline → no server → falls back to computer
+    //   host    → we wait in the queue, a bot joins and wins                join    → a bot is waiting, we join and win
+    //   friend  → we open a room code, the bot joins with that code        add "pc" for a desktop screen
+    const sub = process.argv[3] || 'ai', pc = process.argv.includes('pc'), file = process.argv.includes('app');
+    if (pc) await size(1600, 900);
+    else { await send('Emulation.setDeviceMetricsOverride', { width: 891, height: 411, deviceScaleFactor: 2, mobile: true }); await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); }
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+      const store = {}, listeners = [], DB = 'firebasedatabase.app';
+      const norm = u => decodeURIComponent(new URL(u).pathname).replace(/\\.json$/, '').replace(/^\\//, '');
+      const get = p => p.split('/').filter(Boolean).reduce((o, k) => (o == null || o[k] === undefined) ? null : o[k], store);
+      const setP = (p, v) => { const ks = p.split('/').filter(Boolean); let o = store; for (let i = 0; i < ks.length - 1; i++) { if (!o[ks[i]] || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; } if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v; };
+      const sv = v => JSON.parse(JSON.stringify(v), (k, x) => (x && typeof x === 'object' && x['.sv']) ? Date.now() : x);
+      // same rules as database.rules.json
+      const allowed = (p, v) => { const ks = p.split('/'); if (ks[0] !== 'race') return false; if (ks[1] === 'queue') return /^[A-Z2-9]{4}$/.test(ks[2]);
+        if (ks[1] !== 'rooms' || !/^[A-Z2-9]{4}$/.test(ks[2])) return false; const room = get('race/rooms/' + ks[2]);
+        if (ks.length === 3) return !room || v === null; if (ks[3] === 'p2') return !!(room && room.p1) && !room.p2; if (ks[3] === 'win') return !!room && !!room.go && !room.win && (v === 'p1' || v === 'p2');
+        if (ks[3] === 'go') return !!room && !!room.p2; return !!room && !!room.go && ['s1', 's2'].includes(ks[3]); };
+      const notify = p => listeners.forEach(l => { if (p === l.path || p.startsWith(l.path + '/')) { const rel = p.slice(l.path.length) || '/'; const d = get(p); setTimeout(() => l.emit({ path: rel, data: d }), 40); }
+        else if (l.path.startsWith(p + '/')) { const d = get(l.path); setTimeout(() => l.emit({ path: '/', data: d }), 40); } });
+      const R = window.__rtdb = { store, get, setP, offline: false, log: [] };
+      const realFetch = window.fetch.bind(window);
+      window.fetch = async (url, opt = {}) => {
+        if (!String(url).includes(DB)) return realFetch(url, opt);
+        if (R.offline) throw new TypeError('Failed to fetch');
+        const p = norm(url), m = (opt.method || 'GET').toUpperCase();
+        await new Promise(r => setTimeout(r, 50));
+        if (m === 'GET') return new Response(JSON.stringify(get(p)), { status: 200 });
+        const v = m === 'DELETE' ? null : sv(JSON.parse(opt.body));
+        if (!allowed(p, v)) { R.log.push('DENY ' + m + ' ' + p); return new Response('{"error":"Permission denied"}', { status: 401 }); }
+        if (!/\\/s[12]$/.test(p)) R.log.push(m + ' ' + p);
+        setP(p, v); notify(p); return new Response(null, { status: 204 });
+      };
+      const RealES = window.EventSource;
+      window.EventSource = function (url) {
+        if (!String(url).includes(DB)) return new RealES(url);
+        const h = {}, l = { path: norm(url), emit: d => { if (!l.closed) (h.put || []).forEach(f => f({ data: JSON.stringify(d) })); } };
+        listeners.push(l); setTimeout(() => l.emit({ path: '/', data: get(l.path) }), 50);
+        return { addEventListener: (t, f) => (h[t] = h[t] || []).push(f), close: () => { l.closed = true; listeners.splice(listeners.indexOf(l), 1); } };
+      };
+      // a second player living in the same page
+      window.__bot = {
+        put: (p, v) => window.fetch('https://x-default-rtdb.' + DB + '/' + p + '.json?print=silent', { method: 'PUT', body: JSON.stringify(v) }),
+        run(code, key, speed) { const t0 = performance.now() + 3000; let won = false;
+          this.iv = setInterval(() => { const t = (performance.now() - t0) / 1000; if (t < 0) return; const z = Math.min(5300, t * speed);
+            this.q = (this.q || 0) + 1; this.put('race/rooms/' + code + '/' + key, { z, x: 2, v: speed, b: 0, q: this.q });
+            if (z >= 5200 && !won) { won = true; this.put('race/rooms/' + code + '/win', key === 's1' ? 'p1' : 'p2').then(r => { window.__botWin = r.status; }); } }, 160); },
+        host(speed) { setP('race/rooms/BBBB', { p1: { n: 'বট নায়ক', at: Date.now() }, seed: 777, kind: 'random' }); setP('race/queue/BBBB', { at: Date.now() });
+          const es = new EventSource('https://x-default-rtdb.' + DB + '/race/rooms/BBBB.json'); let go = false;
+          es.addEventListener('put', () => { const r = get('race/rooms/BBBB'); if (r && r.p2 && !go) { go = true; this.put('race/rooms/BBBB/go', true); this.run('BBBB', 's1', speed); } }); },
+        async join(code, speed) { const r = await this.put('race/rooms/' + code + '/p2', { n: 'বট নায়ক', at: Date.now() }); window.__botJoin = r.status;
+          const wait = setInterval(() => { const room = get('race/rooms/' + code); if (room && room.go) { clearInterval(wait); this.run(code, 's2', speed); } }, 100); }
+      };
+    })();` });
+    const url = file ? pathToFileURL(path.join(ROOT, 'app', 'assets', 'game', 'index.html')).href : pathToFileURL(path.join(ROOT, 'index.html')).href;
+    await open(url + '?vc-test');
+    for (let i = 0; i < 240; i++) { if (await ev(`!!document.querySelector('#loading-screen.is-ready')`) === true) break; await sleep(250); }
+    await ev(`document.getElementById('ls-go').click()`); await sleep(800);
+    await ev('SoundFX.muted = true');
+    const tag = `race-${sub}${pc ? '-pc' : ''}`;
+    await shot(path.join(os.tmpdir(), `dg-${tag}-0start.png`));
+    await ev(`document.getElementById('btn-race').click()`); await sleep(500);
+    await ev(`document.getElementById('rl-name').value = 'আরাফ'`);
+    await shot(path.join(os.tmpdir(), `dg-${tag}-1lobby.png`));
+    const state = () => ev(`({ active: RaceMode.active, phase: RaceMode.phase, op: RaceMode.opName, tag: document.getElementById('rc-optag').textContent, online: RaceMode.online && { code: RaceMode.online.code, role: RaceMode.online.role, dropped: !!RaceMode.online.dropped },
+      me: RaceMode.me && Math.round(RaceMode.me.z), opz: RaceMode.op && Math.round(RaceMode.op.z), T: Math.round(RaceMode.T), status: document.getElementById('rl-status').textContent.trim().slice(0, 90) })`);
+    if (sub === 'offline') { await ev('__rtdb.offline = true'); await ev(`document.getElementById('rl-random').click()`); await sleep(600); console.log('offline status:', JSON.stringify(await state())); await sleep(2200); }
+    else if (sub === 'host') { await ev(`document.getElementById('rl-random').click()`); await sleep(1500); console.log('waiting:', JSON.stringify(await state()), JSON.stringify(await ev('__rtdb.store'))); await ev(`__bot.join(Object.keys(__rtdb.get('race/queue') || {})[0], 2000)`); await sleep(1500); }
+    else if (sub === 'drop') { await ev(`document.getElementById('rl-random').click()`); await sleep(1500); await ev(`__bot.join(Object.keys(__rtdb.get('race/queue') || {})[0], 30)`);
+      await sleep(6000); await ev('clearInterval(__bot.iv)'); console.log('bot stopped sending:', JSON.stringify(await state())); await sleep(9000); console.log('9 s later:', JSON.stringify(await state())); }
+    else if (sub === 'join') { await ev('__bot.host(12)'); await ev(`document.getElementById('rl-random').click()`); await sleep(2500); }
+    else if (sub === 'friend') { await ev(`document.getElementById('rl-create').click()`); await sleep(1200); const code = await ev(`document.querySelector('.rl-codebig') && document.querySelector('.rl-codebig').textContent`);
+      console.log('room code:', code); await shot(path.join(os.tmpdir(), `dg-${tag}-2code.png`)); await ev(`__bot.join('${code}', 12)`); await sleep(1500); }
+    else if (sub === 'timeout') { await ev(`document.getElementById('rl-random').click()`); for (let i = 0; i < 5; i++) { await sleep(5000); console.log('  t+' + (i + 1) * 5 + 's', JSON.stringify(await state())); } }
+    else { await ev(`document.getElementById('rl-ai').click()`); await sleep(1200); }
+    console.log('after match:', JSON.stringify(await state()));
+    await shot(path.join(os.tmpdir(), `dg-${tag}-3count.png`));
+    await sleep(4200);
+    await ev(`(() => { keys['ArrowLeft'] = true; setTimeout(() => keys['ArrowLeft'] = false, 500); })()`);
+    await sleep(1800);
+    await shot(path.join(os.tmpdir(), `dg-${tag}-4race.png`));
+    console.log('racing:', JSON.stringify(await state()));
+    // fast-forward: the autopilot drives, rendering is skipped, chunks keep the page responsive
+    await ev(`(() => { RaceMode.autopilot = true; window.__hits = []; const msg = RaceMode.msg.bind(RaceMode); RaceMode.msg = (t, ms) => { window.__hits.push(t.slice(0, 14)); msg(t, ms); }; })()`);
+    let shotMid = false;
+    for (let c = 0; c < 80; c++) {
+      const st = await ev(`(() => { const rr = renderer.render; renderer.render = () => {}; for (let i = 0; i < 120 && RaceMode.phase !== 'end' && RaceMode.active; i++) RaceMode.frame(0.05); renderer.render = rr; return RaceMode.phase; })()`);
+      if (!shotMid && await ev('RaceMode.me.z') > 2500) { shotMid = true; await sleep(300); await shot(path.join(os.tmpdir(), `dg-${tag}-5mid.png`)); }
+      if (st === 'end' || st === 'idle') break;
+      await sleep(60);
+    }
+    const hits = await ev('window.__hits');
+    const counts = {}; hits.forEach(h => { counts[h] = (counts[h] || 0) + 1; });
+    console.log('finished:', JSON.stringify(await state()), 'race seconds:', await ev('Math.round(RaceMode.finishTime)'), 'won:', await ev('RaceMode.won'));
+    console.log('events:', JSON.stringify(counts));
+    await sleep(1800);
+    await shot(path.join(os.tmpdir(), `dg-${tag}-6ending.png`));
+    await sleep(3000);
+    console.log('result:', await ev(`document.getElementById('rr-title').textContent + ' | ' + document.getElementById('rr-sub').textContent + ' | ' + document.getElementById('rr-time').textContent + ' | ' + document.getElementById('rr-stats').textContent`));
+    await shot(path.join(os.tmpdir(), `dg-${tag}-7result.png`));
+    console.log('db log:', JSON.stringify(await ev('__rtdb.log')), '| bot win write:', await ev('window.__botWin || null'), '| store:', JSON.stringify(await ev('__rtdb.store')));
+    await ev(`document.getElementById('rr-menu').click()`); await sleep(500);
+    console.log('back at menu:', await ev(`!document.getElementById('start-screen').classList.contains('hidden') && !RaceMode.active`));
   } else if (mode === 'mobile') {
     // phone in landscape (Pixel-like 915×412, touch) → start screen check
     await send('Emulation.setDeviceMetricsOverride', { width: 915, height: 412, deviceScaleFactor: 2, mobile: true });

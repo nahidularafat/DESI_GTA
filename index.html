@@ -391,6 +391,77 @@
         html.mobile-landscape .go-lb-score b { font-size: 16px; }
         html.mobile-landscape .lb-title { font-size: 17px; }
         html.mobile-landscape .lb-row { padding: 5px 8px; font-size: 13px; }
+
+        /* ==================== 💘 ময়ূরী উদ্ধার রেস ==================== */
+        .race-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin-top: 8px; padding: 9px 12px; border-radius: 16px; font-weight: 800; color: #fff; font-size: 16px;
+            background: linear-gradient(135deg, #db2777, #7c3aed 55%, #0891b2); border: 2px solid #f9a8d4; cursor: pointer; animation: racePulse 2.2s ease-in-out infinite; }
+        .race-btn-sub { font-size: 11px; font-weight: 700; color: #fde68a; }
+        @keyframes racePulse { 0%, 100% { box-shadow: 0 0 10px rgba(236,72,153,.45); } 50% { box-shadow: 0 0 26px rgba(236,72,153,.95); } }
+        .play-row { display: grid; gap: 0; }
+        html.mobile-landscape .play-row { grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+        html.mobile-landscape .race-btn { padding: 4px 8px; font-size: 14px; margin-top: 0; line-height: 1.25; }
+        html.mobile-landscape .race-btn-sub { font-size: 9.5px; }
+        .rl-card { position: relative; }
+        .rl-x { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 999px; background: rgba(255,255,255,.15); font-weight: 700; cursor: pointer; color: #fff; }
+        .rl-title { font-size: 24px; font-weight: 800; color: #f9a8d4; text-align: center; }
+        .rl-story { font-size: 12.5px; color: #e9d5ff; text-align: center; margin: 4px 0 10px; }
+        .rl-story b { color: #fde68a; }
+        .rl-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+        @media (min-width: 560px) { .rl-grid { grid-template-columns: .9fr 1.1fr; } }
+        .rl-label { display: block; font-size: 12px; font-weight: 700; color: #a5f3fc; margin-bottom: 3px; text-align: left; }
+        .rl-input { width: 100%; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.45); border: 1.5px solid rgba(255,255,255,.25); color: #fff; font-weight: 700; font-size: 15px; outline: none; }
+        .rl-input:focus { border-color: #f472b6; }
+        .rl-col { display: flex; flex-direction: column; gap: 7px; }
+        .rl-row { display: grid; grid-template-columns: 1fr 74px auto; gap: 6px; }
+        .rl-codein { text-align: center; letter-spacing: 3px; text-transform: uppercase; padding: 8px 4px; }
+        .rl-btn { padding: 9px 10px; border-radius: 12px; font-weight: 800; font-size: 13.5px; color: #fff; background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.28); cursor: pointer; transition: background .15s, transform .08s; }
+        .rl-btn:hover { background: rgba(255,255,255,.22); }
+        .rl-btn:active { transform: scale(.97); }
+        .rl-main { background: linear-gradient(135deg, #db2777, #9333ea); border-color: #f9a8d4; font-size: 15px; }
+        .rl-ai { background: rgba(8,145,178,.3); border-color: #67e8f9; }
+        .rl-busy { opacity: .45; pointer-events: none; }
+        .rl-status { margin-top: 10px; padding: 10px; border-radius: 14px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.15); font-weight: 700; font-size: 14px; color: #fff; text-align: center; }
+        .rl-small { font-size: 11.5px; color: #d8b4fe; font-weight: 600; }
+        .rl-codebig { display: inline-block; margin-left: 6px; padding: 2px 12px; border-radius: 10px; background: #fde68a; color: #831843; font-size: 26px; letter-spacing: 5px; font-weight: 900; }
+        .rl-cancel { display: block; margin: 8px auto 0; padding: 6px 16px; border-radius: 999px; background: rgba(244,63,94,.3); border: 1.5px solid #fda4af; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+        #race-ui { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+        .rc-top { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: min(560px, 64vw); background: rgba(14,6,30,.72); border: 1.5px solid rgba(244,114,182,.55); border-radius: 16px; padding: 5px 12px 6px; color: #fff; text-align: center; }
+        .rc-vs { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rc-vs b { color: #f472b6; margin: 0 5px; }
+        .rc-me-name { color: #fde68a; } .rc-op-name { color: #7dd3fc; }
+        .rc-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.15); margin-left: 5px; }
+        .rc-track { position: relative; height: 12px; margin: 7px 24px 4px 8px; border-radius: 999px; background: linear-gradient(90deg, #334155, #475569); }
+        .rc-dot { position: absolute; top: 50%; transform: translate(-50%, -50%) scaleX(-1); font-size: 16px; line-height: 1; }
+        .rc-dot.me { z-index: 2; filter: drop-shadow(0 0 4px #f472b6); }
+        .rc-dot.op { filter: drop-shadow(0 0 4px #38bdf8); }
+        .rc-goal { position: absolute; right: -24px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+        .rc-info { font-size: 12px; font-weight: 700; color: #e9d5ff; }
+        .rc-quit { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 999px; background: rgba(0,0,0,.55); border: 1.5px solid rgba(255,255,255,.35); color: #fff; font-weight: 800; pointer-events: auto; cursor: pointer; }
+        .rc-nitro { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 6px; background: rgba(14,6,30,.72); padding: 5px 9px; border-radius: 12px; border: 1.5px solid rgba(103,232,249,.5); color: #fde68a; font-weight: 800; }
+        .rc-nbar { width: 90px; height: 10px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; }
+        #rc-nitro-fill { height: 100%; width: 60%; background: linear-gradient(90deg, #06b6d4, #a5f3fc); }
+        #rc-nitro-fill.on { background: linear-gradient(90deg, #f97316, #fde047); }
+        .rc-count { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 90px; font-weight: 900; color: #fde68a; text-shadow: 0 0 24px #db2777, 0 4px 0 #831843; white-space: nowrap; }
+        .rc-msg { position: absolute; top: 27%; left: 50%; transform: translate(-50%, -10px); padding: 8px 16px; border-radius: 14px; background: rgba(14,6,30,.82); border: 1.5px solid #fde68a; color: #fff; font-weight: 800; font-size: 15px; opacity: 0; transition: opacity .2s, transform .2s; width: max-content; max-width: 92vw; text-align: center; }
+        .rc-msg.show { opacity: 1; transform: translate(-50%, 0); }
+        .rc-say { position: absolute; bottom: 16%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 10px 18px; border-radius: 16px; background: rgba(131,24,67,.88); border: 2px solid #f9a8d4; color: #fff; font-size: 17px; font-weight: 700; text-align: center; }
+        .rc-keys { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #e9d5ff; background: rgba(0,0,0,.5); padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+        .rc-touch { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: space-between; padding: 0 14px; }
+        .rc-side { display: flex; gap: 12px; pointer-events: auto; }
+        .rc-tb { width: 80px; height: 80px; border-radius: 22px; background: rgba(18,9,38,.6); border: 2px solid rgba(255,255,255,.35); color: #a5f3fc; font-size: 30px; font-weight: 900; touch-action: none; user-select: none; -webkit-user-select: none; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+        .rc-tb small { font-size: 11px; font-weight: 800; margin-top: 3px; }
+        .rc-tb.down { background: rgba(236,72,153,.55); transform: scale(.95); }
+        .rc-brake { color: #fda4af; } .rc-boost { color: #fde68a; border-color: #fde68a; }
+        .rr-title { font-size: 30px; font-weight: 900; }
+        .rr-title.win { color: #fde68a; } .rr-title.lose { color: #fda4af; }
+        .rr-sub { font-size: 14px; color: #f5f3ff; font-weight: 600; margin: 6px 0; }
+        .rr-time { font-size: 15px; font-weight: 800; color: #a5f3fc; margin-bottom: 4px; }
+        @media (max-height: 460px) {
+            .rl-story { display: none; } .rl-title { font-size: 19px; }
+            .rc-tb { width: 66px; height: 66px; font-size: 26px; } .rc-count { font-size: 64px; }
+            .rc-top { padding: 3px 10px 4px; } .rc-say { font-size: 14px; bottom: 30%; }
+        }
+        .rl-cancel.hidden, .rc-touch.hidden, #race-ui.hidden, .rl-status.hidden { display: none; }
     </style>
 </head>
 <body class="text-white">
@@ -789,12 +860,73 @@
                 <div id="diff-desc" class="text-[10px] sm:text-[11px] text-amber-200/90 mt-1.5">মাঝারি: প্রতি স্টারে ১টা বাড়তি পুলিশের গাড়ি (সর্বোচ্চ ৫টা), ব্যালেন্সড শত্রু ও পুরস্কার।</div>
             </div>
 
+            <div class="play-row">
             <button id="btn-play" class="btn-vice w-full py-3.5 sm:py-4 rounded-2xl text-base sm:text-lg font-bold tracking-wide text-white cursor-pointer">
                 খেলা শুরু করুন (PLAY)
             </button>
+            <button type="button" id="btn-race" class="race-btn">💘 ময়ূরী উদ্ধার রেস <span class="race-btn-sub">🌐 অনলাইন ২ প্লেয়ার • দুই নায়ক, এক নায়িকা • নতুন!</span></button>
+            </div>
             <div class="start-lb-row">
                 <button type="button" id="btn-leaderboard" class="start-lb-btn">🏆 টপ ৫০০ লিডারবোর্ড</button>
                 <span id="start-best" class="start-best"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 💘 ময়ূরী উদ্ধার রেস: lobby, race HUD, result ==================== -->
+    <div id="race-lobby" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/75 backdrop-blur-md overflow-y-auto">
+        <div class="glass-hud rl-card rounded-3xl max-w-xl w-full p-4 sm:p-6 border-pink-400/60 my-auto">
+            <button type="button" id="rl-close" class="rl-x">✕</button>
+            <h2 class="rl-title">💘 ময়ূরী উদ্ধার রেস</h2>
+            <p class="rl-story">দুই নায়ক, এক নায়িকা! গুন্ডারা ময়ূরীকে আস্তানায় আটকে রেখেছে। পুলিশের ব্যারিকেড, নকল পুলিশ, গর্ত, ট্রাক আর রাস্তার গরু পার হয়ে <b>যে আগে আস্তানায় ঢুকবে — ময়ূরী তার!</b></p>
+            <div class="rl-grid">
+                <div class="rl-col">
+                    <label class="rl-label" for="rl-name">🦸 তোমার নায়কের নাম</label>
+                    <input id="rl-name" maxlength="16" class="rl-input" placeholder="যেমন: রাজা বাবু" autocomplete="off">
+                    <div id="rl-stats" class="rl-small"></div>
+                </div>
+                <div id="rl-actions" class="rl-col">
+                    <button type="button" id="rl-random" class="rl-btn rl-main">🌐 যেকোনো প্লেয়ার খুঁজুন</button>
+                    <div class="rl-row">
+                        <button type="button" id="rl-create" class="rl-btn">🔑 রুম খুলুন</button>
+                        <input id="rl-code" maxlength="4" class="rl-input rl-codein" placeholder="কোড" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                        <button type="button" id="rl-join" class="rl-btn">🚪 ঢুকুন</button>
+                    </div>
+                    <button type="button" id="rl-ai" class="rl-btn rl-ai">🤖 কম্পিউটারের সাথে খেলুন</button>
+                </div>
+            </div>
+            <div id="rl-status" class="rl-status hidden"></div>
+            <button type="button" id="rl-cancel" class="rl-cancel hidden">✕ বাতিল</button>
+        </div>
+    </div>
+
+    <div id="race-ui" class="hidden">
+        <div class="rc-top">
+            <div class="rc-vs"><span class="rc-me-name">🏎️ তুমি</span><b>VS</b><span id="rc-opname" class="rc-op-name"></span><span id="rc-optag" class="rc-tag"></span></div>
+            <div class="rc-track"><div id="rc-op" class="rc-dot op">🚙</div><div id="rc-me" class="rc-dot me">🏎️</div><div class="rc-goal">🏚️</div></div>
+            <div class="rc-info"><span id="rc-pos"></span> • <span id="rc-dist"></span> • <span id="rc-speed">০</span> কিমি/ঘ</div>
+        </div>
+        <button type="button" id="rc-quit" class="rc-quit">✕</button>
+        <div class="rc-nitro">⚡<div class="rc-nbar"><div id="rc-nitro-fill"></div></div></div>
+        <div id="rc-count" class="rc-count hidden"></div>
+        <div id="rc-msg" class="rc-msg"></div>
+        <div id="rc-say" class="rc-say hidden"></div>
+        <div id="rc-keys" class="rc-keys">◄ ► বা A D — স্টিয়ারিং • ▼ বা S — ব্রেক • Shift বা Space — নাইট্রো</div>
+        <div id="rc-touch" class="rc-touch hidden">
+            <div class="rc-side"><button type="button" id="rc-l" class="rc-tb">◄</button><button type="button" id="rc-r" class="rc-tb">►</button></div>
+            <div class="rc-side"><button type="button" id="rc-brake" class="rc-tb rc-brake">🛑<small>ব্রেক</small></button><button type="button" id="rc-boost" class="rc-tb rc-boost">⚡<small>নাইট্রো</small></button></div>
+        </div>
+    </div>
+
+    <div id="race-result" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/70 backdrop-blur-sm">
+        <div class="glass-hud rounded-3xl max-w-md w-full p-5 text-center border-pink-400/60">
+            <div id="rr-title" class="rr-title"></div>
+            <p id="rr-sub" class="rr-sub"></p>
+            <div id="rr-time" class="rr-time"></div>
+            <div id="rr-stats" class="rl-small"></div>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+                <button type="button" id="rr-again" class="rl-btn rl-main"></button>
+                <button type="button" id="rr-menu" class="rl-btn">🏠 মেনু</button>
             </div>
         </div>
     </div>
@@ -4600,6 +4732,7 @@
             if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
             if (document.querySelector('.studio-modal.open')) { if (e.code === 'Escape') closeStudioModal(document.querySelector('.studio-modal.open').id); return; }
             keys[e.code] = true;
+            if (RaceMode.active) { if (/^(Space|Arrow)/.test(e.code)) e.preventDefault(); return; }
             if (e.code === 'KeyF') toggleEnterExitVehicle();
             if (e.code === 'Space') { e.preventDefault(); playerJump(); }
             if (e.code === 'KeyE') handleInteract();
@@ -4811,9 +4944,995 @@
         }
     }
 
+    // =====================================================================================
+    // 💘 ময়ূরী উদ্ধার রেস — two heroes race down one long road to the goons' hideout.
+    // Whoever drives in first rescues ময়ূরী and wins. The opponent is a real player found
+    // through Firebase Realtime Database (REST + EventSource, no SDK): random matchmaking or a
+    // 4-letter room code. If nobody shows up (or the server is off / no internet) a computer
+    // hero races you instead. The track comes from a shared seed, so both players see the same
+    // road; every player handles their own crashes, only positions and the winner are synced.
+    // =====================================================================================
+    const RACE = {
+        length: 5200, roadHalf: 8, lanes: [-6, -2, 2, 6],
+        vMax: 40, vNitro: 57, accel: 13, brakeDecel: 34, steerSpeed: 12.5,
+        nitroStart: 60, nitroDrain: 30, nitroRegen: 3.5, nitroPickup: 35,
+        matchWait: 20, sendEvery: 0.16, oppTimeout: 8,
+        dbUrl: 'https://desigta6-default-rtdb.asia-southeast1.firebasedatabase.app',
+        aiNames: ['রকি ভাই', 'ড্যাশিং দুলাল', 'মাস্তান মন্টু', 'টাইগার বাবু', 'হিরো হাবিব', 'বাইকার বাবলু']
+    };
+
+    function raceRng(seed) {
+        let a = seed >>> 0;
+        return () => {
+            a = (a + 0x6D2B79F5) >>> 0;
+            let t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    // The obstacle list: identical for both players because it only depends on the seed.
+    function raceBuildTrack(seed) {
+        const rnd = raceRng(seed), L = RACE.lanes, obs = [];
+        const lane = () => Math.floor(rnd() * 4);
+        let z = 170;
+        while (z < RACE.length - 280) {
+            const prog = z / RACE.length;
+            const r = rnd();
+            if (r < 0.19) obs.push({ type: 'pothole', x: L[lane()] + (rnd() - 0.5), z, w: 2.6, l: 2.6 });
+            else if (r < 0.35) obs.push({ type: 'barricade', x: 0, z, w: 16, l: 1.2, gapX: L[lane()] });
+            else if (r < 0.49) obs.push({ type: 'truck', x: L[lane()], z, w: 2.9, l: 8.6, vz: 9 + rnd() * 6 });
+            else if (r < 0.64) {
+                const a = lane(); let b = a + (rnd() < 0.5 ? -1 : 1);
+                if (b < 0) b = 1; if (b > 3) b = 2;
+                obs.push({ type: 'cop', x: L[a], z, w: 2.4, l: 4.8, x2: L[b], ph: rnd() * 6.28, wv: 0.6 + rnd() * 0.6 });
+            }
+            else if (r < 0.77) obs.push({ type: 'cow', x: 0, z, w: 2.6, l: 1.4, ph: rnd() * 22, cs: 2.2 + rnd() * 1.6 });
+            else if (r < 0.88) obs.push({ type: 'bus', x: L[lane()], z, w: 2.9, l: 7.8, vz: 6 + rnd() * 4 });
+            else { const a = lane(); obs.push({ type: 'pothole', x: L[a], z, w: 2.6, l: 2.6 }); obs.push({ type: 'pothole', x: L[(a + 2) % 4], z: z + 6, w: 2.6, l: 2.6 }); }
+            if (rnd() < 0.45) obs.push({ type: 'nitro', x: L[lane()], z: z + 17, w: 1.8, l: 1.8, pickup: true });
+            z += 30 + rnd() * 40 * (1.15 - prog * 0.5);
+        }
+        obs.forEach((o, i) => { o.id = i; o.moving = o.type === 'truck' || o.type === 'bus'; });
+        return obs;
+    }
+
+    // Where an obstacle is at race time t (seconds since GO). null = gone.
+    function raceObsPos(o, t) {
+        if (o.moving) { const z = o.z + o.vz * t; return z > RACE.length - 90 ? null : { x: o.x, z }; }
+        if (o.type === 'cop') return { x: o.x + (o.x2 - o.x) * (0.5 + 0.5 * Math.sin(t * o.wv + o.ph)), z: o.z };
+        if (o.type === 'cow') return { x: -11 + ((t * o.cs + o.ph) % 22), z: o.z };
+        return { x: o.x, z: o.z };
+    }
+
+    function raceBlocks(o, p, x, margin) {
+        if (o.type === 'barricade') return Math.abs(x - o.gapX) > 1.4 - margin * 0.3;
+        return Math.abs(p.x - x) < o.w / 2 + 1.1 + margin;
+    }
+
+    function raceNewRacer(id, x) {
+        return { id, x, z: 0, v: 0, yaw: 0, nitro: RACE.nitroStart, stun: 0, boost: false, boosting: false, steer: 0, brake: false,
+            hit: new Set(), finished: false, vScale: 1, lane: RACE.lanes.indexOf(x), aiThink: 0, aiClear: 200, aiMistake: 0.07 };
+    }
+
+    function raceStep(r, dt) {
+        if (r.finished) { r.v = Math.max(0, r.v - 22 * dt); r.z += r.v * dt; r.boosting = false; return; }
+        if (r.stun > 0) { r.stun -= dt; r.v = Math.max(0, r.v - 30 * dt); r.boosting = false; }
+        else {
+            const boosting = r.boost && r.nitro > 0;
+            const target = boosting ? RACE.vNitro : RACE.vMax * r.vScale;
+            if (r.brake) r.v = Math.max(0, r.v - RACE.brakeDecel * dt);
+            else if (r.v < target) r.v = Math.min(target, r.v + (boosting ? RACE.accel * 2 : RACE.accel) * dt);
+            else r.v = Math.max(target, r.v - 10 * dt);
+            if (boosting) r.nitro = Math.max(0, r.nitro - RACE.nitroDrain * dt);
+            else r.nitro = Math.min(100, r.nitro + RACE.nitroRegen * dt);
+            r.boosting = boosting;
+        }
+        const grip = 0.35 + 0.65 * Math.min(1, r.v / 18);
+        r.x += r.steer * RACE.steerSpeed * grip * dt;
+        const lim = RACE.roadHalf - 1.3;
+        if (Math.abs(r.x) > lim) { r.x = Math.sign(r.x) * lim; r.v *= (1 - 0.6 * dt); }
+        r.z += r.v * dt;
+        r.yaw += (-r.steer * 0.22 * grip - r.yaw) * Math.min(1, dt * 8);
+    }
+
+    // What a crash does to a racer. Returns the message shown to the local player.
+    function raceApplyHit(r, o, p) {
+        const push = () => { r.x += (r.x >= p.x ? 1 : -1) * 0.9; };
+        switch (o.type) {
+            case 'pothole': r.v *= 0.55; return '🕳️ গর্তে পড়লা! রাস্তার যা অবস্থা!';
+            case 'barricade': r.v *= 0.2; r.stun = 0.6; return '🚧 পুলিশের ব্যারিকেডে ধাক্কা!';
+            case 'truck': r.v = Math.min(r.v, o.vz * 0.5); r.stun = 0.4; push(); return '🚛 ট্রাকের পেছনে ধাক্কা!';
+            case 'bus': r.v = Math.min(r.v, o.vz * 0.5); r.stun = 0.4; push(); return '🚌 লোকাল বাসে ধাক্কা! "মামা সাইডে প্লাস্টিক!"';
+            case 'cop': r.v = 0; r.stun = 1.4; push(); return '🚓 নকল পুলিশ আটকাইছে! চা-পানির টাকা দিয়া ছাড়া পাইলা!';
+            case 'cow': r.v *= 0.35; r.stun = 0.5; return '🐄 রাস্তায় গরু! হাম্বা!';
+            case 'nitro': r.nitro = Math.min(100, r.nitro + RACE.nitroPickup); return '⚡ নাইট্রো +৩৫!';
+        }
+        return '';
+    }
+
+    function raceCollide(r, obs, T, onHit) {
+        for (let i = 0; i < obs.length; i++) {
+            const o = obs[i];
+            if (!o.moving && Math.abs(o.z - r.z) > 12) continue;
+            if (o.moving && o.z > r.z + 12) continue;
+            if (r.hit.has(o.id)) continue;
+            const p = raceObsPos(o, T);
+            if (!p || Math.abs(p.z - r.z) > o.l / 2 + 2.3) continue;
+            if (!raceBlocks(o, p, r.x, 0)) continue;
+            r.hit.add(o.id);
+            onHit(r, o, p, raceApplyHit(r, o, p));
+        }
+    }
+
+    // Computer hero: picks the lane with the longest clear road ahead, uses nitro on open road,
+    // makes the odd mistake, and speeds up a little when far behind so races stay close.
+    function raceAI(r, dt, T, obs, rival) {
+        r.aiThink -= dt;
+        if (r.aiThink <= 0) {
+            r.aiThink = 0.18;
+            let best = r.lane, bestScore = -1e9, bestClear = 0;
+            for (let li = 0; li < 4; li++) {
+                const lx = RACE.lanes[li];
+                let d = 150;
+                for (let i = 0; i < obs.length; i++) {
+                    const o = obs[i];
+                    if (o.pickup) continue;
+                    const a0 = o.z - r.z;
+                    if (!o.moving && (a0 < -3 || a0 > 150)) continue;
+                    if (o.moving && a0 > 150) continue;
+                    const p = raceObsPos(o, T + Math.max(0, a0) / Math.max(r.v, 12));
+                    if (!p) continue;
+                    const ah = p.z - r.z;
+                    if (ah < -3 || ah > 150) continue;
+                    const margin = (o.type === 'cow' || o.type === 'cop') ? 1.6 : 0.4;
+                    if (raceBlocks(o, p, lx, margin) && ah < d) d = ah;
+                }
+                let bonus = 0;
+                for (let i = 0; i < obs.length; i++) {
+                    const o = obs[i];
+                    if (o.pickup && !r.hit.has(o.id) && o.z - r.z > 5 && o.z - r.z < 70 && Math.abs(o.x - lx) < 1) bonus = 12;
+                }
+                const score = d + bonus - Math.abs(li - r.lane) * 7 + (li === r.lane ? 4 : 0);
+                if (score > bestScore) { bestScore = score; best = li; bestClear = d; }
+            }
+            if (Math.random() < r.aiMistake) { best = r.lane; bestClear = 150; }
+            r.lane = best; r.aiClear = bestClear;
+        }
+        r.steer = Math.max(-1, Math.min(1, (RACE.lanes[r.lane] - r.x) * 0.9));
+        r.brake = r.aiClear < 16 && r.v > 22;
+        const gap = rival.z - r.z;
+        r.vScale = gap > 70 ? 1.07 : gap < -90 ? 0.94 : 1;
+        r.boost = r.nitro > 25 && r.aiClear > 95 && (gap > -40 || r.nitro > 85);
+    }
+
+    // ---------- Firebase Realtime Database over plain REST + EventSource ----------
+    const RaceNet = {
+        base: RACE.dbUrl,
+        async req(method, path, body) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 7000);
+            try {
+                const opt = { method, signal: ctrl.signal };
+                if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { 'Content-Type': 'application/json' }; }
+                const res = await fetch(this.base + path + '.json' + (method === 'GET' ? '' : '?print=silent'), opt);
+                if (res.status === 401 || res.status === 403) return { ok: false, denied: true };
+                if (!res.ok) return { ok: false, status: res.status };
+                const txt = await res.text();
+                return { ok: true, data: txt ? JSON.parse(txt) : null };
+            } catch (e) { return { ok: false, net: true }; }
+            finally { clearTimeout(timer); }
+        },
+        // Calls onTree(fullTree) every time anything under `path` changes.
+        listen(path, onTree) {
+            let tree = null, es = null;
+            const apply = (kind, raw) => {
+                let msg; try { msg = JSON.parse(raw); } catch (e) { return; }
+                if (!msg || typeof msg.path !== 'string') return;
+                const keys = msg.path.split('/').filter(Boolean);
+                if (!keys.length) {
+                    if (kind === 'put') tree = msg.data;
+                    else tree = Object.assign(tree && typeof tree === 'object' ? tree : {}, msg.data || {});
+                } else {
+                    if (!tree || typeof tree !== 'object') tree = {};
+                    let o = tree;
+                    for (let i = 0; i < keys.length - 1; i++) { if (!o[keys[i]] || typeof o[keys[i]] !== 'object') o[keys[i]] = {}; o = o[keys[i]]; }
+                    const last = keys[keys.length - 1];
+                    if (kind === 'put') { if (msg.data === null) delete o[last]; else o[last] = msg.data; }
+                    else o[last] = Object.assign(o[last] && typeof o[last] === 'object' ? o[last] : {}, msg.data || {});
+                }
+                onTree(tree);
+            };
+            try {
+                es = new EventSource(this.base + path + '.json');
+                es.addEventListener('put', e => apply('put', e.data));
+                es.addEventListener('patch', e => apply('patch', e.data));
+            } catch (e) { es = null; }
+            return { close() { if (es) es.close(); es = null; } };
+        }
+    };
+
+    function raceStats() {
+        try { return Object.assign({ w: 0, l: 0 }, JSON.parse(localStorage.getItem('dg6_race_stats') || '{}')); } catch (e) { return { w: 0, l: 0 }; }
+    }
+    function raceSaveStats(win) {
+        const s = raceStats(); if (win) s.w++; else s.l++;
+        try { localStorage.setItem('dg6_race_stats', JSON.stringify(s)); } catch (e) {}
+    }
+
+    // ---------- Lobby: name, random match, room code, computer hero ----------
+    const RaceLobby = {
+        token: 0, launched: -1, myRoom: null, listener: null, roomCb: null, joining: false, lastAI: false,
+        $(id) { return document.getElementById(id); },
+        open() {
+            const st = raceStats();
+            this.$('rl-name').value = (localStorage.getItem('dg6_lb_name') || '').slice(0, 16);
+            this.$('rl-stats').textContent = `🏆 তোমার জয়: ${toBn(st.w)} • হার: ${toBn(st.l)}`;
+            this.$('rl-code').value = '';
+            this.status('');
+            const m = this.$('race-lobby'); m.classList.remove('hidden'); m.classList.add('flex');
+        },
+        hide() { const m = this.$('race-lobby'); m.classList.add('hidden'); m.classList.remove('flex'); },
+        close() { this.cancel(); this.hide(); },
+        name() {
+            const n = (this.$('rl-name').value || '').replace(/[<>]/g, '').trim().slice(0, 16) || 'নায়ক';
+            try { localStorage.setItem('dg6_lb_name', n); } catch (e) {}
+            return n;
+        },
+        status(html, cancel = false) {
+            this.$('rl-status').innerHTML = html;
+            this.$('rl-status').classList.toggle('hidden', !html);
+            this.$('rl-cancel').classList.toggle('hidden', !cancel);
+            this.$('rl-actions').classList.toggle('rl-busy', !!cancel);
+        },
+        sleep(ms) { return new Promise(r => setTimeout(r, ms)); },
+        genCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; },
+        listen(code) {
+            if (this.listener) this.listener.close();
+            this.listener = RaceNet.listen(`/race/rooms/${code}`, tree => { if (this.roomCb) this.roomCb(tree); });
+        },
+        stopListen() { if (this.listener) this.listener.close(); this.listener = null; this.roomCb = null; },
+        async dropMyRoom() {
+            const code = this.myRoom; this.myRoom = null;
+            if (!code) return;
+            this.stopListen();
+            await Promise.all([RaceNet.req('DELETE', `/race/queue/${code}`), RaceNet.req('DELETE', `/race/rooms/${code}`)]);
+        },
+        cancel() { this.token++; this.joining = false; this.dropMyRoom(); this.stopListen(); this.status(''); },
+        async createRoom(kind, name) {
+            for (let i = 0; i < 5; i++) {
+                const code = this.genCode(), seed = Math.floor(Math.random() * 2147483647);
+                const r = await RaceNet.req('PUT', `/race/rooms/${code}`, { p1: { n: name, at: { '.sv': 'timestamp' } }, seed, kind });
+                if (r.ok) return { code, seed };
+                if (!r.denied) return { err: true };
+            }
+            return { err: true };
+        },
+        // A host waits for p2; when p2 arrives the host says "go" and both start the countdown.
+        hostHandler(code, tk) {
+            this.roomCb = async tree => {
+                if (tk !== this.token || this.launched === tk || this.joining || !tree || !tree.p2) return;
+                this.launched = tk;
+                RaceNet.req('DELETE', `/race/queue/${code}`);
+                await RaceNet.req('PUT', `/race/rooms/${code}/go`, true);
+                this.myRoom = null;
+                this.launch(code, 'p1', tree);
+            };
+        },
+        // Join someone else's room as p2 and wait for their "go".
+        async joinRoom(code, name, tk, waitMs) {
+            const r = await RaceNet.req('PUT', `/race/rooms/${code}/p2`, { n: name, at: { '.sv': 'timestamp' } });
+            if (tk !== this.token) return 'cancel';
+            if (!r.ok) return r.denied ? 'full' : 'net';
+            RaceNet.req('DELETE', `/race/queue/${code}`);
+            const tree = await new Promise(resolve => {
+                const timer = setTimeout(() => resolve(null), waitMs);
+                this.listen(code);
+                this.roomCb = t => { if (t && t.go && t.p1) { clearTimeout(timer); resolve(t); } };
+            });
+            if (tk !== this.token) return 'cancel';
+            if (!tree) { this.stopListen(); RaceNet.req('DELETE', `/race/rooms/${code}`); return 'dead'; }
+            this.launched = tk;
+            this.launch(code, 'p2', tree);
+            return 'ok';
+        },
+        async tryQueue(queue, name, tk) {
+            const mine = this.myRoom;
+            const list = Object.entries(queue || {})
+                .filter(([c]) => c !== mine && (!mine || c < mine))
+                .sort((a, b) => ((a[1] && a[1].at) || 0) - ((b[1] && b[1].at) || 0));
+            for (const [code, v] of list) {
+                if (tk !== this.token || this.launched === tk) return true;
+                if (v && v.at && Date.now() - v.at > 10 * 60 * 1000) {
+                    RaceNet.req('DELETE', `/race/queue/${code}`); RaceNet.req('DELETE', `/race/rooms/${code}`);
+                    continue;
+                }
+                this.joining = true;
+                let res;
+                if (mine) {
+                    // stop taking joiners for our own room while we try theirs
+                    await RaceNet.req('DELETE', `/race/queue/${mine}`);
+                    res = await this.joinRoom(code, name, tk, 6000);
+                    if (res === 'ok') {
+                        const myCode = mine; if (this.myRoom === myCode) this.myRoom = null;
+                        RaceNet.req('DELETE', `/race/rooms/${myCode}`);
+                    } else if (tk === this.token && this.myRoom === mine) {
+                        this.listen(mine); this.hostHandler(mine, tk);
+                        await RaceNet.req('PUT', `/race/queue/${mine}`, { at: { '.sv': 'timestamp' } });
+                    }
+                } else res = await this.joinRoom(code, name, tk, 6000);
+                this.joining = false;
+                if (res === 'ok' || res === 'cancel') return true;
+                if (res === 'net') return false;
+            }
+            return false;
+        },
+        async findRandom() {
+            const tk = ++this.token, name = this.name();
+            const deadline = performance.now() + RACE.matchWait * 1000;
+            const tick = setInterval(() => {
+                if (tk !== this.token || this.launched === tk) return clearInterval(tick);
+                const left = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+                this.status(`🔎 অনলাইনে প্রতিপক্ষ নায়ক খোঁজা হচ্ছে… <b class="text-amber-300">${toBn(left)}</b> সেকেন্ড<div class="rl-small">কেউ না এলে কম্পিউটার নায়ক আসবে</div>`, true);
+            }, 250);
+            this.status('🔎 অনলাইনে প্রতিপক্ষ নায়ক খোঁজা হচ্ছে…', true);
+            while (tk === this.token && this.launched !== tk && performance.now() < deadline) {
+                const q = await RaceNet.req('GET', '/race/queue');
+                if (tk !== this.token || this.launched === tk) return;
+                if (!q.ok && !q.denied) { clearInterval(tick); return this.offline(tk); }
+                if (q.ok && await this.tryQueue(q.data, name, tk)) return;
+                if (tk !== this.token || this.launched === tk) return;
+                if (!this.myRoom) {
+                    const room = await this.createRoom('random', name);
+                    if (tk !== this.token) { if (room.code) RaceNet.req('DELETE', `/race/rooms/${room.code}`); return; }
+                    if (room.err) { clearInterval(tick); return this.offline(tk); }
+                    this.myRoom = room.code;
+                    this.listen(room.code); this.hostHandler(room.code, tk);
+                    await RaceNet.req('PUT', `/race/queue/${room.code}`, { at: { '.sv': 'timestamp' } });
+                }
+                await this.sleep(3500);
+            }
+            clearInterval(tick);
+            if (tk !== this.token || this.launched === tk) return;
+            await this.dropMyRoom();
+            if (tk === this.token && this.launched !== tk) this.startAI('😴 এই মুহূর্তে অনলাইনে কেউ নেই — কম্পিউটার নায়ক তোমার প্রতিপক্ষ!');
+        },
+        async createFriend() {
+            const tk = ++this.token, name = this.name();
+            this.status('⏳ রুম খোলা হচ্ছে…', true);
+            const room = await this.createRoom('friend', name);
+            if (tk !== this.token) { if (room.code) RaceNet.req('DELETE', `/race/rooms/${room.code}`); return; }
+            if (room.err) return this.offline(tk, true);
+            this.myRoom = room.code;
+            this.listen(room.code); this.hostHandler(room.code, tk);
+            this.status(`🔑 তোমার রুম কোড: <span class="rl-codebig">${room.code}</span><div class="rl-small">বন্ধুকে কোডটা দাও — সে "রুমে ঢুকুন"-এ কোড লিখলেই রেস শুরু!</div>`, true);
+        },
+        async joinFriend() {
+            const code = (this.$('rl-code').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (!/^[A-Z2-9]{4}$/.test(code)) { this.status('❌ ৪ অক্ষরের রুম কোড লেখো (যেমন: K7QM)'); return; }
+            const tk = ++this.token, name = this.name();
+            this.status(`🚪 রুম <b>${code}</b>-এ ঢোকা হচ্ছে…`, true);
+            const g = await RaceNet.req('GET', `/race/rooms/${code}`);
+            if (tk !== this.token) return;
+            if (!g.ok && !g.denied) return this.offline(tk, true);
+            if (!g.ok || !g.data || !g.data.p1) return this.status('❌ এই কোডের কোনো রুম পাওয়া যায়নি। কোডটা আবার দেখো।');
+            if (g.data.p2) return this.status('❌ এই রুমে আগেই দুজন নায়ক আছে!');
+            const res = await this.joinRoom(code, name, tk, 8000);
+            if (res === 'full') this.status('❌ এই রুমে আগেই দুজন নায়ক আছে!');
+            else if (res === 'dead') this.status('❌ রুমের মালিক সাড়া দিচ্ছে না। নতুন কোড নাও।');
+            else if (res === 'net') this.offline(tk, true);
+        },
+        offline(tk, friend = false) {
+            if (tk !== this.token) return;
+            this.myRoom = null; this.stopListen();
+            if (friend) {
+                this.status('📴 অনলাইন সার্ভারে যাওয়া যাচ্ছে না (ইন্টারনেট নেই অথবা সার্ভার এখনো চালু হয়নি)।<div class="rl-small">চাইলে "🤖 কম্পিউটারের সাথে" খেলো।</div>');
+                return;
+            }
+            this.status('📴 অনলাইন সার্ভার পাওয়া যায়নি — কম্পিউটার নায়কের সাথে রেস শুরু হচ্ছে…', true);
+            setTimeout(() => { if (tk === this.token) this.startAI('📴 অফলাইন — কম্পিউটার নায়ক তোমার প্রতিপক্ষ!'); }, 1600);
+        },
+        startAI(msg) {
+            this.token++; this.dropMyRoom(); this.stopListen(); this.status(''); this.hide();
+            this.lastAI = true;
+            const opName = RACE.aiNames[Math.floor(Math.random() * RACE.aiNames.length)];
+            RaceMode.start({ seed: Math.floor(Math.random() * 2147483647), myName: this.name(), opName, online: null, intro: msg || '' });
+        },
+        launch(code, role, tree) {
+            this.status(''); this.hide();
+            this.lastAI = false;
+            const opName = String(((role === 'p1' ? tree.p2 : tree.p1) || {}).n || 'নায়ক').slice(0, 16);
+            const listener = this.listener; this.listener = null;
+            this.roomCb = null;
+            RaceMode.start({ seed: (tree.seed >>> 0) || 1, myName: this.name(), opName, online: { code, role, listener }, intro: '🌐 অনলাইন প্রতিপক্ষ পাওয়া গেছে!' });
+            // the room listener opened in the lobby keeps running and now feeds the race
+            this.roomCb = t => RaceMode.onRoom(t);
+            RaceMode.onRoom(tree);
+        },
+        init() {
+            this.$('btn-race').addEventListener('click', () => { SoundFX.init(); this.open(); });
+            this.$('rl-random').addEventListener('click', () => this.findRandom());
+            this.$('rl-create').addEventListener('click', () => this.createFriend());
+            this.$('rl-join').addEventListener('click', () => this.joinFriend());
+            this.$('rl-ai').addEventListener('click', () => this.startAI(''));
+            this.$('rl-cancel').addEventListener('click', () => this.cancel());
+            this.$('rl-close').addEventListener('click', () => this.close());
+            this.$('rl-code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });
+            this.$('rl-code').addEventListener('keydown', e => { if (e.key === 'Enter') this.joinFriend(); });
+            RaceMode.initUI();
+        }
+    };
+
+    // ---------- The race itself: its own little scene, drawn by the main renderer ----------
+    const RaceMode = {
+        active: false, phase: 'idle', scene: null, cam: null, obs: [], me: null, op: null,
+        T: 0, countT: 0, goFlash: 0, endT: 0, online: null, opName: '', myName: '', seed: 1,
+        input: { l: false, r: false, brake: false, boost: false }, msgTimer: null, sendT: 0, sending: false,
+        lastRecv: 0, opNet: null, shake: 0, won: false, finishTime: 0, hearts: [], moyuri: null, goons: [],
+        $(id) { return document.getElementById(id); },
+
+        textTexture(lines, w, h, bg, fg, font) {
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const x = c.getContext('2d');
+            x.fillStyle = bg; x.fillRect(0, 0, w, h);
+            x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+            lines.forEach((ln, i) => { x.font = ln.f || font; x.fillText(ln.t, w / 2, h * (i + 0.5) / lines.length); });
+            return new THREE.CanvasTexture(c);
+        },
+        label(text, color) {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+            const x = c.getContext('2d');
+            x.fillStyle = 'rgba(10,6,24,0.75)'; x.fillRect(0, 8, 256, 48);
+            x.fillStyle = color; x.font = 'bold 30px "Hind Siliguri", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+            x.fillText(text, 128, 33);
+            const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+            s.scale.set(4.2, 1.05, 1); s.renderOrder = 10;
+            return s;
+        },
+
+        buildScene() {
+            const L = RACE.length, rnd = raceRng(this.seed ^ 0x5eed);
+            const s = new THREE.Scene();
+            s.background = new THREE.Color(0x9fd8f5);
+            s.fog = new THREE.Fog(0xbfe6f7, 110, 330);
+            s.add(new THREE.HemisphereLight(0xeaf6ff, 0x3f6b2a, 0.85));
+            const sun = new THREE.DirectionalLight(0xfff1d6, 0.75); sun.position.set(30, 60, -20); s.add(sun);
+
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, L + 900, 1, 80), new THREE.MeshLambertMaterial({ color: 0x5f9e35 }));
+            ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.08, L / 2 + 150); s.add(ground);
+
+            // asphalt with lane dashes
+            const rc = document.createElement('canvas'); rc.width = 128; rc.height = 128;
+            const rx = rc.getContext('2d');
+            rx.fillStyle = '#3b3f46'; rx.fillRect(0, 0, 128, 128);
+            for (let i = 0; i < 260; i++) { rx.fillStyle = Math.random() < 0.5 ? '#454a52' : '#33363c'; rx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+            rx.fillStyle = '#f5f5f5'; rx.fillRect(0, 0, 4, 128); rx.fillRect(124, 0, 4, 128);
+            rx.fillStyle = '#fde047'; [32, 64, 96].forEach(px => rx.fillRect(px - 1.5, 0, 3, 64));
+            const rtex = new THREE.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = THREE.RepeatWrapping; rtex.repeat.set(1, (L + 500) / 16);
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(16, L + 500, 1, 120), new THREE.MeshLambertMaterial({ map: rtex }));
+            road.rotation.x = -Math.PI / 2; road.position.set(0, 0.04, L / 2 + 50); s.add(road);
+            [-9.2, 9.2].forEach(x => {
+                const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, L + 500, 1, 120), new THREE.MeshLambertMaterial({ color: 0xc8a96b }));
+                sh.rotation.x = -Math.PI / 2; sh.position.set(x, 0.03, L / 2 + 50); s.add(sh);
+            });
+
+            // trees, palms and poles as instanced meshes (cheap on phones)
+            const nTrees = Math.floor((L + 400) / 9);
+            const trunkG = new THREE.CylinderGeometry(0.25, 0.35, 3, 6), crownG = new THREE.SphereGeometry(2.1, 7, 6);
+            const trunks = new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: 0x6b4423 }), nTrees);
+            const crowns = new THREE.InstancedMesh(crownG, new THREE.MeshLambertMaterial({ color: 0x2f7d32 }), nTrees);
+            const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+            for (let i = 0; i < nTrees; i++) {
+                const side = i % 2 ? 1 : -1, z = -150 + i * 9 + rnd() * 6, x = side * (13 + rnd() * 30), k = 0.8 + rnd() * 0.7;
+                m4.compose(pos.set(x, 1.5 * k, z), q, sc.set(k, k, k)); trunks.setMatrixAt(i, m4);
+                m4.compose(pos.set(x, 3.6 * k, z), q, sc.set(k, k * (0.9 + rnd() * 0.4), k)); crowns.setMatrixAt(i, m4);
+            }
+            s.add(trunks, crowns);
+            const nPoles = Math.floor((L + 400) / 45);
+            const poles = new THREE.InstancedMesh(new THREE.BoxGeometry(0.25, 7, 0.25), new THREE.MeshLambertMaterial({ color: 0x9ca3af }), nPoles);
+            for (let i = 0; i < nPoles; i++) { m4.compose(pos.set(10.8, 3.5, -100 + i * 45), q, sc.set(1, 1, 1)); poles.setMatrixAt(i, m4); }
+            s.add(poles);
+            const nHuts = Math.floor(L / 120);
+            const huts = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 3, 4), new THREE.MeshLambertMaterial({ color: 0xd6b47a }), nHuts);
+            const roofs = new THREE.InstancedMesh(new THREE.ConeGeometry(4, 2.2, 4), new THREE.MeshLambertMaterial({ color: 0x7c2d12 }), nHuts);
+            for (let i = 0; i < nHuts; i++) {
+                const side = rnd() < 0.5 ? -1 : 1, x = side * (20 + rnd() * 25), z = 60 + i * 120 + rnd() * 50;
+                m4.compose(pos.set(x, 1.5, z), q, sc.set(1, 1, 1)); huts.setMatrixAt(i, m4);
+                m4.compose(pos.set(x, 4.1, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 4), sc.set(1, 1, 1)); roofs.setMatrixAt(i, m4);
+            }
+            s.add(huts, roofs);
+
+            // distance boards
+            for (let d = 1000; d < L; d += 1000) {
+                const left = (L - d) / 1000;
+                const tex = this.textTexture([{ t: '🏚️ গুন্ডার আস্তানা' }, { t: `আর ${toBn(left)} কিমি ➜`, f: 'bold 54px "Hind Siliguri", sans-serif' }], 512, 256, '#14532d', '#fef08a', 'bold 44px "Hind Siliguri", sans-serif');
+                const b = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.5), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+                b.position.set(-12.5, 4.6, d); b.rotation.y = Math.PI; s.add(b);
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3, 0.3), new THREE.MeshLambertMaterial({ color: 0x52525b }));
+                post.position.set(-12.5, 1.5, d); s.add(post);
+            }
+
+            // start arch
+            const archTex = this.textTexture([{ t: '💘 ময়ূরী উদ্ধার রেস — শুরু!' }], 1024, 128, '#be185d', '#ffffff', 'bold 64px "Hind Siliguri", sans-serif');
+            const arch = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.2), new THREE.MeshBasicMaterial({ map: archTex, side: THREE.DoubleSide }));
+            arch.position.set(0, 7.5, 6); arch.rotation.y = Math.PI; s.add(arch);
+            [-9.5, 9.5].forEach(x => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.6, 0.6), new THREE.MeshLambertMaterial({ color: 0xf472b6 })); p.position.set(x, 4.3, 6); s.add(p); });
+
+            // checkered finish line + hideout
+            const cc = document.createElement('canvas'); cc.width = 128; cc.height = 32;
+            const cx = cc.getContext('2d');
+            for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { cx.fillStyle = (i + j) % 2 ? '#111' : '#fff'; cx.fillRect(i * 8, j * 8, 8, 8); }
+            const fin = new THREE.Mesh(new THREE.PlaneGeometry(16, 4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc) }));
+            fin.rotation.x = -Math.PI / 2; fin.position.set(0, 0.1, L); s.add(fin);
+
+            const hz = L + 34;
+            const wallMat = new THREE.MeshLambertMaterial({ color: 0x57534e }), roofMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d });
+            const wl = new THREE.Mesh(new THREE.BoxGeometry(14, 11, 22), wallMat); wl.position.set(-12, 5.5, hz); s.add(wl);
+            const wr = new THREE.Mesh(new THREE.BoxGeometry(14, 11, 22), wallMat); wr.position.set(12, 5.5, hz); s.add(wr);
+            const top = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 22), wallMat); top.position.set(0, 9, hz); s.add(top);
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 24), roofMat); roof.position.set(0, 11.5, hz); s.add(roof);
+            const dark = new THREE.Mesh(new THREE.PlaneGeometry(10, 7), new THREE.MeshBasicMaterial({ color: 0x0c0a09 })); dark.position.set(0, 3.5, hz + 4); dark.rotation.y = Math.PI; s.add(dark);
+            const signTex = this.textTexture([{ t: '💀 গুন্ডা জব্বারের আস্তানা 💀' }], 1024, 160, '#1c1917', '#facc15', 'bold 70px "Hind Siliguri", sans-serif');
+            const sign = new THREE.Mesh(new THREE.PlaneGeometry(22, 3.4), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
+            sign.position.set(0, 14, hz - 11.5); sign.rotation.y = Math.PI; s.add(sign);
+            for (let i = 0; i < 4; i++) {
+                const g = createHumanMesh(0x111111, 0x1f2937, 0x8d5524, false, { shades: true });
+                g.position.set([-6.5, -4.5, 4.5, 6.5][i], 0, hz - 12.5); g.rotation.y = Math.PI; s.add(g); this.goons.push(g);
+            }
+            const mo = createHumanMesh(0xff006e, 0x4c1d95, 0xf6d0b1, false, { female: true, hairColor: 0x27120b });
+            mo.position.set(0, 0, hz - 12); mo.rotation.y = Math.PI; s.add(mo); this.moyuri = mo;
+            const moTag = this.label('ময়ূরী 💘', '#f9a8d4'); moTag.position.set(0, 2.7, 0); mo.add(moTag);
+
+            // obstacle meshes
+            this.obs.forEach(o => { o.mesh = this.obstacleMesh(o); if (o.mesh) s.add(o.mesh); });
+
+            this.scene = s;
+        },
+
+        obstacleMesh(o) {
+            const g = new THREE.Group();
+            if (o.type === 'pothole') {
+                const hole = new THREE.Mesh(new THREE.CircleGeometry(1.35, 14), new THREE.MeshBasicMaterial({ color: 0x1a1410 }));
+                hole.rotation.x = -Math.PI / 2; hole.position.y = 0.11; g.add(hole);
+                const rim = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.75, 14), new THREE.MeshLambertMaterial({ color: 0x6b5a45 }));
+                rim.rotation.x = -Math.PI / 2; rim.position.y = 0.1; g.add(rim);
+                const water = new THREE.Mesh(new THREE.CircleGeometry(0.8, 10), new THREE.MeshPhongMaterial({ color: 0x5b4636, shininess: 90 }));
+                water.rotation.x = -Math.PI / 2; water.position.set(0.25, 0.12, 0.1); g.add(water);
+            } else if (o.type === 'barricade') {
+                if (!RaceMode._stripe) {
+                    const c = document.createElement('canvas'); c.width = 128; c.height = 32;
+                    const x = c.getContext('2d');
+                    for (let i = -2; i < 10; i++) { x.fillStyle = i % 2 ? '#f8fafc' : '#dc2626'; x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 16, 0); x.lineTo(i * 16, 32); x.lineTo(i * 16 - 16, 32); x.fill(); }
+                    RaceMode._stripe = new THREE.CanvasTexture(c); RaceMode._stripe.wrapS = THREE.RepeatWrapping;
+                }
+                const segs = [[-8, o.gapX - 2.5], [o.gapX + 2.5, 8]];
+                segs.forEach(([a, b]) => {
+                    const w = b - a; if (w < 0.3) return;
+                    const tex = RaceMode._stripe.clone(); tex.needsUpdate = true; tex.repeat.set(w / 3, 1);
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.55, 0.3), new THREE.MeshLambertMaterial({ map: tex }));
+                    bar.position.set((a + b) / 2, 1.0, 0); g.add(bar);
+                    for (let x = a + 0.4; x <= b - 0.3; x += Math.max(1.6, (w - 0.6) / Math.max(1, Math.round(w / 3)))) {
+                        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.7), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+                        leg.position.set(x, 0.55, 0); g.add(leg);
+                    }
+                });
+                const cone = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.9, 8), new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+                cone.position.set(o.gapX - 2.9, 0.45, -1.2); g.add(cone);
+                const cone2 = cone.clone(); cone2.position.x = o.gapX + 2.9; g.add(cone2);
+                const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2222 }));
+                lamp.position.set(-7.4, 1.45, 0); g.add(lamp); o.lamp = lamp;
+            } else if (o.type === 'truck') {
+                const cabCol = [0xf59e0b, 0x16a34a, 0xdc2626, 0x2563eb][o.id % 4];
+                const cab = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.4, 2.2), new THREE.MeshPhongMaterial({ color: cabCol, shininess: 60 }));
+                cab.position.set(0, 1.85, 3.1); g.add(cab);
+                const glass = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 0.08), new THREE.MeshPhongMaterial({ color: 0x7dd3fc, shininess: 100 }));
+                glass.position.set(0, 2.4, 4.22); g.add(glass);
+                if (!RaceMode._truckArt) RaceMode._truckArt = this.textTexture([{ t: '🌺 মায়ের দোয়া 🌺' }, { t: '★ সাবধানে চালান ★', f: 'bold 34px "Hind Siliguri", sans-serif' }], 512, 192, '#be123c', '#fde68a', 'bold 52px "Hind Siliguri", sans-serif');
+                const box = new THREE.Mesh(new THREE.BoxGeometry(2.9, 2.9, 6), [
+                    new THREE.MeshLambertMaterial({ map: RaceMode._truckArt }), new THREE.MeshLambertMaterial({ map: RaceMode._truckArt }),
+                    new THREE.MeshLambertMaterial({ color: 0xfacc15 }), new THREE.MeshLambertMaterial({ color: 0xfacc15 }),
+                    new THREE.MeshLambertMaterial({ color: 0x0f766e }), new THREE.MeshLambertMaterial({ color: 0x9a3412 })
+                ]);
+                box.position.set(0, 2.1, -1.1); g.add(box);
+                [[-1.3, 3.1], [1.3, 3.1], [-1.3, -0.4], [1.3, -0.4], [-1.3, -2.8], [1.3, -2.8]].forEach(([x, z]) => {
+                    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 10), new THREE.MeshLambertMaterial({ color: 0x111111 }));
+                    w.rotation.z = Math.PI / 2; w.position.set(x, 0.55, z); g.add(w);
+                });
+            } else if (o.type === 'bus') {
+                const v = createVehicleObj(0, 0, 0, 'bus', [0x16a34a, 0xdc2626, 0x2563eb][o.id % 3], false);
+                g.add(v.mesh);
+            } else if (o.type === 'cop') {
+                const v = createVehicleObj(0, 0, 0, 'police', 0x1e3a8a, true);
+                v.mesh.rotation.y = (o.id % 2 ? 0.35 : -0.35);
+                g.add(v.mesh); o.lightRed = v.lightRed; o.lightBlue = v.lightBlue;
+                const tag = this.label('🚨 নকল পুলিশ', '#93c5fd'); tag.position.set(0, 3.4, 0); tag.scale.set(3.6, 0.9, 1); g.add(tag);
+            } else if (o.type === 'cow') {
+                const hide = new THREE.MeshLambertMaterial({ color: o.id % 2 ? 0x8b5a2b : 0xf5f5f4 });
+                const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 1.0), hide); body.position.y = 1.25; g.add(body);
+                const spot = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 1.02), new THREE.MeshLambertMaterial({ color: 0x292524 })); spot.position.set(-0.3, 1.4, 0); g.add(spot);
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.6), hide); head.position.set(1.3, 1.6, 0); g.add(head);
+                [-0.22, 0.22].forEach(z => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.35, 6), new THREE.MeshLambertMaterial({ color: 0xe7e5e4 })); h.position.set(1.35, 2.05, z); g.add(h); });
+                [[-0.8, -0.3], [-0.8, 0.3], [0.8, -0.3], [0.8, 0.3]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.75, 0.2), hide); l.position.set(x, 0.38, z); g.add(l); });
+                o.cowBody = body;
+            } else if (o.type === 'nitro') {
+                const can = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.2, 12), new THREE.MeshPhongMaterial({ color: 0x06b6d4, emissive: 0x0e7490, shininess: 120 }));
+                can.position.y = 1.1; g.add(can);
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 6, 20), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+                ring.position.y = 1.1; ring.rotation.x = Math.PI / 2; g.add(ring);
+            }
+            g.position.set(o.x, 0, o.z);
+            return g;
+        },
+
+        makeCar(color, name, nameColor) {
+            const v = createVehicleObj(0, 0, 0, 'sports', color, false);
+            if (name) { const tag = this.label(name, nameColor); tag.position.set(0, 3.1, 0); v.mesh.add(tag); }
+            const flame = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.6, 8), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.85 }));
+            flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.7, -3.1); flame.visible = false; v.mesh.add(flame);
+            v.mesh.userData.flame = flame;
+            this.scene.add(v.mesh);
+            return v.mesh;
+        },
+
+        start(opts) {
+            this.disposeScene();
+            this.seed = opts.seed >>> 0 || 1;
+            this.myName = opts.myName; this.opName = opts.opName;
+            this.online = opts.online;
+            this.obs = raceBuildTrack(this.seed);
+            this.goons = []; this.hearts = [];
+            this.buildScene();
+            const myLane = this.online ? (this.online.role === 'p1' ? 1 : 2) : 1;
+            this.me = raceNewRacer('me', RACE.lanes[myLane]);
+            this.op = raceNewRacer('op', RACE.lanes[3 - myLane]);
+            this.me.mesh = this.makeCar(0xff006e, '', '');
+            this.op.mesh = this.makeCar(0x0ea5e9, this.opName, '#7dd3fc');
+            this.cam = new THREE.PerspectiveCamera(62, camera.aspect, 0.5, 420);
+            this.T = 0; this.countT = 3; this.goFlash = 0; this.endT = 0; this.phase = 'count'; this.shake = 0; this.won = false;
+            this.sendT = 0; this.sending = false; this.opNet = null; this.opSeq = -1; this.mySeq = 0; this.lastRecv = performance.now();
+            this.input = { l: false, r: false, brake: false, boost: false };
+            ['start-screen', 'race-result'].forEach(id => this.$(id).classList.add('hidden'));
+            this.$('race-result').classList.remove('flex');
+            this.$('race-ui').classList.remove('hidden');
+            this.$('rc-touch').classList.toggle('hidden', !touchUIEnabled);
+            this.$('rc-keys').classList.toggle('hidden', !!touchUIEnabled);
+            this.$('rc-opname').textContent = this.opName;
+            this.$('rc-optag').textContent = this.online ? '🌐 অনলাইন' : '🤖 কম্পিউটার';
+            this.$('rc-say').classList.add('hidden');
+            this.active = true;
+            this.updateCamera(0.016, true);
+            if (opts.intro) this.msg(opts.intro, 2600);
+            try { VoiceBank.say('দুই নায়ক, এক নায়িকা! যে আগে আস্তানায় ঢুকবে, ময়ূরী তার!', true, false, 'ময়ূরী'); } catch (e) {}
+        },
+
+        onRoom(tree) {
+            if (!this.online || !tree) return;
+            const opKey = this.online.role === 'p1' ? 's2' : 's1';
+            const s = tree[opKey];
+            // every update carries a counter; only a new counter proves the rival is still online
+            // (the room snapshot also arrives when *we* write, with their old position in it)
+            if (s && typeof s.z === 'number' && s.q !== this.opSeq) {
+                this.opSeq = s.q;
+                this.opNet = { z: +s.z || 0, x: Math.max(-7, Math.min(7, +s.x || 0)), v: Math.max(0, Math.min(70, +s.v || 0)), b: !!s.b, at: performance.now() };
+                this.lastRecv = performance.now();
+            }
+            const oppRole = this.online.role === 'p1' ? 'p2' : 'p1';
+            if (tree.win === oppRole && (this.phase === 'race' || this.phase === 'count')) this.end(false);
+        },
+
+        sendState() {
+            if (!this.online || this.online.dropped || this.sending) return;
+            this.sending = true;
+            const me = this.me, key = this.online.role === 'p1' ? 's1' : 's2';
+            RaceNet.req('PUT', `/race/rooms/${this.online.code}/${key}`, { z: Math.round(me.z * 10) / 10, x: Math.round(me.x * 100) / 100, v: Math.round(me.v * 10) / 10, b: me.boosting ? 1 : 0, q: ++this.mySeq })
+                .then(() => { this.sending = false; });
+        },
+
+        msg(text, ms = 1700) {
+            const el = this.$('rc-msg');
+            el.textContent = text; el.classList.add('show');
+            clearTimeout(this.msgTimer);
+            this.msgTimer = setTimeout(() => el.classList.remove('show'), ms);
+        },
+
+        frame(dt) {
+            const me = this.me, op = this.op;
+            if (this.phase === 'count') {
+                const prev = Math.ceil(this.countT);
+                this.countT -= dt;
+                const el = this.$('rc-count');
+                el.classList.remove('hidden');
+                el.textContent = toBn(Math.max(1, Math.ceil(this.countT)));
+                if (Math.ceil(this.countT) !== prev && this.countT > 0) SoundFX.playChime();
+                if (this.countT <= 0) {
+                    this.phase = 'race'; this.goFlash = 0.9; el.textContent = 'চলো! 🔥';
+                    this.lastRecv = performance.now(); SoundFX.playAirhorn();
+                }
+            } else if (this.phase === 'race' || this.phase === 'wait') {
+                this.T += dt;
+                if (this.goFlash > 0) { this.goFlash -= dt; if (this.goFlash <= 0) this.$('rc-count').classList.add('hidden'); }
+                // local player input
+                const k = keys;
+                if (this.autopilot) raceAI(me, dt, this.T, this.obs, op);   // test/demo driver
+                else {
+                    const left = this.input.l || k['ArrowLeft'] || k['KeyA'], right = this.input.r || k['ArrowRight'] || k['KeyD'];
+                    me.steer = (left ? 1 : 0) - (right ? 1 : 0);
+                    me.brake = !!(this.input.brake || k['ArrowDown'] || k['KeyS']);
+                    me.boost = !!(this.input.boost || k['ShiftLeft'] || k['ShiftRight'] || k['Space']);
+                }
+                raceStep(me, dt);
+                raceCollide(me, this.obs, this.T, (r, o, p, text) => {
+                    if (o.pickup) { o.mesh.visible = false; if (SoundFX.playChime) SoundFX.playChime(); }
+                    else { this.shake = o.type === 'pothole' ? 0.35 : 0.6; if (SoundFX.playCrash) SoundFX.playCrash(o.type === 'cop' ? 0.8 : 1.1); }
+                    this.msg(text);
+                });
+                // opponent: computer, or the network player's last known spot (extrapolated)
+                if (!this.online || this.online.dropped) {
+                    raceAI(op, dt, this.T, this.obs, me);
+                    raceStep(op, dt);
+                    raceCollide(op, this.obs, this.T, () => {});
+                } else {
+                    if (this.opNet) {
+                        const age = Math.min(1.5, (performance.now() - this.opNet.at) / 1000);
+                        const tz = this.opNet.z + this.opNet.v * age;
+                        op.z += (tz - op.z) * Math.min(1, dt * 6);
+                        const px = op.x; op.x += (this.opNet.x - op.x) * Math.min(1, dt * 8);
+                        op.yaw = Math.max(-0.3, Math.min(0.3, (px - op.x) / Math.max(dt, 0.001) * 0.02));
+                        op.v = this.opNet.v; op.boosting = this.opNet.b;
+                    }
+                    if (this.phase === 'race' && performance.now() - this.lastRecv > RACE.oppTimeout * 1000) {
+                        this.online.dropped = true;
+                        op.v = Math.max(op.v, 20); op.lane = RACE.lanes.reduce((bi, lx, i) => Math.abs(lx - op.x) < Math.abs(RACE.lanes[bi] - op.x) ? i : bi, 0);
+                        this.$('rc-optag').textContent = '📴 → 🤖';
+                        this.msg(`📴 ${this.opName}-এর নেট চলে গেছে — এখন কম্পিউটার চালাচ্ছে!`, 2600);
+                    }
+                    this.sendT -= dt;
+                    if (this.sendT <= 0) { this.sendT = RACE.sendEvery; this.sendState(); }
+                }
+                // cars bump each other sideways
+                if (Math.abs(me.z - op.z) < 4.4 && Math.abs(me.x - op.x) < 2.3) {
+                    const d = me.x >= op.x ? 1 : -1, push = (2.3 - Math.abs(me.x - op.x)) / 2 + 0.05;
+                    me.x += d * push; if (!this.online || this.online.dropped) op.x -= d * push;
+                }
+                if (this.phase === 'race') {
+                    if (me.z >= RACE.length) this.crossLine();
+                    else if ((!this.online || this.online.dropped) && op.z >= RACE.length) this.end(false);
+                }
+            } else if (this.phase === 'end') {
+                this.endT += dt;
+                this.T += dt;
+                raceStep(me, dt); raceStep(op, dt);
+                this.animateEnding(dt);
+            }
+
+            // moving obstacles + visibility
+            for (let i = 0; i < this.obs.length; i++) {
+                const o = this.obs[i];
+                if (!o.mesh) continue;
+                const near = (o.moving ? o.z + o.vz * this.T : o.z) - me.z;
+                if (near < -40 || near > 400) { o.mesh.visible = false; continue; }
+                if (o.pickup) { if (!me.hit.has(o.id)) { o.mesh.visible = true; o.mesh.rotation.y += dt * 2.5; } continue; }
+                const p = raceObsPos(o, this.T);
+                if (!p) { o.mesh.visible = false; continue; }
+                o.mesh.visible = true;
+                o.mesh.position.set(p.x, 0, p.z);
+                if (o.type === 'cow') { o.mesh.rotation.y = 0; o.cowBody.position.y = 1.25 + Math.abs(Math.sin(this.T * 6 + o.ph)) * 0.06; }
+                if (o.type === 'cop' && o.lightRed && o.lightBlue) { const on = Math.sin(this.T * 14) > 0; o.lightRed.visible = on; o.lightBlue.visible = !on; }
+                if (o.lamp) o.lamp.visible = Math.sin(this.T * 8 + o.id) > 0;
+            }
+
+            [me, op].forEach(r => {
+                r.mesh.position.set(r.x, 0, r.z);
+                r.mesh.rotation.y = r.yaw;
+                const f = r.mesh.userData.flame;
+                if (f) { f.visible = !!r.boosting; f.scale.set(1, 0.8 + Math.random() * 0.5, 1); }
+            });
+            this.updateCamera(dt, false);
+            this.updateHud();
+            this.updateSound();
+            renderer.render(this.scene, this.cam);
+        },
+
+        async crossLine() {
+            if (this.phase !== 'race') return;
+            this.me.finished = true;
+            this.finishTime = this.T;
+            if (this.online && !this.online.dropped) {
+                this.phase = 'wait';
+                const r = await RaceNet.req('PUT', `/race/rooms/${this.online.code}/win`, this.online.role);
+                if (this.phase !== 'wait') return;
+                if (r.ok || !r.denied) return this.end(true);
+                const g = await RaceNet.req('GET', `/race/rooms/${this.online.code}/win`);
+                if (this.phase !== 'wait') return;
+                return this.end(!(g.ok && g.data && g.data !== this.online.role));
+            }
+            this.end(true);
+        },
+
+        end(win) {
+            if (this.phase === 'end') return;
+            this.phase = 'end'; this.endT = 0; this.won = win;
+            if (!this.finishTime) this.finishTime = this.T;
+            const w = win ? this.me : this.op, l = win ? this.op : this.me;
+            w.finished = true; l.finished = true;
+            if (w.z < RACE.length - 8) w.z = RACE.length - 8;
+            w.v = Math.max(w.v, 12);
+            raceSaveStats(win);
+            this.$('rc-count').classList.add('hidden');
+            this.$('rc-touch').classList.add('hidden');
+            this.$('rc-keys').classList.add('hidden');
+            const line = win ? `আমার আসল নায়ক তুমিই, ${this.myName}! 💖` : `সরি ${this.myName}... ${this.opName} আগে এসে গেছে! 💔`;
+            const say = this.$('rc-say');
+            say.innerHTML = ''; const b = document.createElement('b'); b.textContent = 'ময়ূরী: '; say.appendChild(b); say.appendChild(document.createTextNode(line));
+            say.classList.remove('hidden');
+            try { VoiceBank.say(line, true, true, 'ময়ূরী'); } catch (e) {}
+            if (win && SoundFX.playAajShonibarJingle) SoundFX.playAajShonibarJingle();
+            if (this.online) {
+                // the host tidies the room away once both sides have seen the result
+                const { code, role, listener } = this.online;
+                setTimeout(() => { if (listener) listener.close(); if (role === 'p1') RaceNet.req('DELETE', `/race/rooms/${code}`); }, 6000);
+            }
+            setTimeout(() => this.showResult(), 4200);
+        },
+
+        animateEnding(dt) {
+            const w = this.won ? this.me : this.op;
+            const stopZ = RACE.length + 10;
+            w.v = Math.min(w.v, Math.max(0, (stopZ - w.z) * 2.2));
+            if (w.z > stopZ) { w.z = stopZ; w.v = 0; }
+            // the loser brakes before the gate so the winner's moment isn't spoiled
+            const l = this.won ? this.op : this.me;
+            l.v = Math.min(l.v, Math.max(0, (RACE.length - 6 - l.z) * 1.5));
+            const mo = this.moyuri;
+            const tx = w.x + 2.4, tz = Math.min(w.z, stopZ) + 1;
+            const dx = tx - mo.position.x, dz = tz - mo.position.z, d = Math.hypot(dx, dz);
+            const ud = mo.userData;
+            if (this.endT > 0.5 && d > 0.6) {
+                mo.position.x += dx / d * Math.min(d, 8 * dt); mo.position.z += dz / d * Math.min(d, 8 * dt);
+                mo.rotation.y = Math.atan2(dx, dz);
+                const sw = Math.sin(this.endT * 12) * 0.7;
+                if (ud.leftLeg) { ud.leftLeg.rotation.x = sw; ud.rightLeg.rotation.x = -sw; }
+                if (ud.leftArm) { ud.leftArm.rotation.x = -sw; ud.rightArm.rotation.x = sw; }
+            } else if (ud.leftArm) {
+                const wave = Math.sin(this.endT * 9);
+                ud.leftArm.rotation.x = -2.6 + wave * 0.35; ud.rightArm.rotation.x = -2.6 - wave * 0.35;
+                if (ud.leftLeg) { ud.leftLeg.rotation.x = 0; ud.rightLeg.rotation.x = 0; }
+                mo.position.y = Math.abs(wave) * 0.2;
+            }
+            // goons get knocked flat by the winner
+            this.goons.forEach((g, i) => { if (this.endT > 0.4 + i * 0.15) g.rotation.x = Math.max(-Math.PI / 2, g.rotation.x - dt * 6); });
+            if (Math.random() < dt * 8) {
+                if (!this._heartTex) this._heartTex = this.textTexture([{ t: this.won ? '💖' : '💔' }], 64, 64, 'rgba(0,0,0,0)', '#fff', '48px sans-serif');
+                const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: this._heartTex, transparent: true, depthWrite: false }));
+                h.position.set(mo.position.x + (Math.random() - 0.5) * 3, 2 + Math.random(), mo.position.z + (Math.random() - 0.5) * 2);
+                h.scale.set(0.9, 0.9, 1); this.scene.add(h); this.hearts.push({ s: h, t: 0 });
+            }
+            for (let i = this.hearts.length - 1; i >= 0; i--) {
+                const h = this.hearts[i]; h.t += dt; h.s.position.y += dt * 1.6; h.s.material.opacity = Math.max(0, 1 - h.t / 2);
+                if (h.t > 2) { this.scene.remove(h.s); h.s.material.dispose(); this.hearts.splice(i, 1); }
+            }
+        },
+
+        updateCamera(dt, snap) {
+            const cam = this.cam, me = this.me;
+            cam.aspect = camera.aspect;
+            if (this.phase === 'end') {
+                const w = this.won ? me : this.op, a = this.endT * 0.35;
+                const tx = w.x + 9 + Math.sin(a) * 4, tz = w.z - 13 + Math.cos(a) * 2;
+                cam.position.lerp(new THREE.Vector3(tx, 6, tz), Math.min(1, dt * 2.5));
+                cam.lookAt(this.moyuri.position.x, 1.6, this.moyuri.position.z);
+                cam.fov += (55 - cam.fov) * Math.min(1, dt * 3);
+                cam.updateProjectionMatrix();
+                return;
+            }
+            const target = new THREE.Vector3(me.x * 0.55, 5.2, me.z - 11.5);
+            if (snap) cam.position.copy(target); else cam.position.lerp(target, Math.min(1, dt * 7));
+            if (this.shake > 0) {
+                this.shake = Math.max(0, this.shake - dt);
+                cam.position.x += (Math.random() - 0.5) * this.shake * 1.2; cam.position.y += (Math.random() - 0.5) * this.shake;
+            }
+            cam.lookAt(me.x * 0.8, 1.4, me.z + 14);
+            const fov = 62 + (me.boosting ? 12 : 0) + Math.min(6, me.v / 8);
+            cam.fov += (fov - cam.fov) * Math.min(1, dt * 4);
+            cam.updateProjectionMatrix();
+        },
+
+        updateHud() {
+            const me = this.me, op = this.op, L = RACE.length;
+            const pct = r => Math.max(0, Math.min(100, r.z / L * 100));
+            this.$('rc-me').style.left = pct(me) + '%';
+            this.$('rc-op').style.left = pct(op) + '%';
+            const left = Math.max(0, L - me.z);
+            const ended = this.phase === 'end';
+            const first = ended ? this.won : me.z >= op.z;
+            this.$('rc-dist').textContent = ended ? (this.won ? 'ময়ূরী উদ্ধার! 💖' : 'প্রতিপক্ষ আগে পৌঁছে গেছে 💔')
+                : left > 0 ? `আস্তানা আর ${toBn((left / 1000).toFixed(1))} কিমি` : 'আস্তানায় পৌঁছে গেছ!';
+            this.$('rc-speed').textContent = toBn(Math.round(me.v * 3.6));
+            this.$('rc-pos').textContent = first ? '🥇 ১ম' : '🥈 ২য়';
+            const fill = this.$('rc-nitro-fill');
+            fill.style.width = me.nitro + '%';
+            fill.classList.toggle('on', me.boosting);
+        },
+
+        updateSound() {
+            if (!SoundFX.ready || !SoundFX.ctx || !SoundFX.engineGain) return;
+            const now = SoundFX.ctx.currentTime;
+            if (SoundFX.muted || this.phase === 'end') { SoundFX.engineGain.gain.setTargetAtTime(0, now, 0.1); return; }
+            const sr = this.me.v / 50;
+            SoundFX.engineOsc.frequency.setTargetAtTime(52 + Math.min(sr, 1.5) * 150, now, 0.05);
+            SoundFX.engineGain.gain.setTargetAtTime(0.035 + sr * 0.03, now, 0.05);
+        },
+
+        showResult() {
+            if (!this.active) return;
+            const st = raceStats(), win = this.won;
+            const t = this.finishTime || this.T, mm = Math.floor(t / 60), ss = Math.floor(t % 60);
+            this.$('rr-title').textContent = win ? '🏆 তুমি জিতেছ!' : '💔 তুমি হেরে গেছ!';
+            this.$('rr-title').className = 'rr-title ' + (win ? 'win' : 'lose');
+            this.$('rr-sub').textContent = win
+                ? `সবার আগে গুন্ডার আস্তানায় ঢুকে ময়ূরীকে উদ্ধার করেছ! ${this.opName} হেরে গেছে 😎`
+                : `${this.opName} আগে আস্তানায় পৌঁছে ময়ূরীকে উদ্ধার করে ফেলেছে। আবার চেষ্টা করো!`;
+            this.$('rr-time').textContent = win ? `⏱️ সময়: ${toBn(mm)}:${toBn(String(ss).padStart(2, '0'))}` : `📏 আস্তানা থেকে ${toBn(Math.max(0, Math.round(RACE.length - this.me.z)))} মিটার দূরে ছিলে`;
+            this.$('rr-stats').textContent = `মোট জয়: ${toBn(st.w)} • হার: ${toBn(st.l)}`;
+            this.$('rr-again').textContent = this.online ? '🌐 আবার অনলাইনে খেলুন' : '🔁 আবার খেলুন';
+            const m = this.$('race-result'); m.classList.remove('hidden'); m.classList.add('flex');
+        },
+
+        again() {
+            const wasOnline = !!this.online;
+            this.$('race-result').classList.add('hidden'); this.$('race-result').classList.remove('flex');
+            if (wasOnline) { this.exit(); RaceLobby.open(); }
+            else RaceLobby.startAI('');
+        },
+
+        exit() {
+            if (this.online && this.online.listener) this.online.listener.close();
+            if (this.online && this.phase !== 'end') {
+                // quitting mid-race counts as a loss; the other side's computer takes over
+                raceSaveStats(false);
+            }
+            this.online = null;
+            this.active = false; this.phase = 'idle';
+            clearTimeout(this.msgTimer);
+            this.$('race-ui').classList.add('hidden');
+            this.$('race-result').classList.add('hidden'); this.$('race-result').classList.remove('flex');
+            this.$('start-screen').classList.remove('hidden');
+            if (SoundFX.ready && SoundFX.engineGain) SoundFX.engineGain.gain.setTargetAtTime(0, SoundFX.ctx.currentTime, 0.05);
+            try { VoiceBank.stop && VoiceBank.stop(); } catch (e) {}
+            this.disposeScene();
+        },
+
+        disposeScene() {
+            if (!this.scene) return;
+            this.scene.traverse(o => {
+                if (o.geometry) o.geometry.dispose();
+                const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+                mats.forEach(m => { if (m.map && m.map !== RaceMode._stripe && m.map !== RaceMode._truckArt && m.map !== RaceMode._heartTex) m.map.dispose(); m.dispose(); });
+            });
+            this.scene = null; this.obs = []; this.goons = []; this.hearts = []; this.moyuri = null;
+        },
+
+        initUI() {
+            const hold = (id, key) => {
+                const el = this.$(id);
+                const on = e => { e.preventDefault(); this.input[key] = true; el.classList.add('down'); };
+                const off = e => { e.preventDefault(); this.input[key] = false; el.classList.remove('down'); };
+                el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off);
+                el.addEventListener('pointerleave', off); el.addEventListener('pointercancel', off);
+                el.addEventListener('contextmenu', e => e.preventDefault());
+            };
+            hold('rc-l', 'l'); hold('rc-r', 'r'); hold('rc-brake', 'brake'); hold('rc-boost', 'boost');
+            this.$('rc-quit').addEventListener('click', () => this.exit());
+            this.$('rr-again').addEventListener('click', () => this.again());
+            this.$('rr-menu').addEventListener('click', () => this.exit());
+        }
+    };
+
     function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
+        if (RaceMode.active) { RaceMode.frame(dt); return; }
         const elapsed = clock.elapsedTime;
         if (gameStarted && !isPaused && !isGameOver) updateGame(dt, elapsed);
         else if (!gameStarted && !AdSystem.viewing) {
@@ -6183,6 +7302,7 @@
             setupArafExtras();
             setupGameplayExtras();
             Leaderboard.init();
+            RaceLobby.init();
             LoadingScreen.set(55, '📢 Araf\'s Tech বিলবোর্ড লাগানো হচ্ছে...');
             await upTo(AdSystem.init(), 8000);
             LoadingScreen.set(72, '🎙️ ভয়েস লোড হচ্ছে...');

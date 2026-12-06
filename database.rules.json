@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "race": {
+      "queue": {
+        ".read": true,
+        "$code": {
+          ".write": "$code.matches(/^[A-Z2-9]{4}$/)",
+          ".validate": "newData.hasChildren(['at'])",
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "rooms": {
+        "$code": {
+          ".read": "$code.matches(/^[A-Z2-9]{4}$/)",
+          ".write": "$code.matches(/^[A-Z2-9]{4}$/) && (!data.exists() || !newData.exists())",
+          ".validate": "newData.hasChildren(['p1', 'seed', 'kind'])",
+          "p1": {
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 20 && newData.child('at').isNumber()"
+          },
+          "p2": {
+            ".write": "!data.exists() && data.parent().child('p1').exists()",
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 20 && newData.child('at').isNumber()"
+          },
+          "seed": { ".validate": "newData.isNumber()" },
+          "kind": { ".validate": "newData.val() === 'random' || newData.val() === 'friend'" },
+          "go": {
+            ".write": "data.parent().child('p2').exists()",
+            ".validate": "newData.isBoolean()"
+          },
+          "s1": {
+            ".write": "data.parent().child('go').exists()",
+            ".validate": "newData.child('z').isNumber() && newData.child('x').isNumber() && newData.child('v').isNumber()"
+          },
+          "s2": {
+            ".write": "data.parent().child('go').exists()",
+            ".validate": "newData.child('z').isNumber() && newData.child('x').isNumber() && newData.child('v').isNumber()"
+          },
+          "win": {
+            ".write": "!data.exists() && data.parent().child('go').exists()",
+            ".validate": "newData.val() === 'p1' || newData.val() === 'p2'"
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
